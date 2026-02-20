@@ -9,8 +9,10 @@
 #include <cstdio>
 #include <cstring>
 #include <stdexcept>
+#include <sys/poll.h>
 #include <unistd.h>
 #include <netinet/in.h>
+#include <vector>
 
 /**
  * Funcs taken from bootstrap (i may move them around later)
@@ -75,6 +77,15 @@ int set_up_server_socket(int port)
 
     socket_listen(server_fd);
     return server_fd;
+}
+
+void add_fd(std::vector<pollfd>& fds, int fd)
+{
+    pollfd p;
+    p.fd = fd;
+    p.events = POLLIN; //tell me when smth is availabe to read?
+    p.revents = 0;
+    fds.push_back(p);
 }
 
 /**
