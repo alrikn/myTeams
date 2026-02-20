@@ -11,7 +11,7 @@
 int main(int argc, char **argv)
 {
     int port = 4242;
-    std::string path = "/home/ftp_path";
+    std::string path = ".";
 
     if (argc >= 2)
         port = atoi(argv[1]);
@@ -19,5 +19,5 @@ int main(int argc, char **argv)
         path = argv[2];
 
     Server ftp_server = Server(port, path);
-    ftp_server.start(); //will run the poll loop
+    ftp_server.run(); //will run the poll loop
 }
