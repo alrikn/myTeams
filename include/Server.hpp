@@ -36,6 +36,9 @@ class Server
         void send_reply(int fd, int code, const std::string& message);
 };
 
+/*funcs from server_helper*/
+
+int set_up_server_socket(int port);
 
 
 #endif

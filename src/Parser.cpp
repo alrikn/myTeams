@@ -1,0 +1,30 @@
+/*
+** EPITECH PROJECT, 2026
+** my_ftp
+** File description:
+** I still have not decided if the parser
+** should be a class or just some functions
+*/
+
+#include "Command.hpp"
+#include <boost/algorithm/string.hpp>
+#include <string>
+
+Command parse_command(const std::string& line)
+{
+    std::string temp_line = line; //so that we can use it without fear
+    boost::trim(temp_line); //this should rmove the leading/trailing whitespace)
+    // find first space
+    size_t pos = temp_line.find(' ');
+    std::string verb = (pos == std::string::npos) ? temp_line : temp_line.substr(0, pos);
+    std::string rest = (pos == std::string::npos) ? "" : temp_line.substr(pos + 1);
+    // uppercase verb (had to look this up)
+    std::transform(verb.begin(), verb.end(), verb.begin(), ::toupper);
+    Cmd c = Cmd::UNKNOWN;
+    auto it = cmd_map.find(verb);
+
+    if (it != cmd_map.end()) {
+        c = it->second;
+    }
+    return {c, rest};
+}
