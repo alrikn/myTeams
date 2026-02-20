@@ -1,0 +1,7 @@
+*.o
+*.a
+*.log
+*.out
+bootstrap.cpp
+myftp
+*test*

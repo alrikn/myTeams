@@ -1,0 +1,41 @@
+/*
+** EPITECH PROJECT, 2026
+** my_ftp
+** File description:
+** Server
+*/
+
+#ifndef INCLUDED_SERVER_HPP
+    #define INCLUDED_SERVER_HPP
+
+#include "Client.hpp"
+#include <iostream>
+#include <unordered_map>
+#include <vector>
+
+class Server
+{
+    private:
+        int listen_fd_;
+        int port_;
+        std::string root_;
+        std::unordered_map<int, Client> clients_; //keyed by control fd
+
+        void accept_new_client();
+        void handle_client_event(int client_fd);
+        void remove_client(int client_fd);
+
+        //poll helpers might need them
+        std::vector<struct pollfd> build_pollfds();
+    public:
+        Server(int port, const std::string& root);
+        ~Server();
+        void start();
+
+        // helpers called by handlers
+        void send_reply(int fd, int code, const std::string& message);
+};
+
+
+
+#endif
