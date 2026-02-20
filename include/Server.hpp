@@ -16,9 +16,9 @@
 class Server
 {
     private:
-        int listen_fd_;
-        int port_;
-        std::string root_;
+        int _server_fd;
+        int _port;
+        std::string _root;
         std::unordered_map<int, Client> clients_; //keyed by control fd
 
         void accept_new_client();

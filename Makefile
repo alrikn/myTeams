@@ -7,6 +7,7 @@
 
 NAME = myftp
 SRC = main.cpp	\
+	src/Server.cpp
 
 
 
