@@ -61,6 +61,7 @@ void Server::accept_new_client()
 
     add_fd(_fds, client_fd);
     //we should probably add more stuff inside the client
+    new_client.control_fd = client_fd;
     _clients[client_fd] = new_client;
 }
 
@@ -101,12 +102,11 @@ void Server::handle_client_event(int client_fd)
         Command cmd = parse_command(line);
         switch (cmd.cmd) {
             case Cmd::NOOP:
-                send_reply(client_fd, 200, "Command okay.");
+                handle_NOOP(*this, client);
                 break;
 
             case Cmd::QUIT:
-                send_reply(client_fd, 221, "Service closing control connection.");
-                remove_client(client_fd);
+                handle_QUIT(*this, client);
                 return;
 
             default:

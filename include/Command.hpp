@@ -52,4 +52,5 @@ struct Command {
     Cmd cmd;
     std::string arg;//ingle string argument (rest of line), empty if none
 };
+
 #endif

@@ -25,7 +25,6 @@ class Server
 
         void accept_new_client();
         void handle_client_event(int client_fd);
-        void remove_client(int client_fd);
         void handle_event();
 
         //poll helpers might need them
@@ -36,6 +35,7 @@ class Server
         void run();
 
         // helpers called by handlers
+        void remove_client(int client_fd);
         void send_reply(int fd, int code, const std::string& message);
 };
 
@@ -43,5 +43,12 @@ class Server
 
 int set_up_server_socket(int port);
 void add_fd(std::vector<pollfd>& fds, int fd);
+
+
+/*command funcs*/
+void handle_USER(Server&, Client&, const std::string&);
+void handle_PASS(Server&, Client&, const std::string&);
+void handle_NOOP(Server&, Client&);
+void handle_QUIT(Server&, Client&);
 
 #endif
