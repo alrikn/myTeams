@@ -10,6 +10,7 @@
 #include <cstring>
 #include <filesystem>
 #include <unistd.h>
+#include "Parser.hpp"
 
 
 Server::Server(int port, const std::string& root)
@@ -28,6 +29,19 @@ Server::~Server()
     close(_server_fd);
 
     //TODO: we should also loop over the clients and close them all
+}
+
+void Server::remove_client(int client_fd)
+{
+    _clients.erase(client_fd);
+
+    for (size_t i = 0; i < _fds.size(); ++i) {
+        if (_fds[i].fd == client_fd) {
+            _fds.erase(_fds.begin() + i);
+            break;
+        }
+    }
+    close(client_fd);
 }
 
 void Server::accept_new_client()
@@ -50,9 +64,57 @@ void Server::accept_new_client()
     _clients[client_fd] = new_client;
 }
 
+void Server::send_reply(int fd, int code, const std::string &message)
+{
+    std::ostringstream oss;
+    oss << code << " " << message << "\r\n";
+    std::string reply = oss.str();
+    long total = 0;
+    long len = reply.size();
+
+    while (total < len) { //if write can't do it alla at once, break the mess up
+        long n = write(fd, reply.c_str() + total, len - total);
+        if (n <= 0)
+            break;
+        total += n;
+    }
+}
+
 void Server::handle_client_event(int client_fd)
 {
-    //TODO
+    Client &client = _clients.at(client_fd);
+    char buf[4096];
+    ssize_t n = read(client_fd, buf, sizeof(buf));
+    size_t pos;
+
+    if (n <= 0) { //client disc
+        remove_client(client_fd);
+        return;
+    }
+
+    client.cmd_buffer.append(buf, n);
+    pos = client.cmd_buffer.find("\r\n"); //if this works like strtok we'll be fine (on first char it returns)
+    while ((pos) != std::string::npos) {
+        std::string line = client.cmd_buffer.substr(0, pos);
+        client.cmd_buffer.erase(0, pos + 2);
+
+        Command cmd = parse_command(line);
+        switch (cmd.cmd) {
+            case Cmd::NOOP:
+                send_reply(client_fd, 200, "Command okay.");
+                break;
+
+            case Cmd::QUIT:
+                send_reply(client_fd, 221, "Service closing control connection.");
+                remove_client(client_fd);
+                return;
+
+            default:
+                send_reply(client_fd, 502, "Command not implemented.");
+                break;
+        }
+        pos = client.cmd_buffer.find("\r\n");
+    }
 }
 
 void Server::handle_event()

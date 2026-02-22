@@ -7,6 +7,7 @@
 
 #ifndef INCLUDED_PARSER_HPP
     #define INCLUDED_PARSER_HPP
+    #include "Command.hpp"
 
 
 class Parser
@@ -21,5 +22,6 @@ class Parser
 
 };
 
+Command parse_command(const std::string& line);
 
 #endif
