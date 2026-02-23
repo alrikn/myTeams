@@ -63,6 +63,7 @@ void Server::accept_new_client()
     //we should probably add more stuff inside the client
     new_client.control_fd = client_fd;
     _clients[client_fd] = new_client;
+    send_reply(client_fd, 220, "Service ready for new user.");
 }
 
 void Server::send_reply(int fd, int code, const std::string &message)
