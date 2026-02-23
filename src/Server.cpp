@@ -94,8 +94,8 @@ void Server::handle_client_event(int client_fd)
     }
 
     client.cmd_buffer.append(buf, n);
-    pos = client.cmd_buffer.find("\r\n"); //if this works like strtok we'll be fine (on first char it returns)
-    while ((pos) != std::string::npos) {
+    pos = client.cmd_buffer.find("\r\n"); //this is CRLF
+    while ((pos) != std::string::npos) { //while loop cus they can be sending multiple commands at same time
         std::string line = client.cmd_buffer.substr(0, pos);
         client.cmd_buffer.erase(0, pos + 2);
 
@@ -104,11 +104,15 @@ void Server::handle_client_event(int client_fd)
             case Cmd::NOOP:
                 handle_NOOP(*this, client);
                 break;
-
             case Cmd::QUIT:
                 handle_QUIT(*this, client);
                 return;
-
+            case Cmd::USER:
+                handle_USER(*this, client, cmd.arg);
+                return;
+            case Cmd::PASS:
+                handle_PASS(*this, client, cmd.arg);
+                return;
             default:
                 send_reply(client_fd, 502, "Command not implemented.");
                 break;

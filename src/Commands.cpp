@@ -8,14 +8,33 @@
 #include "Server.hpp"
 
 
-void handle_USER(Server& server, Client& client, const std::string&)
+void handle_USER(Server& server, Client& client, const std::string& arg)
 {
-    //placeholder
+    //we check what the user is in pass
+    if (arg.empty()) {
+        server.send_reply(client.control_fd, 501, "Syntax error in parameters.");
+        return;
+    }
+
+    client.username = arg;
+    client.logged_in = false;
+
+    server.send_reply( client.control_fd, 331, "User name okay, need password." );
 }
 
-void handle_PASS(Server& server, Client& client, const std::string&)
+void handle_PASS(Server& server, Client& client, const std::string& arg)
 {
-    //placeholder
+    if (client.username.empty()) {
+        server.send_reply(client.control_fd, 503, "Login with USER first.");
+        return;
+    }
+    if (client.username == "anonymous") { //i'll have to check about up/downcase
+        client.logged_in = true;
+        client.cwd = "/";//our directory
+        server.send_reply(client.control_fd, 230, "Login successful.");
+    } else {
+        server.send_reply(client.control_fd, 530, "Login incorrect.");
+    }
 }
 
 void handle_NOOP(Server& server, Client& client)
