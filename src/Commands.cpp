@@ -64,3 +64,11 @@ void handle_PWD(Server& server, Client& client)
     client.send_reply(client.control_fd, 257, reply);
 }
 
+void handle_PASV(Server& server, Client& client)
+{
+    auto [listen_fd, listen_addr] = handle_pasv_socket(client.control_fd);
+    client.pasv_listen_fd = listen_fd;
+    client.pasv_addr = listen_addr;
+    send_pasv_address(client);
+}
+

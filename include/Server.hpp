@@ -10,7 +10,9 @@
 
 #include "Client.hpp"
 #include <iostream>
+#include <netinet/in.h>
 #include <sys/poll.h>
+#include <tuple>
 #include <unordered_map>
 #include <vector>
 
@@ -45,11 +47,17 @@ int set_up_server_socket(int port);
 void add_fd(std::vector<pollfd>& fds, int fd);
 
 
-/*command funcs*/
+/*command funcs (we'll have to move all this to a command class)*/
 void handle_USER(Server&, Client&, const std::string&);
 void handle_PASS(Server&, Client&, const std::string&);
+void handle_PASV(Server&, Client&);
 void handle_PWD(Server&, Client&);
 void handle_NOOP(Server&, Client&);
 void handle_QUIT(Server&, Client&);
+
+/*helper to command func (we'll have to move all this to private command class methods*/
+
+std::tuple<int, sockaddr_in> handle_pasv_socket(int control_fd);
+void send_pasv_address(Client& client);
 
 #endif

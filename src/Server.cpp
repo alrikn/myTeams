@@ -11,6 +11,7 @@
 #include <filesystem>
 #include <iostream>
 #include <unistd.h>
+#include "Command.hpp"
 #include "Parser.hpp"
 
 
@@ -103,6 +104,9 @@ void Server::handle_client_event(int client_fd)
             case Cmd::PWD:
                 handle_PWD(*this, client);
                 break;
+            case Cmd::PASV:
+                handle_PASV(*this, client);
+                return;
             default:
                 std::cout << "Unknown command = " << line << std::endl;
                 client.send_reply(client_fd, 500, "Command not implemented.");
