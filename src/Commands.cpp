@@ -6,6 +6,7 @@
 */
 
 #include "Server.hpp"
+#include <algorithm>
 #include <unistd.h>
 
 
@@ -29,7 +30,9 @@ void handle_PASS(Server& server, Client& client, const std::string& arg)
         server.send_reply(client.control_fd, 503, "Login with USER first.");
         return;
     }
-    if (client.username == "anonymous") { //i'll have to check about up/downcase
+    std::string temp_user = client.username;
+    std::transform(temp_user.begin(), temp_user.end(), temp_user.begin(), ::toupper);
+    if (temp_user == "ANONYMOUS") {
         client.logged_in = true;
         client.cwd = "/";//our directory
         server.send_reply(client.control_fd, 230, "Login successful.");
