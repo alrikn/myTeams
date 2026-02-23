@@ -48,6 +48,7 @@ void add_fd(std::vector<pollfd>& fds, int fd);
 /*command funcs*/
 void handle_USER(Server&, Client&, const std::string&);
 void handle_PASS(Server&, Client&, const std::string&);
+void handle_PWD(Server&, Client&);
 void handle_NOOP(Server&, Client&);
 void handle_QUIT(Server&, Client&);
 

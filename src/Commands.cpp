@@ -6,6 +6,7 @@
 */
 
 #include "Server.hpp"
+#include <unistd.h>
 
 
 void handle_USER(Server& server, Client& client, const std::string& arg)
@@ -47,3 +48,11 @@ void handle_QUIT(Server& server, Client& client)
     server.send_reply(client.control_fd, 221, "Service closing control connection.");
     server.remove_client(client.control_fd);
 }
+
+void handle_PWD(Server& server, Client& client)
+{
+    std::string reply = "\"" + client.cwd + "\" created.";
+    server.send_reply(client.control_fd, 257, reply);
+    //write(client.control_fd, client.cwd.c_str(), client.cwd.size());
+}
+

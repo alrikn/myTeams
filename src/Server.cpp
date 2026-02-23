@@ -9,6 +9,7 @@
 #include "Client.hpp"
 #include <cstring>
 #include <filesystem>
+#include <iostream>
 #include <unistd.h>
 #include "Parser.hpp"
 
@@ -33,6 +34,7 @@ Server::~Server()
 
 void Server::remove_client(int client_fd)
 {
+    std::cout << "client = \"" << _clients[client_fd].username << "\" has disconnected" << std::endl;
     _clients.erase(client_fd);
 
     for (size_t i = 0; i < _fds.size(); ++i) {
@@ -114,7 +116,11 @@ void Server::handle_client_event(int client_fd)
             case Cmd::PASS:
                 handle_PASS(*this, client, cmd.arg);
                 return;
+            case Cmd::PWD:
+                handle_PWD(*this, client);
+                break;
             default:
+                std::cout << "Unknown command = " << line << std::endl;
                 send_reply(client_fd, 502, "Command not implemented.");
                 break;
         }
