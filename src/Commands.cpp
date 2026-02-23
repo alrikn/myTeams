@@ -56,6 +56,10 @@ void handle_QUIT(Server& server, Client& client)
 
 void handle_PWD(Server& server, Client& client)
 {
+    if (!client.logged_in) {
+        client.send_reply(client.control_fd, 530, "User not logged in.");
+        return;
+    }
     std::string reply = "\"" + client.cwd + "\" created.";
     client.send_reply(client.control_fd, 257, reply);
 }

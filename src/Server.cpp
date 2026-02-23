@@ -105,7 +105,7 @@ void Server::handle_client_event(int client_fd)
                 break;
             default:
                 std::cout << "Unknown command = " << line << std::endl;
-                client.send_reply(client_fd, 502, "Command not implemented.");
+                client.send_reply(client_fd, 500, "Command not implemented.");
                 break;
         }
         pos = client.cmd_buffer.find("\r\n");
