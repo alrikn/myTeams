@@ -11,6 +11,7 @@ SRC = main.cpp	\
 	src/server_helper.cpp \
 	src/Parser.cpp \
 	src/Commands.cpp \
+	src/Client.cpp \
 
 
 

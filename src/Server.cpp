@@ -32,9 +32,9 @@ Server::~Server()
     //TODO: we should also loop over the clients and close them all
 }
 
+//Todo, have client destructor
 void Server::remove_client(int client_fd)
 {
-    std::cout << "client = \"" << _clients[client_fd].username << "\" has disconnected" << std::endl;
     _clients.erase(client_fd);
 
     for (size_t i = 0; i < _fds.size(); ++i) {
@@ -43,12 +43,11 @@ void Server::remove_client(int client_fd)
             break;
         }
     }
-    close(client_fd);
 }
 
 void Server::accept_new_client()
 {
-    Client new_client;
+    //Client new_client;
 
     //whats going on:
     //Takes the first waiting client from the queue
@@ -63,27 +62,12 @@ void Server::accept_new_client()
 
     add_fd(_fds, client_fd);
     //we should probably add more stuff inside the client
-    new_client.control_fd = client_fd;
-    _clients[client_fd] = new_client;
-    send_reply(client_fd, 220, "Service ready for new user.");
+    //new_client.control_fd = client_fd;
+    _clients[client_fd].control_fd = client_fd;
+    _clients[client_fd].send_reply(client_fd, 220, "Service ready for new user.");
 }
 
-void Server::send_reply(int fd, int code, const std::string &message)
-{
-    std::ostringstream oss;
-    oss << code << " " << message << "\r\n";
-    std::string reply = oss.str();
-    long total = 0;
-    long len = reply.size();
-
-    while (total < len) { //if write can't do it alla at once, break the mess up
-        long n = write(fd, reply.c_str() + total, len - total);
-        if (n <= 0)
-            break;
-        total += n;
-    }
-}
-
+//todo, put in command class
 void Server::handle_client_event(int client_fd)
 {
     Client &client = _clients.at(client_fd);
@@ -121,7 +105,7 @@ void Server::handle_client_event(int client_fd)
                 break;
             default:
                 std::cout << "Unknown command = " << line << std::endl;
-                send_reply(client_fd, 502, "Command not implemented.");
+                client.send_reply(client_fd, 502, "Command not implemented.");
                 break;
         }
         pos = client.cmd_buffer.find("\r\n");

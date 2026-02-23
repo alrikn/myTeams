@@ -14,20 +14,20 @@ void handle_USER(Server& server, Client& client, const std::string& arg)
 {
     //we check what the user is in pass
     if (arg.empty()) {
-        server.send_reply(client.control_fd, 501, "Syntax error in parameters.");
+        client.send_reply(client.control_fd, 501, "Syntax error in parameters.");
         return;
     }
 
     client.username = arg;
     client.logged_in = false;
 
-    server.send_reply( client.control_fd, 331, "User name okay, need password." );
+    client.send_reply( client.control_fd, 331, "User name okay, need password." );
 }
 
 void handle_PASS(Server& server, Client& client, const std::string& arg)
 {
     if (client.username.empty()) {
-        server.send_reply(client.control_fd, 503, "Login with USER first.");
+        client.send_reply(client.control_fd, 503, "Login with USER first.");
         return;
     }
     std::string temp_user = client.username;
@@ -35,27 +35,28 @@ void handle_PASS(Server& server, Client& client, const std::string& arg)
     if (temp_user == "ANONYMOUS") {
         client.logged_in = true;
         client.cwd = "/";//our directory
-        server.send_reply(client.control_fd, 230, "Login successful.");
+        client.send_reply(client.control_fd, 230, "Login successful.");
     } else {
-        server.send_reply(client.control_fd, 530, "Login incorrect.");
+        client.send_reply(client.control_fd, 530, "Login incorrect.");
     }
 }
 
 void handle_NOOP(Server& server, Client& client)
 {
-    server.send_reply(client.control_fd, 200, "Command okay.");
+    client.send_reply(client.control_fd, 200, "Command okay.");
 }
 
 void handle_QUIT(Server& server, Client& client)
 {
-    server.send_reply(client.control_fd, 221, "Service closing control connection.");
+    //have destructor of cliebt send reply
+    //client.send_reply(client.control_fd, 221, "Service closing control connection.");
     server.remove_client(client.control_fd);
+    //client.~Client();
 }
 
 void handle_PWD(Server& server, Client& client)
 {
     std::string reply = "\"" + client.cwd + "\" created.";
-    server.send_reply(client.control_fd, 257, reply);
-    //write(client.control_fd, client.cwd.c_str(), client.cwd.size());
+    client.send_reply(client.control_fd, 257, reply);
 }
 

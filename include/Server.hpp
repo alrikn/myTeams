@@ -36,7 +36,7 @@ class Server
 
         // helpers called by handlers
         void remove_client(int client_fd);
-        void send_reply(int fd, int code, const std::string& message);
+        //void send_reply(int fd, int code, const std::string& message);
 };
 
 /*funcs from server_helper*/
