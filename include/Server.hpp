@@ -9,6 +9,7 @@
     #define INCLUDED_SERVER_HPP
 
 #include "Client.hpp"
+#include <filesystem>
 #include <iostream>
 #include <netinet/in.h>
 #include <sys/poll.h>
@@ -50,6 +51,7 @@ void add_fd(std::vector<pollfd>& fds, int fd);
 /*command funcs (we'll have to move all this to a command class)*/
 void handle_USER(Server&, Client&, const std::string&);
 void handle_PASS(Server&, Client&, const std::string&);
+void handle_CWD(Server& server, Client& client, const std::string& arg);
 void handle_LIST(Server& server, Client& client);
 void handle_PASV(Server&, Client&);
 void handle_PWD(Server&, Client&);
@@ -60,5 +62,8 @@ void handle_QUIT(Server&, Client&);
 
 std::tuple<int, sockaddr_in> handle_pasv_socket(int control_fd);
 void send_pasv_address(Client& client);
+void ls_helper(std::string workdir_str, Client& client);
+std::filesystem::path resolve_path(const std::filesystem::path& ftp_root,const std::filesystem::path& cwd,const std::filesystem::path& user_path);
+bool is_inside_root(const std::filesystem::path& root, const std::filesystem::path& target);
 
 #endif

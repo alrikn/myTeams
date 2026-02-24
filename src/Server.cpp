@@ -113,6 +113,9 @@ void Server::handle_client_event(int client_fd)
             case Cmd::LIST:
                 handle_LIST(*this, client);
                 return;
+            case Cmd::CWD:
+                handle_CWD(*this, client, cmd.arg);
+                return;
             default:
                 std::cout << "Unknown command = " << line << std::endl;
                 client.send_reply(client_fd, 500, "Command not implemented.");

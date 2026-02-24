@@ -7,8 +7,11 @@
 
 #include "Client.hpp"
 #include "Server.hpp"
+#include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <netinet/in.h>
+#include <dirent.h>
 #include <unistd.h>
 
 /*
@@ -69,4 +72,63 @@ void send_pasv_address(Client& client)
         h1, h2, h3, h4, p1, p2);
 
     write(client.control_fd, buffer, strlen(buffer));
+}
+
+void ls_helper(std::string workdir_str, Client& client)
+{
+    DIR* dir = opendir(workdir_str.c_str());
+    struct dirent* entry;
+
+    if (!dir) {
+        client.send_reply(client.control_fd, 550, "Failed to open directory.");
+        client.reset_data_state();
+        return;
+    }
+    while ((entry = readdir(dir)) != nullptr) {
+        if (std::string(entry->d_name) == "." ||
+            std::string(entry->d_name) == "..")
+            continue;
+
+        std::string line = entry->d_name;
+        line += "\r\n";
+
+        write(client.data_fd, line.c_str(), line.size());
+    }
+    closedir(dir);
+}
+
+std::filesystem::path resolve_path(
+    const std::filesystem::path& ftp_root,
+    const std::filesystem::path& cwd,
+    const std::filesystem::path& user_path)
+{
+    std::filesystem::path combined;
+    //std::cout << "ftp_root = " << ftp_root << " cwd = " << cwd << " user_path = " << user_path << std::endl;
+    //above statement prints: ftp_root = "/home/alrik/Epitech/tek2sem2/my_ftp" cwd = "/" user_path = "src" which is good
+
+
+    //combined = ftp_root / cwd / user_path; //this always gives me /src, which leads me to beleive that / doesn't actually work like i thought
+    //https://stackoverflow.com/questions/55214156/why-does-stdfilesystempathappend-replace-the-current-path-if-p-starts-with stackoverflow explains why
+    combined += ftp_root;
+    combined += "/";
+    combined += cwd;
+    combined += "/";
+    combined += user_path;
+    std::cout << "path before weakly_canon = " << combined << std::endl;
+    return std::filesystem::weakly_canonical(combined); //resolves what it can and still normalizes
+}
+
+bool is_inside_root(
+    const std::filesystem::path& root,
+    const std::filesystem::path& target)
+{
+    auto root_it = root.begin(); //path components
+    auto target_it = target.begin();
+
+    for (; root_it != root.end(); root_it++, target_it++)
+    {
+        if (target_it == target.end() || *root_it != *target_it)
+            return false;
+    }
+    return true;
 }

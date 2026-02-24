@@ -36,7 +36,7 @@ void handle_PASS(Server& server, Client& client, const std::string& arg)
     std::transform(temp_user.begin(), temp_user.end(), temp_user.begin(), ::toupper);
     if (temp_user == "ANONYMOUS") {
         client.logged_in = true;
-        client.cwd = "/";
+        client.cwd = ".";
         client.send_reply(client.control_fd, 230, "Login successful.");
     } else {
         client.send_reply(client.control_fd, 530, "Login incorrect.");
@@ -62,7 +62,12 @@ void handle_PWD(Server& server, Client& client)
         client.send_reply(client.control_fd, 530, "User not logged in.");
         return;
     }
-    std::string reply = "\"" + client.cwd + "\" created.";
+    std::string printed_path;
+    if (client.cwd == ".")
+        printed_path = "/";
+    else
+        printed_path = "/" + client.cwd;
+    std::string reply = "\"" + printed_path + "\" created.";
     client.send_reply(client.control_fd, 257, reply);
 }
 
@@ -82,32 +87,32 @@ void handle_LIST(Server& server, Client& client)
 
     // 150 = File status okay; about to open data connection
     client.send_reply(client.control_fd, 150, "Here comes the directory listing.");
-    std::string workdir_str = client.ftp_root + client.cwd;
-    std::cout << "real workdir = " << workdir_str << std::endl;
-    DIR* dir = opendir(workdir_str.c_str());
-    if (!dir) {
-        client.send_reply(client.control_fd, 550, "Failed to open directory.");
-        client.reset_data_state();
-        return;
-    }
-
-    struct dirent* entry;
-    while ((entry = readdir(dir)) != nullptr) {
-        if (std::string(entry->d_name) == "." ||
-            std::string(entry->d_name) == "..")
-            continue;
-
-        std::string line = entry->d_name;
-        line += "\r\n";
-
-        write(client.data_fd, line.c_str(), line.size());
-    }
-
-    closedir(dir);
+    std::string workdir_str = client.ftp_root + "/" + client.cwd; //real workdir + what the client thinks is his workdir
+    ls_helper(workdir_str, client);
 
     client.reset_data_state();
 
     // 226 = Closing data connection
     client.send_reply(client.control_fd, 226, "Directory send OK.");
+}
+
+void handle_CWD(Server& server, Client& client, const std::string& arg)
+{
+    auto root = std::filesystem::canonical(client.ftp_root);
+    auto resolved = resolve_path(root, client.cwd, arg);
+
+    if (!std::filesystem::exists(resolved) ||
+        !std::filesystem::is_directory(resolved) ||
+        !is_inside_root(root, resolved)) {
+        std::cout << "could not resolve path = " << resolved.c_str() << std::endl;
+        client.send_reply(client.control_fd, 550, "Failed to change directory.");
+        return;
+    }
+
+    client.cwd = std::filesystem::relative(resolved, root).string();
+    if (client.cwd.empty())
+        client.cwd = "/";
+
+    client.send_reply(client.control_fd, 250, "Directory successfully changed.");
 }
 
