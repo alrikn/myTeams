@@ -50,6 +50,7 @@ void add_fd(std::vector<pollfd>& fds, int fd);
 /*command funcs (we'll have to move all this to a command class)*/
 void handle_USER(Server&, Client&, const std::string&);
 void handle_PASS(Server&, Client&, const std::string&);
+void handle_LIST(Server& server, Client& client);
 void handle_PASV(Server&, Client&);
 void handle_PWD(Server&, Client&);
 void handle_NOOP(Server&, Client&);

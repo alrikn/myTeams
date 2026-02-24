@@ -5,9 +5,11 @@
 ** Commands
 */
 
+#include "Client.hpp"
 #include "Server.hpp"
 #include <algorithm>
 #include <unistd.h>
+#include <dirent.h>
 
 
 void handle_USER(Server& server, Client& client, const std::string& arg)
@@ -34,7 +36,7 @@ void handle_PASS(Server& server, Client& client, const std::string& arg)
     std::transform(temp_user.begin(), temp_user.end(), temp_user.begin(), ::toupper);
     if (temp_user == "ANONYMOUS") {
         client.logged_in = true;
-        client.cwd = "/";//our directory
+        client.cwd = "/";
         client.send_reply(client.control_fd, 230, "Login successful.");
     } else {
         client.send_reply(client.control_fd, 530, "Login incorrect.");
@@ -69,6 +71,43 @@ void handle_PASV(Server& server, Client& client)
     auto [listen_fd, listen_addr] = handle_pasv_socket(client.control_fd);
     client.pasv_listen_fd = listen_fd;
     client.pasv_addr = listen_addr;
+    client.data_mode = DataMode::PASSIVE;
     send_pasv_address(client);
+}
+
+void handle_LIST(Server& server, Client& client)
+{
+    if (!client.prepare_send())
+        return;
+
+    // 150 = File status okay; about to open data connection
+    client.send_reply(client.control_fd, 150, "Here comes the directory listing.");
+    std::string workdir_str = client.ftp_root + client.cwd;
+    std::cout << "real workdir = " << workdir_str << std::endl;
+    DIR* dir = opendir(workdir_str.c_str());
+    if (!dir) {
+        client.send_reply(client.control_fd, 550, "Failed to open directory.");
+        client.reset_data_state();
+        return;
+    }
+
+    struct dirent* entry;
+    while ((entry = readdir(dir)) != nullptr) {
+        if (std::string(entry->d_name) == "." ||
+            std::string(entry->d_name) == "..")
+            continue;
+
+        std::string line = entry->d_name;
+        line += "\r\n";
+
+        write(client.data_fd, line.c_str(), line.size());
+    }
+
+    closedir(dir);
+
+    client.reset_data_state();
+
+    // 226 = Closing data connection
+    client.send_reply(client.control_fd, 226, "Directory send OK.");
 }
 

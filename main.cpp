@@ -7,11 +7,12 @@
 
 #include "Server.hpp"
 #include <cstdlib>
+#include <filesystem>
 
 int main(int argc, char **argv)
 {
     int port = 4242;
-    std::string path = ".";
+    std::string path = std::filesystem::current_path();
 
     if (argc >= 2)
         port = atoi(argv[1]);

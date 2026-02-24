@@ -19,6 +19,7 @@ Server::Server(int port, const std::string& root)
 {
     _port = port;
     _root = root; //we should also change the working dir to this one
+    std::cout << "port = " << _port << " , working dir = " << _root << std::endl;
 
     std::filesystem::current_path(_root); //change working dir
 
@@ -65,10 +66,12 @@ void Server::accept_new_client()
     //we should probably add more stuff inside the client
     //new_client.control_fd = client_fd;
     _clients[client_fd].control_fd = client_fd;
+    _clients[client_fd].ftp_root = _root;
+    //std::cout << "_clients[client_fd].cwd = " << _clients[client_fd].cwd << std::endl;
     _clients[client_fd].send_reply(client_fd, 220, "Service ready for new user.");
 }
 
-//todo, put in command class
+//todo, put in command class and make it a map instead of switch case
 void Server::handle_client_event(int client_fd)
 {
     Client &client = _clients.at(client_fd);
@@ -106,6 +109,9 @@ void Server::handle_client_event(int client_fd)
                 break;
             case Cmd::PASV:
                 handle_PASV(*this, client);
+                return;
+            case Cmd::LIST:
+                handle_LIST(*this, client);
                 return;
             default:
                 std::cout << "Unknown command = " << line << std::endl;

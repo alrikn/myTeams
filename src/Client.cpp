@@ -33,3 +33,47 @@ void Client::send_reply(int fd, int code, const std::string &message)
         total += n;
     }
 }
+
+void Client::reset_data_state()
+{
+    if (data_fd != -1) {
+        close(data_fd);
+        data_fd = -1;
+    }
+    if (pasv_listen_fd != -1) {
+        close(pasv_listen_fd);
+        pasv_listen_fd = -1;
+    }
+    data_mode = DataMode::NONE;
+}
+
+bool Client::is_logged_in()
+{
+    return logged_in;
+}
+
+bool Client::prepare_send()
+{
+    if (!logged_in)
+        return false;
+    if (data_mode == DataMode::NONE) {
+        send_reply(control_fd, 425, "Use PORT or PASV first.");
+        return false;
+    }
+
+    if (data_mode == DataMode::PASSIVE) {
+        data_fd = accept(pasv_listen_fd, nullptr, nullptr);
+    }
+
+    //if (data_mode == DataMode::ACTIVE) {
+    //    data_fd = socket();
+    //    connect(data_fd, (sockaddr*)&active_addr, sizeof(active_addr));
+    //}
+    if (data_fd < 0) {
+        //https://en.wikipedia.org/wiki/List_of_FTP_server_return_codes
+        send_reply(control_fd, 520, "Could not succeed in connection");
+        return false;
+    }
+    return true;
+}
+
