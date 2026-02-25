@@ -21,10 +21,12 @@ Command parse_command(Command &command, const std::string& line)
     // uppercase verb (had to look this up)
     std::transform(verb.begin(), verb.end(), verb.begin(), ::toupper);
     Cmd c = Cmd::UNKNOWN;
+    command.command_str = "UNKNOWN";
     auto it = cmd_map.find(verb);
 
     if (it != cmd_map.end()) {
         c = it->second;
+        command.command_str = verb;
     }
     command.cmd = c;
     command.arg = rest;

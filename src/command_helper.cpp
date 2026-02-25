@@ -114,7 +114,7 @@ std::filesystem::path resolve_path(
     combined += cwd;
     combined += "/";
     combined += user_path;
-    std::cout << "path before weakly_canon = " << combined << std::endl;
+    //std::cout << "path before weakly_canon = " << combined << std::endl;
     return std::filesystem::weakly_canonical(combined); //resolves what it can and still normalizes
 }
 

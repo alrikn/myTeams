@@ -89,51 +89,7 @@ void Server::handle_client_event(int client_fd)
     while ((pos) != std::string::npos) { //while loop cus they can be sending multiple commands at same time
         std::string line = client.cmd_buffer.substr(0, pos);
         client.cmd_buffer.erase(0, pos + 2);
-        Command cmd;
-        cmd = parse_command(cmd, line);
-        switch (cmd.cmd) {
-            case Cmd::NOOP:
-                handle_NOOP(client);
-                break;
-            case Cmd::QUIT:
-                handle_QUIT(*this, client);
-                return;
-            case Cmd::USER:
-                handle_USER(client, cmd.arg);
-                break;
-            case Cmd::PASS:
-                handle_PASS(client, cmd.arg);
-                return;
-            case Cmd::PWD:
-                handle_PWD(client);
-                break;
-            case Cmd::PASV:
-                handle_PASV(client);
-                break;
-            case Cmd::LIST:
-                handle_LIST(client);
-                break;
-            case Cmd::CWD:
-                handle_CWD(client, cmd.arg);
-                break;
-            case Cmd::DELE:
-                handle_DELE(client, cmd.arg);
-                break;
-            case Cmd::CDUP:
-                handle_CDUP(client);
-                break;
-            case Cmd::RETR:
-                handle_RETR(client, cmd.arg);
-                break;
-            //case Cmd::PORT:
-            //case Cmd::HELP:
-            //case Cmd::STOR:
-            //case Cmd::UNKNOWN:
-            default:
-                std::cout << "Unknown command = " << line << std::endl;
-                client.send_reply(client_fd, 500, "Command not implemented.");
-                break;
-            }
+        _command.execute_command(*this, client, line);
         pos = client.cmd_buffer.find("\r\n");
     }
 }

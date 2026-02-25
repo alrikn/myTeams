@@ -66,6 +66,7 @@ class Command
         void execute_command(Server& server, Client& client, const std::string line);
 
         Cmd cmd;
+        std::string command_str = "UNKNOWN";
         std::string arg;//ingle string argument (rest of line), empty if none
 };
 

@@ -7,6 +7,7 @@
 
 #include "Client.hpp"
 #include "Server.hpp"
+#include "Parser.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <iterator>
@@ -20,7 +21,53 @@
 
 void Command::execute_command(Server& server, Client& client, const std::string line)
 {
-    //temporary placeholder
+    parse_command(*this, line);
+    if (cmd != Cmd::UNKNOWN)
+        std::cout << "[" << command_str << "]" << std::endl;
+    else
+        std::cout << "Unknown command = " << line << std::endl;
+    switch (cmd) {
+        case Cmd::NOOP:
+            handle_NOOP(client);
+            break;
+        case Cmd::QUIT:
+            handle_QUIT(server, client);
+            break;
+        case Cmd::USER:
+            handle_USER(client, arg);
+            break;
+        case Cmd::PASS:
+            handle_PASS(client, arg);
+            return;
+        case Cmd::PWD:
+            handle_PWD(client);
+            break;
+        case Cmd::PASV:
+            handle_PASV(client);
+            break;
+        case Cmd::LIST:
+            handle_LIST(client);
+            break;
+        case Cmd::CWD:
+            handle_CWD(client, arg);
+            break;
+        case Cmd::DELE:
+            handle_DELE(client, arg);
+            break;
+        case Cmd::CDUP:
+            handle_CDUP(client);
+            break;
+        case Cmd::RETR:
+            handle_RETR(client, arg);
+            break;
+        //case Cmd::PORT:
+        //case Cmd::HELP:
+        //case Cmd::STOR:
+        //case Cmd::UNKNOWN:
+        default:
+            client.send_reply(client.control_fd, 500, "Command not implemented.");
+            break;
+        }
 }
 
 void handle_USER(Client& client, const std::string& arg)
