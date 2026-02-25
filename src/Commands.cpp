@@ -22,7 +22,9 @@
 void Command::execute_command(Server& the_server, Client& the_client, const std::string line)
 {
     parse_command(*this, line);
-    if (cmd != Cmd::UNKNOWN)
+    if (cmd != Cmd::UNKNOWN && arg != "")
+        std::cout << "[" << command_str << "]" << " arg = \"" << arg << "\"" << std::endl;
+    else if (cmd != Cmd::UNKNOWN && arg == "")
         std::cout << "[" << command_str << "]" << std::endl;
     else
         std::cout << "Unknown command = " << line << std::endl;
@@ -114,6 +116,7 @@ void Command::handle_PASV()
     send_pasv_address(*client);
 }
 
+//TODO: it may sometimes have an argument
 void Command::handle_LIST()
 {
     if (!client->prepare_send())

@@ -89,7 +89,7 @@ void Server::handle_client_event(int client_fd)
     while ((pos) != std::string::npos) { //while loop cus they can be sending multiple commands at same time
         std::string line = client.cmd_buffer.substr(0, pos);
         client.cmd_buffer.erase(0, pos + 2);
-        _command.execute_command(*this, client, line);
+        _command.execute_command(*this, client, line); //this is where the magic happens
         pos = client.cmd_buffer.find("\r\n");
     }
 }

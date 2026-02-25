@@ -95,17 +95,17 @@ class Command
 using Handler = void (Command::*)();
 
 static const std::unordered_map<Cmd, Handler> handlers = {
-    { Cmd::USER, &Command::handle_USER },
-    { Cmd::PASS, &Command::handle_PASS },
-    { Cmd::CWD,  &Command::handle_CWD  },
-    { Cmd::DELE, &Command::handle_DELE },
-    { Cmd::RETR, &Command::handle_RETR },
-    { Cmd::CDUP, &Command::handle_CDUP },
-    { Cmd::LIST, &Command::handle_LIST },
-    { Cmd::PASV, &Command::handle_PASV },
-    { Cmd::PWD,  &Command::handle_PWD  },
-    { Cmd::NOOP, &Command::handle_NOOP },
-    { Cmd::QUIT, &Command::handle_QUIT },
+    {Cmd::USER, &Command::handle_USER},
+    {Cmd::PASS, &Command::handle_PASS},
+    {Cmd::CWD, &Command::handle_CWD},
+    {Cmd::DELE, &Command::handle_DELE},
+    {Cmd::RETR, &Command::handle_RETR},
+    {Cmd::CDUP, &Command::handle_CDUP},
+    {Cmd::LIST, &Command::handle_LIST},
+    {Cmd::PASV, &Command::handle_PASV},
+    {Cmd::PWD, &Command::handle_PWD},
+    {Cmd::NOOP, &Command::handle_NOOP},
+    {Cmd::QUIT, &Command::handle_QUIT},
 };
 
 
