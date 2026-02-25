@@ -150,3 +150,24 @@ void handle_DELE(Server& server, Client& client, const std::string& arg)
     client.send_reply(client.control_fd, 250, "File successfully deleted.");
 }
 
+void handle_CDUP(Server& server, Client& client)
+{
+    if (!client.is_logged_in())
+        return;
+    auto root = std::filesystem::canonical(client.ftp_root);
+    auto resolved = resolve_path(root, client.cwd, "..");
+
+    if (!std::filesystem::exists(resolved) ||
+        !std::filesystem::is_directory(resolved) ||
+        !is_inside_root(root, resolved)) {
+        //std::cout << "could not resolve path = " << resolved.c_str() << std::endl;
+        client.send_reply(client.control_fd, 550, "Failed to change directory.");
+        return;
+    }
+
+    client.cwd = std::filesystem::relative(resolved, root).string();
+    if (client.cwd.empty())
+        client.cwd = ".";
+
+    client.send_reply(client.control_fd, 250, "Directory successfully changed.");
+}

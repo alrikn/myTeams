@@ -100,7 +100,7 @@ void Server::handle_client_event(int client_fd)
                 return;
             case Cmd::USER:
                 handle_USER(*this, client, cmd.arg);
-                return;
+                break;
             case Cmd::PASS:
                 handle_PASS(*this, client, cmd.arg);
                 return;
@@ -109,21 +109,31 @@ void Server::handle_client_event(int client_fd)
                 break;
             case Cmd::PASV:
                 handle_PASV(*this, client);
-                return;
+                break;
             case Cmd::LIST:
                 handle_LIST(*this, client);
-                return;
+                break;
             case Cmd::CWD:
                 handle_CWD(*this, client, cmd.arg);
-                return;
+                break;
             case Cmd::DELE:
                 handle_DELE(*this, client, cmd.arg);
-                return;
+                break;
+            case Cmd::CDUP:
+                handle_CDUP(*this, client);
+                break;
+            //case Cmd::CDUP:
+            //case Cmd::PORT:
+            //case Cmd::HELP:
+            //case Cmd::RETR:
+            //case Cmd::STOR:
+            //case Cmd::UNKNOWN:
+              break;
             default:
                 std::cout << "Unknown command = " << line << std::endl;
                 client.send_reply(client_fd, 500, "Command not implemented.");
                 break;
-        }
+            }
         pos = client.cmd_buffer.find("\r\n");
     }
 }

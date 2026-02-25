@@ -53,6 +53,7 @@ void handle_USER(Server&, Client&, const std::string&);
 void handle_PASS(Server&, Client&, const std::string&);
 void handle_CWD(Server& server, Client& client, const std::string& arg);
 void handle_DELE(Server& server, Client& client, const std::string& arg);
+void handle_CDUP(Server& server, Client& client);
 void handle_LIST(Server& server, Client& client);
 void handle_PASV(Server&, Client&);
 void handle_PWD(Server&, Client&);
