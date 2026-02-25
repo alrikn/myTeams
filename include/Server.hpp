@@ -51,24 +51,8 @@ void add_fd(std::vector<pollfd>& fds, int fd);
 
 
 /*command funcs (we'll have to move all this to a command class)*/
-void handle_USER(Client&, const std::string&);
-void handle_PASS(Client&, const std::string&);
-void handle_CWD(Client& client, const std::string& arg);
-void handle_DELE(Client& client, const std::string& arg);
-void handle_RETR(Client& client, const std::string& arg);
-void handle_CDUP(Client& client);
-void handle_LIST(Client& client);
-void handle_PASV(Client&);
-void handle_PWD(Client&);
-void handle_NOOP(Client&);
-void handle_QUIT(Server& server, Client&);
 
 /*helper to command func (we'll have to move all this to private command class methods*/
 
-std::tuple<int, sockaddr_in> handle_pasv_socket(int control_fd);
-void send_pasv_address(Client& client);
-void ls_helper(std::string workdir_str, Client& client);
-std::filesystem::path resolve_path(const std::filesystem::path& ftp_root,const std::filesystem::path& cwd,const std::filesystem::path& user_path);
-bool is_inside_root(const std::filesystem::path& root, const std::filesystem::path& target);
 
 #endif

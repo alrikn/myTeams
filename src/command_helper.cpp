@@ -6,6 +6,7 @@
 */
 
 #include "Client.hpp"
+#include "Command.hpp"
 #include "Server.hpp"
 #include <cstdio>
 #include <cstring>
@@ -17,7 +18,7 @@
 /*
 returns listenfd and its addr
 */
-std::tuple<int, sockaddr_in> handle_pasv_socket(int control_fd)
+std::tuple<int, sockaddr_in> Command::handle_pasv_socket(int control_fd)
 {
     std::tuple<int, sockaddr_in> result;
     int listen_fd = socket(AF_INET, SOCK_STREAM, 0); //brand new pasv socket
@@ -53,7 +54,7 @@ this will send the the pasv address to the client so that they can open a connec
 
 this is gibiddy code, am too lazy to figure tgis out
 */
-void send_pasv_address(Client& client)
+void Command::send_pasv_address(Client& client)
 {
     uint32_t ip = ntohl(client.pasv_addr.sin_addr.s_addr);
     uint16_t port = ntohs(client.pasv_addr.sin_port);
@@ -74,7 +75,7 @@ void send_pasv_address(Client& client)
     write(client.control_fd, buffer, strlen(buffer));
 }
 
-void ls_helper(std::string workdir_str, Client& client)
+void Command::ls_helper(std::string workdir_str, Client& client)
 {
     DIR* dir = opendir(workdir_str.c_str());
     struct dirent* entry;
@@ -97,7 +98,7 @@ void ls_helper(std::string workdir_str, Client& client)
     closedir(dir);
 }
 
-std::filesystem::path resolve_path(
+std::filesystem::path Command::resolve_path(
     const std::filesystem::path& ftp_root,
     const std::filesystem::path& cwd,
     const std::filesystem::path& user_path)
@@ -118,7 +119,7 @@ std::filesystem::path resolve_path(
     return std::filesystem::weakly_canonical(combined); //resolves what it can and still normalizes
 }
 
-bool is_inside_root(
+bool Command::is_inside_root(
     const std::filesystem::path& root,
     const std::filesystem::path& target)
 {
