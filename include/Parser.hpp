@@ -11,6 +11,6 @@
 
 
 
-Command parse_command(const std::string& line);
+Command parse_command(Command &command, const std::string& line);
 
 #endif

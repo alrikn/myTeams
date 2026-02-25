@@ -89,41 +89,41 @@ void Server::handle_client_event(int client_fd)
     while ((pos) != std::string::npos) { //while loop cus they can be sending multiple commands at same time
         std::string line = client.cmd_buffer.substr(0, pos);
         client.cmd_buffer.erase(0, pos + 2);
-
-        Command cmd = parse_command(line);
+        Command cmd;
+        cmd = parse_command(cmd, line);
         switch (cmd.cmd) {
             case Cmd::NOOP:
-                handle_NOOP(*this, client);
+                handle_NOOP(client);
                 break;
             case Cmd::QUIT:
                 handle_QUIT(*this, client);
                 return;
             case Cmd::USER:
-                handle_USER(*this, client, cmd.arg);
+                handle_USER(client, cmd.arg);
                 break;
             case Cmd::PASS:
-                handle_PASS(*this, client, cmd.arg);
+                handle_PASS(client, cmd.arg);
                 return;
             case Cmd::PWD:
-                handle_PWD(*this, client);
+                handle_PWD(client);
                 break;
             case Cmd::PASV:
-                handle_PASV(*this, client);
+                handle_PASV(client);
                 break;
             case Cmd::LIST:
-                handle_LIST(*this, client);
+                handle_LIST(client);
                 break;
             case Cmd::CWD:
-                handle_CWD(*this, client, cmd.arg);
+                handle_CWD(client, cmd.arg);
                 break;
             case Cmd::DELE:
-                handle_DELE(*this, client, cmd.arg);
+                handle_DELE(client, cmd.arg);
                 break;
             case Cmd::CDUP:
-                handle_CDUP(*this, client);
+                handle_CDUP(client);
                 break;
             case Cmd::RETR:
-                handle_RETR(*this, client, cmd.arg);
+                handle_RETR(client, cmd.arg);
                 break;
             //case Cmd::PORT:
             //case Cmd::HELP:

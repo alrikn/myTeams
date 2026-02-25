@@ -7,7 +7,7 @@
 
 #ifndef INCLUDED_COMMAND_HPP
     #define INCLUDED_COMMAND_HPP
-    #include <string>
+#include <string>
 #include <unordered_map>
 
 
@@ -48,9 +48,26 @@ const std::unordered_map<std::string, Cmd> cmd_map = {
     //{Cmd::UNKNOWN, "UNKNOWN"}, if not in list we'll return unknown
 };
 
-struct Command {
-    Cmd cmd;
-    std::string arg;//ingle string argument (rest of line), empty if none
+//struct Command {
+//    Cmd cmd;
+//    std::string arg;//ingle string argument (rest of line), empty if none
+//};
+
+class Server;
+class Client;
+
+class Command
+{
+    private:
+    protected:
+    public:
+        Command() = default;
+        ~Command() = default;
+        void execute_command(Server& server, Client& client, const std::string line);
+
+        Cmd cmd;
+        std::string arg;//ingle string argument (rest of line), empty if none
 };
+
 
 #endif

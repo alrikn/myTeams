@@ -10,7 +10,7 @@
 #include <boost/algorithm/string.hpp>
 #include <string>
 
-Command parse_command(const std::string& line)
+Command parse_command(Command &command, const std::string& line)
 {
     std::string temp_line = line; //so that we can use it without fear
     boost::trim(temp_line); //this should rmove the leading/trailing whitespace)
@@ -26,5 +26,7 @@ Command parse_command(const std::string& line)
     if (it != cmd_map.end()) {
         c = it->second;
     }
-    return {c, rest};
+    command.cmd = c;
+    command.arg = rest;
+    return command;
 }

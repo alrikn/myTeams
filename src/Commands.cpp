@@ -16,9 +16,14 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
+#include "Command.hpp"
 
+void Command::execute_command(Server& server, Client& client, const std::string line)
+{
+    //temporary placeholder
+}
 
-void handle_USER(Server& server, Client& client, const std::string& arg)
+void handle_USER(Client& client, const std::string& arg)
 {
     //we check what the user is in pass
     if (arg.empty()) {
@@ -32,7 +37,7 @@ void handle_USER(Server& server, Client& client, const std::string& arg)
     client.send_reply( client.control_fd, 331, "User name okay, need password." );
 }
 
-void handle_PASS(Server& server, Client& client, const std::string& arg)
+void handle_PASS(Client& client, const std::string& arg)
 {
     if (client.username.empty()) {
         client.send_reply(client.control_fd, 503, "Login with USER first.");
@@ -49,7 +54,7 @@ void handle_PASS(Server& server, Client& client, const std::string& arg)
     }
 }
 
-void handle_NOOP(Server& server, Client& client)
+void handle_NOOP(Client& client)
 {
     client.send_reply(client.control_fd, 200, "Command okay.");
 }
@@ -62,7 +67,7 @@ void handle_QUIT(Server& server, Client& client)
     //client.~Client();
 }
 
-void handle_PWD(Server& server, Client& client)
+void handle_PWD(Client& client)
 {
     if (!client.logged_in) {
         client.send_reply(client.control_fd, 530, "User not logged in.");
@@ -77,7 +82,7 @@ void handle_PWD(Server& server, Client& client)
     client.send_reply(client.control_fd, 257, reply);
 }
 
-void handle_PASV(Server& server, Client& client)
+void handle_PASV(Client& client)
 {
     if (!client.is_logged_in())
         return;
@@ -89,7 +94,7 @@ void handle_PASV(Server& server, Client& client)
     send_pasv_address(client);
 }
 
-void handle_LIST(Server& server, Client& client)
+void handle_LIST(Client& client)
 {
     if (!client.prepare_send())
         return;
@@ -105,7 +110,7 @@ void handle_LIST(Server& server, Client& client)
     client.send_reply(client.control_fd, 226, "Directory send OK.");
 }
 
-void handle_CWD(Server& server, Client& client, const std::string& arg)
+void handle_CWD(Client& client, const std::string& arg)
 {
     if (!client.is_logged_in())
         return;
@@ -127,7 +132,7 @@ void handle_CWD(Server& server, Client& client, const std::string& arg)
     client.send_reply(client.control_fd, 250, "Directory successfully changed.");
 }
 
-void handle_DELE(Server& server, Client& client, const std::string& arg)
+void handle_DELE(Client& client, const std::string& arg)
 {
     if (!client.is_logged_in())
         return;
@@ -154,7 +159,7 @@ void handle_DELE(Server& server, Client& client, const std::string& arg)
     client.send_reply(client.control_fd, 250, "File successfully deleted.");
 }
 
-void handle_CDUP(Server& server, Client& client)
+void handle_CDUP(Client& client)
 {
     if (!client.is_logged_in())
         return;
@@ -177,7 +182,7 @@ void handle_CDUP(Server& server, Client& client)
 }
 
 //https://cr.yp.to/ftp/retr.html
-void handle_RETR(Server& server, Client& client, const std::string& arg)
+void handle_RETR(Client& client, const std::string& arg)
 {
     if (!client.prepare_send())
         return;

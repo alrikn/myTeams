@@ -16,6 +16,7 @@
 #include <tuple>
 #include <unordered_map>
 #include <vector>
+#include "Command.hpp"
 
 class Server
 {
@@ -25,6 +26,7 @@ class Server
         std::string _root;
         std::unordered_map<int, Client> _clients; //keyed by control fd
         std::vector<pollfd> _fds; //list of all fd (including the server) that we can loop through
+        Command _command; //internal command that we will use to avoid remaking one each time
 
         void accept_new_client();
         void handle_client_event(int client_fd);
@@ -49,17 +51,17 @@ void add_fd(std::vector<pollfd>& fds, int fd);
 
 
 /*command funcs (we'll have to move all this to a command class)*/
-void handle_USER(Server&, Client&, const std::string&);
-void handle_PASS(Server&, Client&, const std::string&);
-void handle_CWD(Server& server, Client& client, const std::string& arg);
-void handle_DELE(Server& server, Client& client, const std::string& arg);
-void handle_RETR(Server& server, Client& client, const std::string& arg);
-void handle_CDUP(Server& server, Client& client);
-void handle_LIST(Server& server, Client& client);
-void handle_PASV(Server&, Client&);
-void handle_PWD(Server&, Client&);
-void handle_NOOP(Server&, Client&);
-void handle_QUIT(Server&, Client&);
+void handle_USER(Client&, const std::string&);
+void handle_PASS(Client&, const std::string&);
+void handle_CWD(Client& client, const std::string& arg);
+void handle_DELE(Client& client, const std::string& arg);
+void handle_RETR(Client& client, const std::string& arg);
+void handle_CDUP(Client& client);
+void handle_LIST(Client& client);
+void handle_PASV(Client&);
+void handle_PWD(Client&);
+void handle_NOOP(Client&);
+void handle_QUIT(Server& server, Client&);
 
 /*helper to command func (we'll have to move all this to private command class methods*/
 
