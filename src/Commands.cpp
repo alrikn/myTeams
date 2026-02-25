@@ -209,7 +209,6 @@ void Command::handle_RETR()
 {
     if (!client->prepare_send())
         return;
-    client->send_reply(client->control_fd, 150, "Here comes the file");
     auto root = std::filesystem::canonical(client->ftp_root);
     auto resolved = resolve_path(root, client->cwd, arg);
 
@@ -220,9 +219,10 @@ void Command::handle_RETR()
         client->send_reply(client->control_fd, 550, "Failed to find file");
         return;
     }
+    //TODO: make sure its in passive mode
+    client->send_reply(client->control_fd, 150, "Here comes the file");
     std::string file_path = std::filesystem::relative(resolved, root).string();
 
-    //TODO read the entire file and write it to client->data_fd
     int file_fd = open(resolved.c_str(), O_RDONLY);
     char buffer[1026] = {0}; //apparently write can sometimes be a bit sketchy with large sizes so we're staying safe with a small amount
 
@@ -244,4 +244,18 @@ void Command::handle_RETR()
 
     // 226 = Closing data connection
     client->send_reply(client->control_fd, 226, "file sent ok");
+}
+
+void Command::handle_HELP()
+{
+
+    auto it = help_map.find(arg);
+    if (it != help_map.end()) {
+        write(client->control_fd, it->second.c_str(), it->second.size());
+    } else {
+        for (auto it: help_map) {
+            write(client->control_fd, it.second.c_str(), it.second.size());
+        }
+    }
+    client->send_reply(client->control_fd, 214, "Help OK.");
 }

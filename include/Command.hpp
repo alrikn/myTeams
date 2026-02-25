@@ -50,10 +50,22 @@ const std::unordered_map<std::string, Cmd> cmd_map = {
     //{Cmd::UNKNOWN, "UNKNOWN"}, if not in list we'll return unknown
 };
 
-//struct Command {
-//    Cmd cmd;
-//    std::string arg;//ingle string argument (rest of line), empty if none
-//};
+const std::unordered_map<std::string, std::string> help_map = {
+    {"USER", "The USER command is for identifying the user\n"},
+    {"PASS", "The PASS command is for setting the password\n"},
+    {"CWD", "The CWD command to change directories\n"},
+    {"CDUP", "The CDUP command is to change the directory to the parent directory\n"},
+    {"QUIT", "The QUIT command is to quit the ftp client\n"},
+    {"DELE", "The DELE command is to delete a file\n"},
+    {"PWD", "The PWD command is to print the working directory\n"},
+    {"PASV", "The PASV command open a server side port\n"},
+    {"PORT", "The PORT command is to open a client side port\n"},
+    {"HELP", "The HELP command displays this help message\n"},
+    {"NOOP", "The NOOP command does nothing\n"},
+    {"RETR", "The RETR command gets a file from the server\n"},
+    {"STOR", "The STOR command puts a client side file on the server\n"},
+    {"LIST", "The LIST command returns a list of files and directories\n"},
+};
 
 class Server;
 class Client;
@@ -90,6 +102,7 @@ class Command
         void handle_PWD();
         void handle_NOOP();
         void handle_QUIT();
+        void handle_HELP();
 };
 
 using Handler = void (Command::*)();
@@ -106,6 +119,7 @@ static const std::unordered_map<Cmd, Handler> handlers = {
     {Cmd::PWD, &Command::handle_PWD},
     {Cmd::NOOP, &Command::handle_NOOP},
     {Cmd::QUIT, &Command::handle_QUIT},
+    {Cmd::HELP, &Command::handle_HELP},
 };
 
 

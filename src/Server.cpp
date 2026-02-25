@@ -34,7 +34,6 @@ Server::~Server()
     //TODO: we should also loop over the clients and close them all
 }
 
-//Todo, have client destructor
 void Server::remove_client(int client_fd)
 {
     _clients.erase(client_fd);
@@ -71,7 +70,6 @@ void Server::accept_new_client()
     _clients[client_fd].send_reply(client_fd, 220, "Service ready for new user.");
 }
 
-//todo, put in command class and make it a map instead of switch case
 void Server::handle_client_event(int client_fd)
 {
     Client &client = _clients.at(client_fd);
@@ -105,7 +103,6 @@ void Server::handle_event()
         } else {//otherwise it means that the client sent us smth, so we read it
             handle_client_event(_fds[i].fd);
         }
-        //TODO: figure out when is a good time to delete a client
     }
 }
 
