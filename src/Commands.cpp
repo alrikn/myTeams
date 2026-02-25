@@ -73,6 +73,9 @@ void handle_PWD(Server& server, Client& client)
 
 void handle_PASV(Server& server, Client& client)
 {
+    if (!client.is_logged_in())
+        return;
+
     auto [listen_fd, listen_addr] = handle_pasv_socket(client.control_fd);
     client.pasv_listen_fd = listen_fd;
     client.pasv_addr = listen_addr;
@@ -98,13 +101,15 @@ void handle_LIST(Server& server, Client& client)
 
 void handle_CWD(Server& server, Client& client, const std::string& arg)
 {
+    if (!client.is_logged_in())
+        return;
     auto root = std::filesystem::canonical(client.ftp_root);
     auto resolved = resolve_path(root, client.cwd, arg);
 
     if (!std::filesystem::exists(resolved) ||
         !std::filesystem::is_directory(resolved) ||
         !is_inside_root(root, resolved)) {
-        std::cout << "could not resolve path = " << resolved.c_str() << std::endl;
+        //std::cout << "could not resolve path = " << resolved.c_str() << std::endl;
         client.send_reply(client.control_fd, 550, "Failed to change directory.");
         return;
     }

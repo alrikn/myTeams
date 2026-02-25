@@ -49,12 +49,15 @@ void Client::reset_data_state()
 
 bool Client::is_logged_in()
 {
+    if (!logged_in) {
+        send_reply(control_fd, 530, "User not logged in.");
+    }
     return logged_in;
 }
 
 bool Client::prepare_send()
 {
-    if (!logged_in)
+    if (!is_logged_in())
         return false;
     if (data_mode == DataMode::NONE) {
         send_reply(control_fd, 425, "Use PORT or PASV first.");
