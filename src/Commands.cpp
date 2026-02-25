@@ -8,6 +8,8 @@
 #include "Client.hpp"
 #include "Server.hpp"
 #include <algorithm>
+#include <cstdio>
+#include <string>
 #include <unistd.h>
 #include <dirent.h>
 
@@ -116,8 +118,35 @@ void handle_CWD(Server& server, Client& client, const std::string& arg)
 
     client.cwd = std::filesystem::relative(resolved, root).string();
     if (client.cwd.empty())
-        client.cwd = "/";
+        client.cwd = ".";
 
     client.send_reply(client.control_fd, 250, "Directory successfully changed.");
+}
+
+void handle_DELE(Server& server, Client& client, const std::string& arg)
+{
+    if (!client.is_logged_in())
+        return;
+    auto root = std::filesystem::canonical(client.ftp_root);
+    auto resolved = resolve_path(root, client.cwd, arg);
+
+    if (!std::filesystem::exists(resolved) ||
+        std::filesystem::is_directory(resolved) ||
+        !is_inside_root(root, resolved)) {
+        //std::cout << "could not resolve path = " << resolved.c_str() << std::endl;
+        client.send_reply(client.control_fd, 550, "File unavailable");
+        return;
+    }
+    std::string relative_path = std::filesystem::relative(resolved, root).string();
+    int status = remove(relative_path.c_str());
+    //std::string response = "Failed to delete file with perror"
+
+    if (status != 0) {
+        client.send_reply(client.control_fd, 550, "Failed to delete file.");
+        perror(relative_path.c_str());
+        return;
+    }
+
+    client.send_reply(client.control_fd, 250, "File successfully deleted.");
 }
 
