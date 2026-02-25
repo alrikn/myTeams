@@ -122,13 +122,13 @@ void Server::handle_client_event(int client_fd)
             case Cmd::CDUP:
                 handle_CDUP(*this, client);
                 break;
-            //case Cmd::CDUP:
+            case Cmd::RETR:
+                handle_RETR(*this, client, cmd.arg);
+                break;
             //case Cmd::PORT:
             //case Cmd::HELP:
-            //case Cmd::RETR:
             //case Cmd::STOR:
             //case Cmd::UNKNOWN:
-              break;
             default:
                 std::cout << "Unknown command = " << line << std::endl;
                 client.send_reply(client_fd, 500, "Command not implemented.");

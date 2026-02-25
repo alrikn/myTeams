@@ -9,9 +9,13 @@
 #include "Server.hpp"
 #include <algorithm>
 #include <cstdio>
+#include <iterator>
 #include <string>
 #include <unistd.h>
 #include <dirent.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
 
 
 void handle_USER(Server& server, Client& client, const std::string& arg)
@@ -170,4 +174,46 @@ void handle_CDUP(Server& server, Client& client)
         client.cwd = ".";
 
     client.send_reply(client.control_fd, 250, "Directory successfully changed.");
+}
+
+//https://cr.yp.to/ftp/retr.html
+void handle_RETR(Server& server, Client& client, const std::string& arg)
+{
+    if (!client.prepare_send())
+        return;
+    client.send_reply(client.control_fd, 150, "Here comes the file");
+    auto root = std::filesystem::canonical(client.ftp_root);
+    auto resolved = resolve_path(root, client.cwd, arg);
+
+    if (!std::filesystem::exists(resolved) ||
+        std::filesystem::is_directory(resolved) ||
+        !is_inside_root(root, resolved)) {
+        //std::cout << "could not resolve path = " << resolved.c_str() << std::endl;
+        client.send_reply(client.control_fd, 550, "Failed to find file");
+        return;
+    }
+    std::string file_path = std::filesystem::relative(resolved, root).string();
+
+    //TODO read the entire file and write it to client.data_fd
+    int file_fd = open(resolved.c_str(), O_RDONLY);
+    char buffer[1026] = {0}; //apparently write can sometimes be a bit sketchy with large sizes so we're staying safe with a small amount
+
+    if (file_fd < 0) {
+        client.send_reply(client.control_fd, 451, "Failed to open file");
+        return;
+    }
+    long read_size = read(file_fd, buffer, std::size(buffer));
+    while (read_size > 0) {
+        long write_amount = write(client.data_fd, buffer, read_size);
+        if (write_amount < read_size) {
+            client.send_reply(client.control_fd, 426, "Connexion broke");
+            break;
+        }
+        read_size = read(file_fd, buffer, std::size(buffer));
+    }
+
+    client.reset_data_state();
+
+    // 226 = Closing data connection
+    client.send_reply(client.control_fd, 226, "file sent ok");
 }
