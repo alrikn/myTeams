@@ -41,11 +41,11 @@ const std::unordered_map<std::string, Cmd> cmd_map = {
     {"DELE", Cmd::DELE},
     {"PWD", Cmd::PWD},
     {"PASV", Cmd::PASV},
-    {"PORT", Cmd::PORT},
+    {"PORT", Cmd::PORT}, //not done
     {"HELP", Cmd::HELP},
     {"NOOP", Cmd::NOOP},
     {"RETR", Cmd::RETR},
-    {"STOR", Cmd::STOR},
+    {"STOR", Cmd::STOR}, //not done
     {"LIST", Cmd::LIST},
     //{Cmd::UNKNOWN, "UNKNOWN"}, if not in list we'll return unknown
 };
@@ -103,6 +103,8 @@ class Command
         void handle_NOOP();
         void handle_QUIT();
         void handle_HELP();
+        void handle_PORT();
+        void handle_STOR();
 };
 
 using Handler = void (Command::*)();
@@ -120,6 +122,8 @@ static const std::unordered_map<Cmd, Handler> handlers = {
     {Cmd::NOOP, &Command::handle_NOOP},
     {Cmd::QUIT, &Command::handle_QUIT},
     {Cmd::HELP, &Command::handle_HELP},
+    {Cmd::PORT, &Command::handle_PORT},
+    {Cmd::STOR, &Command::handle_STOR},
 };
 
 

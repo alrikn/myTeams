@@ -68,10 +68,21 @@ bool Client::prepare_send()
         data_fd = accept(pasv_listen_fd, nullptr, nullptr);
     }
 
-    //if (data_mode == DataMode::ACTIVE) {
-    //    data_fd = socket();
-    //    connect(data_fd, (sockaddr*)&active_addr, sizeof(active_addr));
-    //}
+    if (data_mode == DataMode::ACTIVE) {
+        //creat socket
+        data_fd = socket(AF_INET, SOCK_STREAM, 0);
+        if (data_fd < 0) {
+            send_reply(control_fd, 425, "Can't open data connection (socket).");
+            return false;
+        }
+
+        if (connect(data_fd, reinterpret_cast<sockaddr*>(&active_addr), sizeof(active_addr)) < 0) {
+            close(data_fd);
+            data_fd = -1;
+            send_reply(control_fd, 425, "Can't open data connection.");
+            return false;
+        }
+    }
     if (data_fd < 0) {
         //https://en.wikipedia.org/wiki/List_of_FTP_server_return_codes
         send_reply(control_fd, 520, "Could not succeed in connection");

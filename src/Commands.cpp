@@ -9,15 +9,19 @@
 #include "Server.hpp"
 #include "Parser.hpp"
 #include <algorithm>
+#include <arpa/inet.h>
 #include <cstdio>
 #include <iterator>
 #include <string>
+#include <sys/socket.h>
 #include <unistd.h>
 #include <dirent.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
 #include "Command.hpp"
+#include <fstream>
+#include <iostream>
 
 void Command::execute_command(Server& the_server, Client& the_client, const std::string line)
 {
@@ -214,7 +218,7 @@ void Command::handle_RETR()
 
     if (!std::filesystem::exists(resolved) ||
         std::filesystem::is_directory(resolved) ||
-        !is_inside_root(root, resolved)) {
+        !is_inside_root(root, resolved)) { //thats too check if the path is outside of the ftp_root
         //std::cout << "could not resolve path = " << resolved.c_str() << std::endl;
         client->send_reply(client->control_fd, 550, "Failed to find file");
         return;
@@ -244,18 +248,89 @@ void Command::handle_RETR()
 
     // 226 = Closing data connection
     client->send_reply(client->control_fd, 226, "file sent ok");
+    close(file_fd);
 }
 
 void Command::handle_HELP()
 {
 
     auto it = help_map.find(arg);
+    write(client->control_fd, "214-help message\n ", 19);
     if (it != help_map.end()) {
         write(client->control_fd, it->second.c_str(), it->second.size());
     } else {
-        for (auto it: help_map) {
+        for (auto it: help_map)
             write(client->control_fd, it.second.c_str(), it.second.size());
-        }
     }
     client->send_reply(client->control_fd, 214, "Help OK.");
+}
+
+//https://stackoverflow.com/questions/29979724/ftp-server-port-command-parsing-issue
+void Command::handle_PORT()
+{
+    if (!client->is_logged_in())
+        return;
+    int ip[4];
+    int port_buffer[2];
+    char ip_buffer[50];
+    int port;
+    //THIS goes PORT (ip1,ip2,ip3,ip4,port*256,+port)
+    //TODO make this safe (impossible, but for now make sure that scanf works correctly and asssume the client won't do anything sketchy)
+    int num_arg = sscanf(arg.c_str(), "%d,%d,%d,%d,%d,%d", &ip[0],&ip[1],&ip[2],&ip[3], &port_buffer[0],&port_buffer[1]);
+    if (num_arg != 6) {
+        client->send_reply(client->control_fd, 501, "Syntax error in parameters.");
+        return;
+    }
+
+    client->active_addr.sin_family = AF_INET;
+    snprintf(ip_buffer, sizeof(ip_buffer),"%d.%d.%d.%d", ip[0], ip[1], ip[2], ip[3]);
+    client->active_addr.sin_addr.s_addr=inet_addr(ip_buffer);
+
+    port = ip_buffer[0] * 256;
+    port += ip_buffer[1];
+
+    client->active_addr.sin_port = htons(port);
+    client->data_mode = DataMode::ACTIVE;
+}
+
+void Command::handle_STOR()
+{
+    if (!client->prepare_send()) //prepare send now handles active mode
+        return;
+    //TODO: check that the client is in active mode
+    auto root = std::filesystem::canonical(client->ftp_root);
+    auto resolved = resolve_path(root, client->cwd, arg);
+
+    if (!is_inside_root(root, resolved)) {
+        client->send_reply(client->control_fd, 550, "Invalid file path.");
+        client->reset_data_state();
+        return;
+    }
+    char buffer[1024];
+
+    std::ofstream file;
+    //TODO: find a way to check that the user file that the user opens is not in a parent directory of ftp_root
+    //opening the file the user wants us to
+    client->send_reply(client->control_fd, 150, "Imminent STOR");
+    int file_fd = open(arg.c_str(), O_WRONLY|O_CREAT|O_TRUNC); //might need to use O_EXCL so that it doesn't overwrite a prexisting file
+
+    if (file_fd < 0) {
+        //making the numbers up
+        //TODO: ensure right number
+        client->send_reply(client->control_fd, 550, "bad file creation.");
+        return;
+    }
+
+    long read_size = read(client->data_fd, buffer, std::size(buffer));
+    while (read_size > 0) {
+        long write_amount = write(file_fd, buffer, read_size);
+        if (write_amount < read_size) {
+            client->send_reply(client->control_fd, 426, "Connexion broke");
+            break;
+        }
+        read_size = read(client->data_fd, buffer, std::size(buffer));
+    }
+    close(file_fd);
+    client->send_reply(client->control_fd, 226, "file sent ok");
+    client->reset_data_state();
 }
