@@ -7,6 +7,7 @@
 
 #ifndef INCLUDED_COMMAND_HPP
     #define INCLUDED_COMMAND_HPP
+#include <cstddef>
 #include <filesystem>
 #include <netinet/in.h>
 #include <string>
@@ -88,6 +89,7 @@ class Command
         void execute_command(Server& server, Client& client, const std::string line);
 
         Cmd cmd;
+        int argc = 0;
         std::string command_str = "UNKNOWN";
         std::string arg;//ingle string argument (rest of line), empty if none
 

@@ -141,6 +141,10 @@ void Command::handle_CWD()
 {
     if (!client->is_logged_in())
         return;
+    if (argc < 1) {
+        client->send_reply(client->control_fd, 550, "cwd must take a path");
+        return;
+    }
     auto root = std::filesystem::canonical(client->ftp_root);
     auto resolved = resolve_path(root, client->cwd, arg);
 
@@ -291,6 +295,7 @@ void Command::handle_PORT()
 
     client->active_addr.sin_port = htons(port);
     client->data_mode = DataMode::ACTIVE;
+    client->send_reply(client->data_fd, 200, "port has been handled");
 }
 
 void Command::handle_STOR()

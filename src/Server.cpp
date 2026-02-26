@@ -21,7 +21,12 @@ Server::Server(int port, const std::string& root)
     _root = root; //we should also change the working dir to this one
     std::cout << "port = " << _port << " , working dir = " << _root << std::endl;
 
-    std::filesystem::current_path(_root); //change working dir
+    try {
+        std::filesystem::current_path(_root); //change working dir
+    } catch (const std::filesystem::filesystem_error& e) {
+        std::cerr << "Failed to change working directory: " << e.what() << std::endl;
+        exit(84);
+    }
 
     _server_fd = set_up_server_socket(_port);
     add_fd(_fds, _server_fd);

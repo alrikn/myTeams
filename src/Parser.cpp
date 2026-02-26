@@ -10,6 +10,15 @@
 #include <boost/algorithm/string.hpp>
 #include <string>
 
+// Source - https://stackoverflow.com/a/24841102
+int countWords(const std::string& s)
+{
+    std::istringstream iss{s};
+    return std::distance(std::istream_iterator<std::string>{iss},
+                         std::istream_iterator<std::string>{});
+}
+
+
 Command parse_command(Command &command, const std::string& line)
 {
     std::string temp_line = line; //so that we can use it without fear
@@ -30,5 +39,6 @@ Command parse_command(Command &command, const std::string& line)
     }
     command.cmd = c;
     command.arg = rest;
+    command.argc = countWords(rest);
     return command;
 }
