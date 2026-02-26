@@ -274,6 +274,7 @@ void Command::handle_PORT()
 {
     if (!client->is_logged_in())
         return;
+
     int ip[4];
     int port_buffer[2];
     char ip_buffer[50];
@@ -286,16 +287,17 @@ void Command::handle_PORT()
         return;
     }
 
+
     client->active_addr.sin_family = AF_INET;
     snprintf(ip_buffer, sizeof(ip_buffer),"%d.%d.%d.%d", ip[0], ip[1], ip[2], ip[3]);
     client->active_addr.sin_addr.s_addr=inet_addr(ip_buffer);
 
-    port = ip_buffer[0] * 256;
-    port += ip_buffer[1];
+    port = port_buffer[0] * 256;
+    port += port_buffer[1];
 
     client->active_addr.sin_port = htons(port);
     client->data_mode = DataMode::ACTIVE;
-    client->send_reply(client->data_fd, 200, "port has been handled");
+    client->send_reply(client->control_fd, 200, "port has been handled");
 }
 
 void Command::handle_STOR()
