@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <arpa/inet.h>
 #include <cstdio>
+#include <filesystem>
 #include <iterator>
 #include <string>
 #include <sys/socket.h>
@@ -219,16 +220,21 @@ void Command::handle_RETR()
         return;
     auto root = std::filesystem::canonical(client->ftp_root);
     auto resolved = resolve_path(root, client->cwd, arg);
+    auto perms = std::filesystem::status(resolved).permissions();
+
+    //to check if we can read it
+    bool can_read = //(perms & std::filesystem::perms::owner_read)  != std::filesystem::perms::none ||
+    //(perms & std::filesystem::perms::group_read)  != std::filesystem::perms::none ||
+    (perms & std::filesystem::perms::others_read) != std::filesystem::perms::none;
 
     if (!std::filesystem::exists(resolved) ||
         std::filesystem::is_directory(resolved) ||
-        !is_inside_root(root, resolved)) { //thats too check if the path is outside of the ftp_root
-            //TODO: also check if we have proper permission to read it
+        !is_inside_root(root, resolved) ||
+        !can_read) { //thats too check if the path is outside of the ftp_root
         //std::cout << "could not resolve path = " << resolved.c_str() << std::endl;
         client->send_reply(client->control_fd, 550, "Failed to find file");
         return;
     }
-    //TODO: make sure its in passive mode
     client->send_reply(client->control_fd, 150, "Here comes the file");
     std::string file_path = std::filesystem::relative(resolved, root).string();
 
@@ -281,7 +287,6 @@ void Command::handle_PORT()
     char ip_buffer[50];
     int port;
     //THIS goes PORT (ip1,ip2,ip3,ip4,port*256,+port)
-    //TODO make this safe (impossible, but for now make sure that scanf works correctly and asssume the client won't do anything sketchy)
     int num_arg = sscanf(arg.c_str(), "%d,%d,%d,%d,%d,%d", &ip[0],&ip[1],&ip[2],&ip[3], &port_buffer[0],&port_buffer[1]);
     if (num_arg != 6) {
         client->send_reply(client->control_fd, 501, "Syntax error in parameters.");
@@ -305,9 +310,9 @@ void Command::handle_STOR()
 {
     if (!client->prepare_send()) //prepare send now handles active mode
         return;
-    //TODO: check that the client is in active mode
+    std::string file_name = std::filesystem::path(arg).filename();
     auto root = std::filesystem::canonical(client->ftp_root);
-    auto resolved = resolve_path(root, client->cwd, arg);
+    auto resolved = resolve_path(root, client->cwd, file_name);
 
     if (!is_inside_root(root, resolved)) {
         client->send_reply(client->control_fd, 550, "Invalid file path.");
@@ -317,14 +322,11 @@ void Command::handle_STOR()
     char buffer[1024];
 
     std::ofstream file;
-    //TODO: find a way to check that the user file that the user opens is not in a parent directory of ftp_root
-    //TODO: take only the last part so everything after last / cus the rest does not matter (or does it?)
     client->send_reply(client->control_fd, 150, "Imminent STOR");
     int file_fd = open(resolved.c_str(), O_WRONLY|O_CREAT|O_TRUNC); //might need to use O_EXCL so that it doesn't overwrite a prexisting file
 
     if (file_fd < 0) {
         //making the numbers up
-        //TODO: ensure right number
         client->send_reply(client->control_fd, 550, "bad file creation.");
         return;
     }
