@@ -223,6 +223,7 @@ void Command::handle_RETR()
     if (!std::filesystem::exists(resolved) ||
         std::filesystem::is_directory(resolved) ||
         !is_inside_root(root, resolved)) { //thats too check if the path is outside of the ftp_root
+            //TODO: also check if we have proper permission to read it
         //std::cout << "could not resolve path = " << resolved.c_str() << std::endl;
         client->send_reply(client->control_fd, 550, "Failed to find file");
         return;
@@ -317,9 +318,9 @@ void Command::handle_STOR()
 
     std::ofstream file;
     //TODO: find a way to check that the user file that the user opens is not in a parent directory of ftp_root
-    //opening the file the user wants us to
+    //TODO: take only the last part so everything after last / cus the rest does not matter (or does it?)
     client->send_reply(client->control_fd, 150, "Imminent STOR");
-    int file_fd = open(arg.c_str(), O_WRONLY|O_CREAT|O_TRUNC); //might need to use O_EXCL so that it doesn't overwrite a prexisting file
+    int file_fd = open(resolved.c_str(), O_WRONLY|O_CREAT|O_TRUNC); //might need to use O_EXCL so that it doesn't overwrite a prexisting file
 
     if (file_fd < 0) {
         //making the numbers up
