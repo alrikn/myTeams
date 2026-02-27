@@ -79,7 +79,8 @@ class Command
         void ls_helper(std::string workdir_str, Client& client);
         std::filesystem::path resolve_path(const std::filesystem::path& ftp_root,const std::filesystem::path& cwd,const std::filesystem::path& user_path);
         bool is_inside_root(const std::filesystem::path& root, const std::filesystem::path& target);
-
+        int check_end_of_file(const char *buffer, const int buffer_size);
+    
         Server *server; //i have to put a pointer to it otherwise the will not let me (forward declaring shenanigans)
         Client *client; //i have to put a pointer to it otherwise the will not let me (forward declaring shenanigans)
     protected:

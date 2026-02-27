@@ -133,3 +133,13 @@ bool Command::is_inside_root(
     }
     return true;
 }
+
+int Command::check_end_of_file(const char *buffer, const int buffer_size)
+{
+    for (int i = 0; i < buffer_size; i++) {
+        if (buffer[i] == EOF) {
+            return i;
+        }
+    }
+    return buffer_size;
+}

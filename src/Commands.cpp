@@ -319,11 +319,12 @@ void Command::handle_STOR()
         client->reset_data_state();
         return;
     }
-    char buffer[1024];
+    const int buffer_size = 2048;
+    char buffer[buffer_size];
 
     std::ofstream file;
     client->send_reply(client->control_fd, 150, "Imminent STOR");
-    int file_fd = open(resolved.c_str(), O_WRONLY|O_CREAT|O_TRUNC); //might need to use O_EXCL so that it doesn't overwrite a prexisting file
+    int file_fd = open(resolved.c_str(), O_WRONLY|O_CREAT|O_TRUNC, 0644); //might need to use O_EXCL so that it doesn't overwrite a prexisting file
 
     if (file_fd < 0) {
         //making the numbers up
@@ -333,11 +334,15 @@ void Command::handle_STOR()
 
     long read_size = read(client->data_fd, buffer, std::size(buffer));
     while (read_size > 0) {
-        long write_amount = write(file_fd, buffer, read_size);
-        if (write_amount < read_size) {
+        long to_write_amount = check_end_of_file(buffer, read_size); //returns buffer size if no EOF, otherwise return num of char to read
+        long write_amount = write(file_fd, buffer, to_write_amount);
+
+        if (write_amount < to_write_amount) {
             client->send_reply(client->control_fd, 426, "Connexion broke");
             break;
         }
+        if (to_write_amount < read_size)
+            break;
         read_size = read(client->data_fd, buffer, std::size(buffer));
     }
     close(file_fd);
