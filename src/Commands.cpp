@@ -341,6 +341,6 @@ void Command::handle_STOR()
         read_size = read(client->data_fd, buffer, std::size(buffer));
     }
     close(file_fd);
+    client->reset_data_state(); //the crash might be because i was not closing before sending response
     client->send_reply(client->control_fd, 226, "file sent ok");
-    client->reset_data_state();
 }
