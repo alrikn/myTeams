@@ -134,7 +134,7 @@ void Command::handle_LIST()
     }
     if (pid == 0) {
         if (!client->prepare_send())
-            return;
+            exit(84);
         // 150 = File status okay; about to open data connection
         client->send_reply(client->control_fd, 150, "Here comes the directory listing.");
         std::string workdir_str = client->ftp_root + "/" + client->cwd; //real workdir + what the client thinks is his workdir
@@ -240,7 +240,7 @@ void Command::handle_RETR()
     }
     if (pid == 0) {
         if (!client->prepare_send())
-            return;
+            exit(84);
         auto root = std::filesystem::canonical(client->ftp_root);
         auto resolved = resolve_path(root, client->cwd, arg);
         auto perms = std::filesystem::status(resolved).permissions();
@@ -343,44 +343,63 @@ void Command::handle_PORT()
 //TODO put it in a fork
 void Command::handle_STOR()
 {
-    if (!client->prepare_send()) //prepare send now handles active mode
-        return;
-    std::string file_name = std::filesystem::path(arg).filename();
-    auto root = std::filesystem::canonical(client->ftp_root);
-    auto resolved = resolve_path(root, client->cwd, file_name);
-
-    if (!is_inside_root(root, resolved)) {
-        client->send_reply(client->control_fd, 550, "Invalid file path.");
-        client->reset_data_state();
+    pid_t pid = fork();
+    if (pid < 0) {
+        client->send_reply(client->control_fd, 451, "Failed to fork process.");
         return;
     }
-    const int buffer_size = 2048;
-    char buffer[buffer_size];
+    if (pid == 0) {
+        // Child process
+        if (!client->prepare_send()) //prepare send now handles active mode
+            exit(1);
+        std::string file_name = std::filesystem::path(arg).filename();
+        auto root = std::filesystem::canonical(client->ftp_root);
+        auto resolved = resolve_path(root, client->cwd, file_name);
 
-    std::ofstream file;
-    client->send_reply(client->control_fd, 150, "Imminent STOR");
-    int file_fd = open(resolved.c_str(), O_WRONLY|O_CREAT|O_TRUNC, 0644); //might need to use O_EXCL so that it doesn't overwrite a prexisting file
-
-    if (file_fd < 0) {
-        //making the numbers up
-        client->send_reply(client->control_fd, 550, "bad file creation.");
-        return;
-    }
-
-    long read_size = read(client->data_fd, buffer, std::size(buffer));
-    while (read_size > 0) {
-        long to_write_amount = check_end_of_file(buffer, read_size); //returns buffer size if no EOF, otherwise return num of char to read
-        long write_amount = write(file_fd, buffer, to_write_amount);
-
-        if (write_amount < to_write_amount) {
-            client->send_reply(client->control_fd, 426, "Connexion broke");
-            break;
+        if (!is_inside_root(root, resolved)) {
+            client->send_reply(client->control_fd, 550, "Invalid file path.");
+            client->reset_data_state();
+            return;
         }
-        if (to_write_amount < read_size)
-            break;
-        read_size = read(client->data_fd, buffer, std::size(buffer));
+        const int buffer_size = 2048;
+        char buffer[buffer_size];
+
+        std::ofstream file;
+        client->send_reply(client->control_fd, 150, "Imminent STOR");
+        int file_fd = open(resolved.c_str(), O_WRONLY|O_CREAT|O_TRUNC, 0644); //might need to use O_EXCL so that it doesn't overwrite a prexisting file
+
+        if (file_fd < 0) {
+            //making the numbers up
+            client->send_reply(client->control_fd, 550, "bad file creation.");
+            return;
+        }
+
+        long read_size = read(client->data_fd, buffer, std::size(buffer));
+        while (read_size > 0) {
+            long to_write_amount = check_end_of_file(buffer, read_size); //returns buffer size if no EOF, otherwise return num of char to read
+            long write_amount = write(file_fd, buffer, to_write_amount);
+
+            if (write_amount < to_write_amount) {
+                client->send_reply(client->control_fd, 426, "Connexion broke");
+                break;
+            }
+            if (to_write_amount < read_size)
+                break;
+            read_size = read(client->data_fd, buffer, std::size(buffer));
+        }
+        close(file_fd);
+        client->reset_data_state(); //the crash might be because i was not closing before sending response
+        exit(0);
     }
-    close(file_fd);
-    client->reset_data_state(); //the crash might be because i was not closing before sending response
-    client->send_reply(client->control_fd, 226, "file sent ok");
+    if (pid > 0) {
+
+        int status;
+        waitpid(pid, &status, 0);
+        if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
+            // 226 = Closing data connection
+            client->send_reply(client->control_fd, 226, "file sent ok");
+        } else
+            client->send_reply(client->control_fd, 426, "Connection closed; transfer aborted.");
+        return;
+    }
 }
