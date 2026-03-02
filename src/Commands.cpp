@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <arpa/inet.h>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <iterator>
 #include <string>
@@ -19,6 +20,7 @@
 #include <dirent.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <fcntl.h>
 #include "Command.hpp"
 #include <fstream>
@@ -121,21 +123,35 @@ void Command::handle_PASV()
     send_pasv_address(*client);
 }
 
+//TODO put it in a fork
 //TODO: it may sometimes have an argument
 void Command::handle_LIST()
 {
-    if (!client->prepare_send())
+    pid_t pid = fork();
+    if (pid < 0) {
+        client->send_reply(client->control_fd, 451, "Failed to fork process.");
         return;
+    }
+    if (pid == 0) {
+        if (!client->prepare_send())
+            return;
+        // 150 = File status okay; about to open data connection
+        client->send_reply(client->control_fd, 150, "Here comes the directory listing.");
+        std::string workdir_str = client->ftp_root + "/" + client->cwd; //real workdir + what the client thinks is his workdir
+        ls_helper(workdir_str, *client);
+        client->reset_data_state();
+        exit(0);
+    }
+    if (pid > 0) {
 
-    // 150 = File status okay; about to open data connection
-    client->send_reply(client->control_fd, 150, "Here comes the directory listing.");
-    std::string workdir_str = client->ftp_root + "/" + client->cwd; //real workdir + what the client thinks is his workdir
-    ls_helper(workdir_str, *client);
-
-    client->reset_data_state();
-
-    // 226 = Closing data connection
-    client->send_reply(client->control_fd, 226, "Directory send OK.");
+        int status;
+        waitpid(pid, &status, 0); //not getting here, because
+        if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
+            client->send_reply(client->control_fd, 226, "Directory send OK.");
+        } else
+            client->send_reply(client->control_fd, 426, "Connection closed; transfer aborted.");
+        return;
+    }
 }
 
 void Command::handle_CWD()
@@ -213,53 +229,71 @@ void Command::handle_CDUP()
     client->send_reply(client->control_fd, 250, "Directory successfully changed.");
 }
 
+//TODO put it in a fork
 //https://cr.yp.to/ftp/retr.html
 void Command::handle_RETR()
 {
-    if (!client->prepare_send())
-        return;
-    auto root = std::filesystem::canonical(client->ftp_root);
-    auto resolved = resolve_path(root, client->cwd, arg);
-    auto perms = std::filesystem::status(resolved).permissions();
-
-    //to check if we can read it
-    bool can_read = //(perms & std::filesystem::perms::owner_read)  != std::filesystem::perms::none ||
-    //(perms & std::filesystem::perms::group_read)  != std::filesystem::perms::none ||
-    (perms & std::filesystem::perms::others_read) != std::filesystem::perms::none;
-
-    if (!std::filesystem::exists(resolved) ||
-        std::filesystem::is_directory(resolved) ||
-        !is_inside_root(root, resolved) ||
-        !can_read) { //thats too check if the path is outside of the ftp_root
-        //std::cout << "could not resolve path = " << resolved.c_str() << std::endl;
-        client->send_reply(client->control_fd, 550, "Failed to find file");
+    pid_t pid = fork();
+    if (pid < 0) {
+        client->send_reply(client->control_fd, 451, "Failed to fork process.");
         return;
     }
-    client->send_reply(client->control_fd, 150, "Here comes the file");
-    std::string file_path = std::filesystem::relative(resolved, root).string();
+    if (pid == 0) {
+        if (!client->prepare_send())
+            return;
+        auto root = std::filesystem::canonical(client->ftp_root);
+        auto resolved = resolve_path(root, client->cwd, arg);
+        auto perms = std::filesystem::status(resolved).permissions();
 
-    int file_fd = open(resolved.c_str(), O_RDONLY);
-    char buffer[1026] = {0}; //apparently write can sometimes be a bit sketchy with large sizes so we're staying safe with a small amount
+        //to check if we can read it
+        bool can_read = //(perms & std::filesystem::perms::owner_read)  != std::filesystem::perms::none ||
+        //(perms & std::filesystem::perms::group_read)  != std::filesystem::perms::none ||
+        (perms & std::filesystem::perms::others_read) != std::filesystem::perms::none;
 
-    if (file_fd < 0) {
-        client->send_reply(client->control_fd, 451, "Failed to open file");
-        return;
-    }
-    long read_size = read(file_fd, buffer, std::size(buffer));
-    while (read_size > 0) {
-        long write_amount = write(client->data_fd, buffer, read_size);
-        if (write_amount < read_size) {
-            client->send_reply(client->control_fd, 426, "Connexion broke");
-            break;
+        if (!std::filesystem::exists(resolved) ||
+            std::filesystem::is_directory(resolved) ||
+            !is_inside_root(root, resolved) ||
+            !can_read) { //thats too check if the path is outside of the ftp_root
+            //std::cout << "could not resolve path = " << resolved.c_str() << std::endl;
+            client->send_reply(client->control_fd, 550, "Failed to find file");
+            return;
         }
-        read_size = read(file_fd, buffer, std::size(buffer));
+        client->send_reply(client->control_fd, 150, "Here comes the file");
+        std::string file_path = std::filesystem::relative(resolved, root).string();
+
+        int file_fd = open(resolved.c_str(), O_RDONLY);
+        char buffer[1026] = {0}; //apparently write can sometimes be a bit sketchy with large sizes so we're staying safe with a small amount
+
+        if (file_fd < 0) {
+            client->send_reply(client->control_fd, 451, "Failed to open file");
+            return;
+        }
+        long read_size = read(file_fd, buffer, std::size(buffer));
+        while (read_size > 0) {
+            long write_amount = write(client->data_fd, buffer, read_size);
+            if (write_amount < read_size) {
+                client->send_reply(client->control_fd, 426, "Connexion broke");
+                break;
+            }
+            read_size = read(file_fd, buffer, std::size(buffer));
+        }
+
+        client->reset_data_state();
+        close(file_fd);
+        exit(0);
+
     }
+    if (pid > 0) {
 
-    client->reset_data_state();
-
-    // 226 = Closing data connection
-    client->send_reply(client->control_fd, 226, "file sent ok");
-    close(file_fd);
+        int status;
+        waitpid(pid, &status, 0); //not getting here, because
+        if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
+            // 226 = Closing data connection
+            client->send_reply(client->control_fd, 226, "file sent ok");
+        } else
+            client->send_reply(client->control_fd, 426, "Connection closed; transfer aborted.");
+        return;
+    }
 }
 
 void Command::handle_HELP()
@@ -306,6 +340,7 @@ void Command::handle_PORT()
     client->send_reply(client->control_fd, 200, "port has been handled");
 }
 
+//TODO put it in a fork
 void Command::handle_STOR()
 {
     if (!client->prepare_send()) //prepare send now handles active mode
