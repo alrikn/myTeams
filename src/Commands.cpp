@@ -123,7 +123,6 @@ void Command::handle_PASV()
     send_pasv_address(*client);
 }
 
-//TODO put it in a fork
 //TODO: it may sometimes have an argument
 void Command::handle_LIST()
 {
@@ -229,7 +228,6 @@ void Command::handle_CDUP()
     client->send_reply(client->control_fd, 250, "Directory successfully changed.");
 }
 
-//TODO put it in a fork
 //https://cr.yp.to/ftp/retr.html
 void Command::handle_RETR()
 {
@@ -256,7 +254,7 @@ void Command::handle_RETR()
             !can_read) { //thats too check if the path is outside of the ftp_root
             //std::cout << "could not resolve path = " << resolved.c_str() << std::endl;
             client->send_reply(client->control_fd, 550, "Failed to find file");
-            return;
+            exit(84);
         }
         client->send_reply(client->control_fd, 150, "Here comes the file");
         std::string file_path = std::filesystem::relative(resolved, root).string();
@@ -266,14 +264,14 @@ void Command::handle_RETR()
 
         if (file_fd < 0) {
             client->send_reply(client->control_fd, 451, "Failed to open file");
-            return;
+            exit(84);
         }
         long read_size = read(file_fd, buffer, std::size(buffer));
         while (read_size > 0) {
             long write_amount = write(client->data_fd, buffer, read_size);
             if (write_amount < read_size) {
                 client->send_reply(client->control_fd, 426, "Connexion broke");
-                break;
+                exit(84);
             }
             read_size = read(file_fd, buffer, std::size(buffer));
         }
@@ -359,7 +357,7 @@ void Command::handle_STOR()
         if (!is_inside_root(root, resolved)) {
             client->send_reply(client->control_fd, 550, "Invalid file path.");
             client->reset_data_state();
-            return;
+            exit(84);
         }
         const int buffer_size = 2048;
         char buffer[buffer_size];
@@ -371,7 +369,7 @@ void Command::handle_STOR()
         if (file_fd < 0) {
             //making the numbers up
             client->send_reply(client->control_fd, 550, "bad file creation.");
-            return;
+            exit(84);
         }
 
         long read_size = read(client->data_fd, buffer, std::size(buffer));
