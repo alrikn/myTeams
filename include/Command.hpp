@@ -42,11 +42,11 @@ const std::unordered_map<std::string, Cmd> cmd_map = {
     {"DELE", Cmd::DELE},
     {"PWD", Cmd::PWD},
     {"PASV", Cmd::PASV},
-    {"PORT", Cmd::PORT}, //not done
+    {"PORT", Cmd::PORT},
     {"HELP", Cmd::HELP},
     {"NOOP", Cmd::NOOP},
     {"RETR", Cmd::RETR},
-    {"STOR", Cmd::STOR}, //not done
+    {"STOR", Cmd::STOR},
     {"LIST", Cmd::LIST},
     //{Cmd::UNKNOWN, "UNKNOWN"}, if not in list we'll return unknown
 };
@@ -66,6 +66,25 @@ const std::unordered_map<std::string, std::string> help_map = {
     {"RETR", "The RETR command gets a file from the server\n"},
     {"STOR", "The STOR command puts a client side file on the server\n"},
     {"LIST", "The LIST command returns a list of files and directories\n"},
+};
+
+//checking if each command needs a login. (if true, then it needs login)
+static const std::unordered_map<Cmd, bool> login_map = {
+    {Cmd::USER, false},
+    {Cmd::PASS, false}, //because pwd is what sets it to true
+    {Cmd::CWD, true},
+    {Cmd::CDUP, true},
+    {Cmd::QUIT, false},
+    {Cmd::DELE, true},
+    {Cmd::PWD, true},
+    {Cmd::PASV, true},
+    {Cmd::PORT, true},
+    {Cmd::HELP, false},
+    {Cmd::NOOP, false},
+    {Cmd::RETR, true},
+    {Cmd::STOR, true},
+    {Cmd::LIST, true},
+    //{Cmd::UNKNOWN, "UNKNOWN"}, if not in list we'll return unknown
 };
 
 class Server;

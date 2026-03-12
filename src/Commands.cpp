@@ -44,6 +44,14 @@ void Command::execute_command(Server& the_server, Client& the_client, const std:
         return;
     }
 
+    auto login_it = login_map.find(cmd);
+    bool needs_login = login_it->second;
+    if (needs_login)
+        if (!client->is_logged_in()) {
+            std::cout << "a client tried to execute " << command_str << " without proper permissions" << std::endl;
+            return;
+        }
+
     auto it = handlers.find(cmd);
     if (it != handlers.end()) {
         (this->*(it->second))();
@@ -98,10 +106,6 @@ void Command::handle_QUIT()
 
 void Command::handle_PWD()
 {
-    if (!client->logged_in) {
-        client->send_reply(client->control_fd, 530, "User not logged in.");
-        return;
-    }
     std::string printed_path;
     if (client->cwd == ".")
         printed_path = "/";
@@ -113,8 +117,6 @@ void Command::handle_PWD()
 
 void Command::handle_PASV()
 {
-    if (!client->is_logged_in())
-        return;
 
     auto [listen_fd, listen_addr] = handle_pasv_socket(client->control_fd);
     client->pasv_listen_fd = listen_fd;
@@ -155,8 +157,6 @@ void Command::handle_LIST()
 
 void Command::handle_CWD()
 {
-    if (!client->is_logged_in())
-        return;
     if (argc < 1) {
         client->send_reply(client->control_fd, 550, "cwd must take a path");
         return;
@@ -181,8 +181,6 @@ void Command::handle_CWD()
 
 void Command::handle_DELE()
 {
-    if (!client->is_logged_in())
-        return;
     auto root = std::filesystem::canonical(client->ftp_root);
     auto resolved = resolve_path(root, client->cwd, arg);
 
@@ -208,8 +206,6 @@ void Command::handle_DELE()
 
 void Command::handle_CDUP()
 {
-    if (!client->is_logged_in())
-        return;
     auto root = std::filesystem::canonical(client->ftp_root);
     auto resolved = resolve_path(root, client->cwd, "..");
 
@@ -311,9 +307,6 @@ void Command::handle_HELP()
 //https://stackoverflow.com/questions/29979724/ftp-server-port-command-parsing-issue
 void Command::handle_PORT()
 {
-    if (!client->is_logged_in())
-        return;
-
     int ip[4];
     int port_buffer[2];
     char ip_buffer[50];
