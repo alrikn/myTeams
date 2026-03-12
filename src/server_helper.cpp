@@ -13,12 +13,13 @@
 #include <unistd.h>
 #include <netinet/in.h>
 #include <vector>
+#include "Server.hpp"
 
 /**
  * Funcs taken from bootstrap (i may move them around later)
  *
 */
-int create_server_socket()
+int Server::create_server_socket()
 {
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
     //AF_INET : IPv4 protocol
@@ -38,7 +39,7 @@ int create_server_socket()
 
 }
 
-sockaddr_in bind_socket(int port, int server_fd)
+sockaddr_in Server::bind_socket(int port, int server_fd)
 {
     sockaddr_in addr; //describing the stock addr
 
@@ -60,7 +61,7 @@ sockaddr_in bind_socket(int port, int server_fd)
     return addr;
 }
 
-void socket_listen(int server_fd)
+void Server::socket_listen(int server_fd)
 {
     if (listen(server_fd, 10) < 0) { //turns socket in passive listening socket (with a queue of 10)
         //this little thing makes it able to accept connection s and queue connection requests
@@ -69,7 +70,7 @@ void socket_listen(int server_fd)
     }
 }
 
-int set_up_server_socket(int port)
+int Server::set_up_server_socket(int port)
 {
     int server_fd = create_server_socket();
 
@@ -79,7 +80,7 @@ int set_up_server_socket(int port)
     return server_fd;
 }
 
-void add_fd(std::vector<pollfd>& fds, int fd)
+void Server::add_fd(std::vector<pollfd>& fds, int fd)
 {
     pollfd p;
     p.fd = fd;

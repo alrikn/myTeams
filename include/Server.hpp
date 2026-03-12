@@ -32,8 +32,16 @@ class Server
         void handle_client_event(int client_fd);
         void handle_event();
 
+        int set_up_server_socket(int port);
+        void add_fd(std::vector<pollfd>& fds, int fd);
+
         //poll helpers might need them
         //std::vector<struct pollfd> build_pollfds();
+        void socket_listen(int server_fd);
+        sockaddr_in bind_socket(int port, int server_fd);
+        int create_server_socket();
+
+
     public:
         Server(int port, const std::string& root);
         ~Server();
@@ -46,8 +54,6 @@ class Server
 
 /*funcs from server_helper*/
 
-int set_up_server_socket(int port);
-void add_fd(std::vector<pollfd>& fds, int fd);
 
 
 /*command funcs (we'll have to move all this to a command class)*/
