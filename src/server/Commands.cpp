@@ -5,7 +5,7 @@
 ** Commands
 */
 
-#include "Client.hpp"
+#include "ClientManager.hpp"
 #include "Server.hpp"
 #include "Parser.hpp"
 #include <algorithm>

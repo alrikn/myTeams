@@ -8,7 +8,7 @@
 #ifndef INCLUDED_SERVER_HPP
     #define INCLUDED_SERVER_HPP
 
-#include "Client.hpp"
+#include "ClientManager.hpp"
 #include <filesystem>
 #include <iostream>
 #include <netinet/in.h>
