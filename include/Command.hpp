@@ -15,42 +15,43 @@
 
 
 enum class Cmd {
-    USER,
-    PASS,
-    CWD,
-    CDUP,
-    QUIT,
-    DELE,
-    PWD,
-    PASV,
-    PORT,
-    HELP,
-    NOOP,
-    RETR,
-    STOR,
-    LIST,
-    UNKNOWN,
+    HELP, //show help
+    LOGIN, //set the user_name used by client
+    LOGOUT, //disconnect the client from the server
+    USERS, //get the list of all users that exist on the domain
+    USER, // get details about the requested user
+    SEND, //send a message to specific user
+    MESSAGES, //list all messages exchanged with the specified user
+    SUBSCRIBE, //subscribe to the events of a team and its sub directories (enable reception of all events from a team)
+    SUBSCRIBED, //list all subscribed teams or list all users subscribed to a team
+    UNSUBSCRIBE, //unsubscribe from a team
+    USE, //Sets the command context to a team/channel/thread
+    CREATE, //based on the context, create the sub resource
+    LIST, //based on the context, list all the sub resources
+    INFO, //based on the context, display details of the current resource
+    UNKNOWN
 };
 
 //for finding the correct command
 const std::unordered_map<std::string, Cmd> cmd_map = {
-    {"USER", Cmd::USER},
-    {"PASS", Cmd::PASS},
-    {"CWD", Cmd::CWD},
-    {"CDUP", Cmd::CDUP},
-    {"QUIT", Cmd::QUIT},
-    {"DELE", Cmd::DELE},
-    {"PWD", Cmd::PWD},
-    {"PASV", Cmd::PASV},
-    {"PORT", Cmd::PORT},
-    {"HELP", Cmd::HELP},
-    {"NOOP", Cmd::NOOP},
-    {"RETR", Cmd::RETR},
-    {"STOR", Cmd::STOR},
-    {"LIST", Cmd::LIST},
+    {"/help", Cmd::HELP},
+    {"/login", Cmd::LOGIN},
+    {"/logout", Cmd::LOGOUT},
+    {"/users", Cmd::USERS},
+    {"/user", Cmd::USER},
+    {"/send", Cmd::SEND},
+    {"/messages", Cmd::MESSAGES},
+    {"/subscribe", Cmd::SUBSCRIBE},
+    {"/subscribed", Cmd::SUBSCRIBED},
+    {"/unsubscribe", Cmd::UNSUBSCRIBE},
+    {"/use", Cmd::USE},
+    {"/create", Cmd::CREATE},
+    {"/list", Cmd::LIST},
+    {"/info", Cmd::INFO},
     //{Cmd::UNKNOWN, "UNKNOWN"}, if not in list we'll return unknown
 };
 
+/* I don't yet knwo what goes on with help
 const std::unordered_map<std::string, std::string> help_map = {
     {"USER", "The USER command is for identifying the user\n"},
     {"PASS", "The PASS command is for setting the password\n"},
@@ -67,23 +68,25 @@ const std::unordered_map<std::string, std::string> help_map = {
     {"STOR", "The STOR command puts a client side file on the server\n"},
     {"LIST", "The LIST command returns a list of files and directories\n"},
 };
+*/
 
 //checking if each command needs a login. (if true, then it needs login)
 static const std::unordered_map<Cmd, bool> login_map = {
-    {Cmd::USER, false},
-    {Cmd::PASS, false}, //because pwd is what sets it to true
-    {Cmd::CWD, true},
-    {Cmd::CDUP, true},
-    {Cmd::QUIT, false},
-    {Cmd::DELE, true},
-    {Cmd::PWD, true},
-    {Cmd::PASV, true},
-    {Cmd::PORT, true},
+
     {Cmd::HELP, false},
-    {Cmd::NOOP, false},
-    {Cmd::RETR, true},
-    {Cmd::STOR, true},
+    {Cmd::LOGIN, false},
+    {Cmd::LOGOUT, true},
+    {Cmd::USERS, true},
+    {Cmd::USER, true},
+    {Cmd::SEND, true},
+    {Cmd::MESSAGES, true},
+    {Cmd::SUBSCRIBE, true},
+    {Cmd::SUBSCRIBED, true},
+    {Cmd::UNSUBSCRIBE, true},
+    {Cmd::USE, true},
+    {Cmd::CREATE, true},
     {Cmd::LIST, true},
+    {Cmd::INFO, true},
     //{Cmd::UNKNOWN, "UNKNOWN"}, if not in list we'll return unknown
 };
 
@@ -130,7 +133,7 @@ class Command
 };
 
 using Handler = void (Command::*)();
-
+/*
 static const std::unordered_map<Cmd, Handler> handlers = {
     {Cmd::USER, &Command::handle_USER},
     {Cmd::PASS, &Command::handle_PASS},
@@ -146,7 +149,7 @@ static const std::unordered_map<Cmd, Handler> handlers = {
     {Cmd::HELP, &Command::handle_HELP},
     {Cmd::PORT, &Command::handle_PORT},
     {Cmd::STOR, &Command::handle_STOR},
-};
+        };
 
-
+*/
 #endif
