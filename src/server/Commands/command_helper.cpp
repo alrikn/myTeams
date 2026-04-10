@@ -49,54 +49,6 @@ std::tuple<int, sockaddr_in> Command::handle_pasv_socket(int control_fd)
     return result;
 }
 
-/*
-this will send the the pasv address to the client so that they can open a connection to it
-
-this is gibiddy code, am too lazy to figure tgis out
-*/
-void Command::send_pasv_address(Client& client)
-{
-    uint32_t ip = ntohl(client.pasv_addr.sin_addr.s_addr);
-    uint16_t port = ntohs(client.pasv_addr.sin_port);
-
-    int h1 = (ip >> 24) & 0xFF;
-    int h2 = (ip >> 16) & 0xFF;
-    int h3 = (ip >> 8) & 0xFF;
-    int h4 = ip & 0xFF;
-
-    int p1 = port / 256;
-    int p2 = port % 256;
-
-    char buffer[256];
-    snprintf(buffer, sizeof(buffer),
-        "227 Entering Passive Mode (%d,%d,%d,%d,%d,%d)\r\n",
-        h1, h2, h3, h4, p1, p2);
-
-    write(client.control_fd, buffer, strlen(buffer));
-}
-
-void Command::ls_helper(std::string workdir_str, Client& client)
-{
-    DIR* dir = opendir(workdir_str.c_str());
-    struct dirent* entry;
-
-    if (!dir) {
-        client.send_reply(client.control_fd, 550, "Failed to open directory.");
-        client.reset_data_state();
-        return;
-    }
-    while ((entry = readdir(dir)) != nullptr) {
-        if (std::string(entry->d_name) == "." ||
-            std::string(entry->d_name) == "..")
-            continue;
-
-        std::string line = entry->d_name;
-        line += "\r\n";
-
-        write(client.data_fd, line.c_str(), line.size());
-    }
-    closedir(dir);
-}
 
 std::filesystem::path Command::resolve_path(
     const std::filesystem::path& ftp_root,

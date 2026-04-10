@@ -20,6 +20,33 @@ enum DataMode {
     PASSIVE
 };
 
+class Team {
+    public:
+        std::string team_name;
+        std::string team_description;
+        uuid_t uuid;
+        std::string name;
+        std::vector<std::string> channels; //list of all channels
+};
+
+class Channel {
+    public:
+        std::string channel_name;
+        std::string channel_description;
+        uuid_t uuid;
+        std::string name;
+        std::vector<std::string> threads; //list of all threads
+};
+
+class Thread {
+    public:
+        std::string thread_title;
+        std::string thread_init_message;
+        uuid_t uuid;
+        std::string name;
+        std::vector<std::string> comments; //list of all comments of the thread
+};
+
 class Client {
     public:
         uuid_t uuid;
@@ -33,18 +60,12 @@ class Client {
         std::string cmd_buffer;//accumulate partial reads until CRLF ? (dunno if needed, might keep doing it the old way)
         int control_fd = -1;
 
+        //have a list of all the teams that the user belongs to
+        std::vector<Team> teams;
 
-        /* not needed im pretty sure
-        int data_fd = -1;//open data connection fd (when established)
-
-        DataMode data_mode = DataMode::NONE;
-        //the pasv socket one (that we provide)
-        int pasv_listen_fd = -1;//passive listen socket (if PASV)
-        sockaddr_in pasv_addr{};//bound addr for pasv
-
-        //active socket (that the client provides)
-        sockaddr_in active_addr{};
-        */
+        //there are also personal messages with other clients.
+        //so a vector of tuples (other_client_uuid, list of messages)
+        std::vector<std::pair<uuid_t, std::vector<std::string>>> personal_messages;
 
         void send_reply(int fd, int code, const std::string& message);
         //void reset_data_state();
