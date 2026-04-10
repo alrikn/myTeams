@@ -15,18 +15,10 @@
 #include "Parser.hpp"
 
 
-Server::Server(int port, const std::string& root)
+Server::Server(int port)
 {
     _port = port;
-    _root = root; //we should also change the working dir to this one
-    std::cout << "port = " << _port << " , working dir = " << _root << std::endl;
-
-    try {
-        std::filesystem::current_path(_root); //change working dir
-    } catch (const std::filesystem::filesystem_error& e) {
-        std::cerr << "Failed to change working directory: " << e.what() << std::endl;
-        exit(84);
-    }
+    std::cout << "port = " << _port  << std::endl;
 
     _server_fd = set_up_server_socket(_port);
     add_fd(_fds, _server_fd);
@@ -70,7 +62,7 @@ void Server::accept_new_client()
     //we should probably add more stuff inside the client
     //new_client.control_fd = client_fd;
     _clients[client_fd].control_fd = client_fd;
-    _clients[client_fd].ftp_root = _root;
+    //_clients[client_fd].ftp_root = _root;
     //std::cout << "_clients[client_fd].cwd = " << _clients[client_fd].cwd << std::endl;
     _clients[client_fd].send_reply(client_fd, 220, "Service ready for new user.");
 }

@@ -23,7 +23,6 @@ class Server
     private:
         int _server_fd;
         int _port;
-        std::string _root;
         std::unordered_map<int, Client> _clients; //keyed by control fd
         std::vector<pollfd> _fds; //list of all fd (including the server) that we can loop through
         Command _command; //internal command that we will use to avoid remaking one each time
@@ -43,7 +42,7 @@ class Server
 
 
     public:
-        Server(int port, const std::string& root);
+        Server(int port);
         ~Server();
         void run();
 

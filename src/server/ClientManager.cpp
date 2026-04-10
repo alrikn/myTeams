@@ -34,6 +34,7 @@ void Client::send_reply(int fd, int code, const std::string &message)
     }
 }
 
+/*
 void Client::reset_data_state()
 {
     if (data_fd != -1) {
@@ -46,7 +47,7 @@ void Client::reset_data_state()
     }
     data_mode = DataMode::NONE;
 }
-
+*/
 bool Client::is_logged_in()
 {
     if (!logged_in) {
@@ -54,6 +55,9 @@ bool Client::is_logged_in()
     }
     return logged_in;
 }
+
+
+/*
 
 bool Client::prepare_send()
 {
@@ -90,4 +94,4 @@ bool Client::prepare_send()
     }
     return true;
 }
-
+*/

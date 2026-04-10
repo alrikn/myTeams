@@ -12,6 +12,7 @@
     #include <string>
     #include <vector>
     #include <netinet/in.h>
+    #include <uuid/uuid.h>
 
 enum DataMode {
     NONE,
@@ -21,18 +22,19 @@ enum DataMode {
 
 class Client {
     public:
+        uuid_t uuid;
         Client() = default;
         ~Client();
-        //Client(const Client&) = delete;
-        //Client& operator=(const Client&) = delete;
-        //Client(Client&&) = default;
-        //Client& operator=(Client&&) = default;
+
         bool logged_in = false;
+
         std::string username;
-        std::string cwd;//current working directory, (we append this to teh ftp_root to get real root)
-        std::string ftp_root;
+
         std::string cmd_buffer;//accumulate partial reads until CRLF ? (dunno if needed, might keep doing it the old way)
         int control_fd = -1;
+
+
+        /* not needed im pretty sure
         int data_fd = -1;//open data connection fd (when established)
 
         DataMode data_mode = DataMode::NONE;
@@ -42,10 +44,11 @@ class Client {
 
         //active socket (that the client provides)
         sockaddr_in active_addr{};
+        */
 
         void send_reply(int fd, int code, const std::string& message);
-        void reset_data_state();
+        //void reset_data_state();
         bool is_logged_in();
-        bool prepare_send(); //check if the client is logged in and cecks if client is logged in
+        //bool prepare_send(); //check if the client is logged in and cecks if client is logged in
 };
 #endif

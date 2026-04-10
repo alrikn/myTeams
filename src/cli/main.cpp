@@ -7,7 +7,14 @@
 ** starting the client
 */
 
-int main(void)
+#include <cstdlib>
+#include <iostream>
+
+int main(int argc, char **argv)
 {
+    if (argc != 3) {
+        std::cout << "USAGE: " << argv[0] << " ip port" << std::endl;
+        return 84;
+    }
     return 0;
 }
