@@ -11,6 +11,7 @@
 #include <filesystem>
 #include <netinet/in.h>
 #include <string>
+#include <tuple>
 #include <unordered_map>
 
 
@@ -69,6 +70,26 @@ const std::unordered_map<std::string, std::string> help_map = {
     {"LIST", "The LIST command returns a list of files and directories\n"},
 };
 */
+
+//here we define hoew many arguments each command takes. (sometimes arguments are optional
+//to define this )
+static const std::unordered_map<Cmd, std::tuple<int, int>> args_map = {
+    {Cmd::HELP, {0,0}},
+    {Cmd::LOGIN, {1,1}},
+    {Cmd::LOGOUT, {0,0}},
+    {Cmd::USERS, {0,0}},
+    {Cmd::USER, {1,1}},
+    {Cmd::SEND, {2, 2}}, //at least 2 arguments,
+    {Cmd::MESSAGES, {1,1}},
+    {Cmd::SUBSCRIBE, {1,1}},
+    {Cmd::SUBSCRIBED, {0,1}}, //0 or 1
+    {Cmd::UNSUBSCRIBE, {1,1}},
+    {Cmd::USE, {1,3}}, //1 to 3
+    {Cmd::CREATE, {1,2}}, //at least 1, at most 2
+    {Cmd::LIST, {0,1}}, //0 or 1
+    {Cmd::INFO, {0,0}},
+
+};
 
 //checking if each command needs a login. (if true, then it needs login)
 static const std::unordered_map<Cmd, bool> login_map = {
