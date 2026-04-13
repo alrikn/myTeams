@@ -8,7 +8,6 @@
 
 #include <boost/algorithm/string.hpp>
 #include <cctype>
-#include <cstddef>
 #include <string>
 #include "Parser.hpp"
 
