@@ -27,5 +27,5 @@ void Command::handle_LOGIN()
     //todo, overwite variables of the client if the client was logged in in another sesssion
 
     server_event_user_logged_in(client->session.uuid_str.c_str());
-    client->send_reply(client->control_fd, 200, "Login successful. Welcome, " + username + "!");
+    client->send_reply(client->control_fd, 200, "Login successful. Welcome, " + username + ". Your UUID is " + client->session.uuid_str);
 }
