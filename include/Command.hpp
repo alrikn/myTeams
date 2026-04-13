@@ -140,6 +140,8 @@ class Command
 
         void handle_HELP();
         void handle_SEND(); //send a private message to a user
+        void handle_MESSAGES(); //list all messages exchanged with a user
+        void handle_LOGIN();
 
 };
 
@@ -148,6 +150,7 @@ using Handler = void (Command::*)();
 static const std::unordered_map<Cmd, Handler> handlers = {
     {Cmd::HELP, &Command::handle_HELP},
     {Cmd::SEND, &Command::handle_SEND},
+    {Cmd::MESSAGES, &Command::handle_MESSAGES},
 };
 
 

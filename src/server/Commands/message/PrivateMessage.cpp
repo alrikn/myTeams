@@ -53,3 +53,22 @@ sender_store:
     client->private_messages[pm.receiver_uuid] = std::vector<PrivateMessage>{pm};
 
 }
+
+void Command::handle_MESSAGES()
+{
+    std::string other_user_name = arg;
+    Client &other_user = server->get_or_create_user_by_name(other_user_name);
+    std::string response = "Messages with " + other_user_name + ":\n";
+    std::string other_user_uuid;
+
+    uuid_unparse(other_user.uuid, other_user_uuid.data());
+    auto it = client->private_messages.find(other_user_uuid);
+    if (it != client->private_messages.end()) {
+        for (const auto &pm : it->second) {
+            response += "[" + std::to_string(pm.timestamp) + "] " + pm.body + "\n";
+        }
+    } else {
+        response += "No messages exchanged.";
+    }
+    client->send_reply(client->control_fd, 200, response);
+}

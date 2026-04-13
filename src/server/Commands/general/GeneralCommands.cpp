@@ -17,7 +17,7 @@ void Command::handle_HELP()
 {
     std::string help_message = "Available commands:\n";
     for (const auto& pair : cmd_map) {
-        help_message += pair.first + "\n";
+        help_message += pair.first + "  ";
     }
     client->send_reply(client->control_fd, 200, help_message);
 }

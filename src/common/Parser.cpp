@@ -7,6 +7,7 @@
 */
 
 #include <boost/algorithm/string.hpp>
+#include <cctype>
 #include <string>
 #include "Parser.hpp"
 #include "Command.hpp"
@@ -30,7 +31,7 @@ Command parse_command(Command &command, const std::string& line)
     std::string verb = (pos == std::string::npos) ? temp_line : temp_line.substr(0, pos);
     std::string rest = (pos == std::string::npos) ? "" : temp_line.substr(pos + 1);
     // uppercase verb (had to look this up)
-    std::transform(verb.begin(), verb.end(), verb.begin(), ::toupper);
+    std::transform(verb.begin(), verb.end(), verb.begin(), ::tolower);
     Cmd c = Cmd::UNKNOWN;
     command.command_str = "UNKNOWN";
     auto it = cmd_map.find(verb);
