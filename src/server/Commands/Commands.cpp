@@ -26,7 +26,7 @@
 #include <fstream>
 #include <iostream>
 
-void Command::execute_command(Server& the_server, Client& the_client, const std::string line)
+void Command::execute_command(Server& the_server, Connexion& the_client, const std::string line)
 {
     parse_command(*this, line);
     if (cmd != Cmd::UNKNOWN && arg != "")

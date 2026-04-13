@@ -19,17 +19,17 @@ Date: April 13th 2026, 12:15.
 - The server is the only one that looks decent, other than that the command in it shouldn't be storing things, its a handler, it just receives things, do some stuff with them, and returns an output.
 	- Each command should work isolated.
 	- On the execute_command is the one that iterates through the different functions, instead of saving this shit just send it over, it doesn't make sense to store it in memory.Send it to one of the "handle" stuff. This will give warnings but its OK.
-- Inside the instance of a Client, you store whether the client is logged in or not, and all of the info. Client (of the map) should be a **pointer**, so you can switch. Who the client is, is the client's problem.
+- Inside the instance of a Connexion, you store whether the client is logged in or not, and all of the info. Connexion (of the map) should be a **pointer**, so you can switch. Who the client is, is the client's problem.
 	- The client SHOULD store everything, since it has the attributes to do so.
 - Why separate the client session from the client.
 	- Why have another storage of the client.
 - What Oriol would do instead is to remove the vector of clients, and inside of the client, you already have a function to do all that.
 - Have a middle ware between the server and the client. 
-- Client session is the permanent info, and the client is just the connection (naming is not useful)
+- Connexion session is the permanent info, and the client is just the connection (naming is not useful)
 
 ==**To Do:**==
 - Change naming
-- Client SHOULD store everything (as per Oriol).
+- Connexion SHOULD store everything (as per Oriol).
 - Each command should work isolated.
 - execute_command should send things over instead of storing.
 - Vector shouldn't be a string, could be a map with name and channel (as per Oriol).

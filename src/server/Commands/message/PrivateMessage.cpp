@@ -23,7 +23,7 @@ void Command::handle_SEND()
     std::string message_body;
     std::getline(iss, message_body); //get the rest of the line as the message body
 
-    ClientSession *receiver = server->find_user_by_uuid(receiver_uuid);
+    UserSession *receiver = server->find_user_by_uuid(receiver_uuid);
     if (!receiver) {
         client->send_reply(client->control_fd, 404, "User not found.");
         return;
@@ -62,7 +62,7 @@ sender_store:
 void Command::handle_MESSAGES()
 {
     std::string other_user_name = arg;
-    ClientSession &other_user = server->get_or_create_user_by_name(other_user_name);
+    UserSession &other_user = server->get_or_create_user_by_name(other_user_name);
     std::string response = "Messages with " + other_user_name + ":\n";
     std::string other_user_uuid;
 

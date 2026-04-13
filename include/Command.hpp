@@ -15,7 +15,7 @@
 #include <unordered_map>
 
 
-enum class Cmd {
+enum Cmd {
     HELP, //show help
     LOGIN, //set the user_name used by client
     LOGOUT, //disconnect the client from the server
@@ -112,7 +112,7 @@ static const std::unordered_map<Cmd, bool> login_map = {
 };
 
 class Server;
-class Client;
+class Connexion;
 
 class Command
 {
@@ -121,12 +121,12 @@ class Command
         int check_end_of_file(const char *buffer, const int buffer_size);
     
         Server *server; //i have to put a pointer to it otherwise the will not let me (forward declaring shenanigans)
-        Client *client; //i have to put a pointer to it otherwise the will not let me (forward declaring shenanigans)
+        Connexion *client; //i have to put a pointer to it otherwise the will not let me (forward declaring shenanigans)
     protected:
     public:
         Command() = default;
         ~Command() = default;
-        void execute_command(Server& server, Client& client, const std::string line);
+        void execute_command(Server& server, Connexion& client, const std::string line);
 
         Cmd cmd;
         int argc = 0;

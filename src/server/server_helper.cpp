@@ -92,7 +92,7 @@ void Server::add_fd(std::vector<pollfd>& fds, int fd)
 }
 
 
-ClientSession *Server::find_user_by_uuid(const std::string &uuid)
+UserSession *Server::find_user_by_uuid(const std::string &uuid)
 {
     auto it = _users_by_uuid.find(uuid);
     if (it != _users_by_uuid.end()) {
@@ -101,13 +101,13 @@ ClientSession *Server::find_user_by_uuid(const std::string &uuid)
     return nullptr;
 }
 
-ClientSession &Server::get_or_create_user_by_name(const std::string &name)
+UserSession &Server::get_or_create_user_by_name(const std::string &name)
 {
     auto uuid_it = _uuid_by_name.find(name);
     if (uuid_it != _uuid_by_name.end()) {
         return _users_by_uuid.at(uuid_it->second);
     }
-    ClientSession new_client;
+    UserSession new_client;
 
     new_client.uuid_str = generate_uuid_string();
     uuid_parse(new_client.uuid_str.c_str(), new_client.uuid);

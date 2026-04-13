@@ -20,21 +20,21 @@
 #include "Command.hpp"
 
 
-class ClientSession; //forward declare
+class UserSession; //forward declare
 
 class Server
 {
     private:
         int _server_fd;
         int _port;
-        std::unordered_map<int, Client> _clients; //keyed by control fd
+        std::unordered_map<int, Connexion> _clients; //keyed by control fd
         std::vector<pollfd> _fds; //list of all fd (including the server) that we can loop through
         Command _command; //internal command that we will use to avoid remaking one each time
 
 
         //new uui stuff
-        //std::unordered_map<int, ClientSession> _sessions;
-        std::unordered_map<std::string, ClientSession> _users_by_uuid;
+        //std::unordered_map<int, UserSession> _sessions;
+        std::unordered_map<std::string, UserSession> _users_by_uuid;
 
         std::unordered_map<std::string, std::string> _uuid_by_name;
         //std::unordered_map<std::string, std::unordered_set<int>> _fds_by_user_uuid;
@@ -62,8 +62,8 @@ class Server
         void remove_client(int client_fd);
         //void send_reply(int fd, int code, const std::string& message);
 
-        ClientSession *find_user_by_uuid(const std::string &uuid);
-        ClientSession &get_or_create_user_by_name(const std::string &name);
+        UserSession *find_user_by_uuid(const std::string &uuid);
+        UserSession &get_or_create_user_by_name(const std::string &name);
         static std::string generate_uuid_string();
         std::vector<PrivateMessage> _private_messages;
 };

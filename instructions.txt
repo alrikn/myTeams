@@ -60,7 +60,7 @@ Someone that is NOT subscribed to a team should not be able to create a thread.
 Someone that is NOT subscribed in a team should not receive events related to that team (new threads
 etc...).
 
-Command Line Interface (CLI) Client
+Command Line Interface (CLI) Connexion
 ∇ Terminal - + x
 $> ./myteams_cli --help
 USAGE: ./myteams_cli ip port

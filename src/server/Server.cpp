@@ -45,7 +45,7 @@ void Server::remove_client(int client_fd)
 
 void Server::accept_new_client()
 {
-    //Client new_client;
+    //Connexion new_client;
 
     //whats going on:
     //Takes the first waiting client from the queue
@@ -69,7 +69,7 @@ void Server::accept_new_client()
 
 void Server::handle_client_event(int client_fd)
 {
-    Client &client = _clients.at(client_fd);
+    Connexion &client = _clients.at(client_fd);
     char buf[4096];
     ssize_t n = read(client_fd, buf, sizeof(buf));
     size_t pos;

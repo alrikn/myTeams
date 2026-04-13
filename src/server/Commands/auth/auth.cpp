@@ -21,7 +21,7 @@ void Command::handle_LOGIN()
         return;
     }
 
-    ClientSession &user = server->get_or_create_user_by_name(username);
+    UserSession &user = server->get_or_create_user_by_name(username);
     client->session = user;
     client->logged_in = true;
     //todo, overwite variables of the client if the client was logged in in another sesssion

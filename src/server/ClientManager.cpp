@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2026
 ** my_ftp
 ** File description:
-** Client
+** Connexion
 */
 
 #include "ClientManager.hpp"
@@ -11,14 +11,14 @@
 #include <iostream>
 #include <unistd.h>
 
-Client::~Client()
+Connexion::~Connexion()
 {
     std::cout << "client = \"" << username << "\" has disconnected" << std::endl;
     send_reply(control_fd, 221, "Service closing control connection.");
     close(control_fd);
 }
 
-void Client::send_reply(int fd, int code, const std::string &message)
+void Connexion::send_reply(int fd, int code, const std::string &message)
 {
     std::ostringstream oss;
     oss << code << " " << message << "\r\n";
@@ -35,7 +35,7 @@ void Client::send_reply(int fd, int code, const std::string &message)
 }
 
 /*
-void Client::reset_data_state()
+void Connexion::reset_data_state()
 {
     if (data_fd != -1) {
         close(data_fd);
@@ -48,7 +48,7 @@ void Client::reset_data_state()
     data_mode = DataMode::NONE;
 }
 */
-bool Client::is_logged_in()
+bool Connexion::is_logged_in()
 {
     if (!logged_in) {
         send_reply(control_fd, 530, "User not logged in.");
@@ -59,7 +59,7 @@ bool Client::is_logged_in()
 
 /*
 
-bool Client::prepare_send()
+bool Connexion::prepare_send()
 {
     if (!is_logged_in())
         return false;

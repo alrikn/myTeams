@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2026
 ** my_ftp
 ** File description:
-** Client
+** Connexion
 */
 
 #ifndef INCLUDED_CLIENT_HPP
@@ -58,7 +58,7 @@ class Team {
         std::vector<Channel> channels; //list of all channels
 };
 
-class ClientSession {
+class UserSession {
     public:
     uuid_t uuid;
     std::string uuid_str;
@@ -68,13 +68,13 @@ class ClientSession {
     bool logged_in = false;
 };
 
-class Client {
+class Connexion {
     public:
-        Client() = default;
-        ~Client();
+        Connexion() = default;
+        ~Connexion();
 
-        ClientSession session;
-        bool logged_in = false; //if false, it means that clientsession can be safely overwritten
+        UserSession session;
+        bool logged_in = false; //if false, it means that UserSession can be safely overwritten
         int connected_count = 0;
 
         std::string username;//delete this
