@@ -6,9 +6,11 @@
 ** should be a class or just some functions
 */
 
-#include "Command.hpp"
 #include <boost/algorithm/string.hpp>
 #include <string>
+#include "Parser.hpp"
+#include "Command.hpp"
+#include <sstream>
 
 // Source - https://stackoverflow.com/a/24841102
 int countWords(const std::string& s)

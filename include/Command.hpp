@@ -146,7 +146,8 @@ class Command
 using Handler = void (Command::*)();
 
 static const std::unordered_map<Cmd, Handler> handlers = {
-    //{Cmd::USER, &Command::handle_USER},
+    {Cmd::HELP, &Command::handle_HELP},
+    {Cmd::SEND, &Command::handle_SEND},
 };
 
 

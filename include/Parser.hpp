@@ -7,9 +7,10 @@
 
 #ifndef INCLUDED_PARSER_HPP
     #define INCLUDED_PARSER_HPP
-    #include "Command.hpp"
 #include <vector>
+#include <string>
 
+class Command;
 
 //we'll have to change this func to be the one below
 Command parse_command(Command &command, const std::string& line);
