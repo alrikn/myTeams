@@ -9,6 +9,7 @@
     #define INCLUDED_CLIENT_HPP
 
 
+#include <memory>
 #include <string>
 #include <unordered_map>
     #include <vector>
@@ -31,32 +32,7 @@ struct PrivateMessage {
     std::time_t timestamp = 0;
 };
 
-class Thread {
-    public:
-        std::string thread_title;
-        std::string thread_init_message;
-        uuid_t uuid;
-        std::string name;
-        std::vector<std::string> comments; //list of all comments of the thread
-};
-
-class Channel {
-    public:
-        std::string channel_name;
-        std::string channel_description;
-        uuid_t uuid;
-        std::string name;
-        std::vector<Thread> threads; //list of all threads
-};
-
-class Team {
-    public:
-        std::string team_name;
-        std::string team_description;
-        uuid_t uuid;
-        std::string name;
-        std::vector<Channel> channels; //list of all channels
-};
+class Team;
 
 class UserSession {
     public:
@@ -64,7 +40,7 @@ class UserSession {
     std::string uuid_str;
     std::string username;
     std::unordered_map<std::string, std::vector<PrivateMessage>> private_messages; //keyed by other client's uuid, value is list of messages with that client
-    std::vector<Team> teams;
+    std::vector<std::shared_ptr<Team>> teams;
     bool logged_in = false;
 };
 

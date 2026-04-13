@@ -28,7 +28,7 @@ Server::~Server()
 {
     close(_server_fd);
 
-    //TODO: we should also loop over the clients and close them all
+    //TODO: we should also loop over the clients and close and save them all
 }
 
 void Server::remove_client(int client_fd)

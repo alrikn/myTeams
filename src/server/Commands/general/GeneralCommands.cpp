@@ -22,3 +22,12 @@ void Command::handle_HELP()
     help_message += "\n";
     client->send_reply(client->control_fd, 200, help_message);
 }
+
+void Command::handle_USERS()
+{
+    std::string users_list = "Users:\n";
+    for (const auto& pair : server->_users_by_uuid) {
+        users_list += pair.second.username + " (" + pair.second.uuid_str + ")\n";
+    }
+    client->send_reply(client->control_fd, 200, users_list);
+}
