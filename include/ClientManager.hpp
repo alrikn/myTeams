@@ -31,13 +31,13 @@ struct PrivateMessage {
     std::time_t timestamp = 0;
 };
 
-class Team {
+class Thread {
     public:
-        std::string team_name;
-        std::string team_description;
+        std::string thread_title;
+        std::string thread_init_message;
         uuid_t uuid;
         std::string name;
-        std::vector<std::string> channels; //list of all channels
+        std::vector<std::string> comments; //list of all comments of the thread
 };
 
 class Channel {
@@ -46,16 +46,16 @@ class Channel {
         std::string channel_description;
         uuid_t uuid;
         std::string name;
-        std::vector<std::string> threads; //list of all threads
+        std::vector<Thread> threads; //list of all threads
 };
 
-class Thread {
+class Team {
     public:
-        std::string thread_title;
-        std::string thread_init_message;
+        std::string team_name;
+        std::string team_description;
         uuid_t uuid;
         std::string name;
-        std::vector<std::string> comments; //list of all comments of the thread
+        std::vector<Channel> channels; //list of all channels
 };
 
 class ClientSession {
@@ -77,7 +77,7 @@ class Client {
         bool logged_in = false; //if false, it means that clientsession can be safely overwritten
         int connected_count = 0;
 
-        std::string username;
+        std::string username;//delete this
 
         std::string cmd_buffer;//accumulate partial reads until CRLF ? (dunno if needed, might keep doing it the old way)
         int control_fd = -1;

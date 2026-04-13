@@ -35,8 +35,9 @@ class Server
         //new uui stuff
         //std::unordered_map<int, ClientSession> _sessions;
         std::unordered_map<std::string, ClientSession> _users_by_uuid;
+
         std::unordered_map<std::string, std::string> _uuid_by_name;
-        std::unordered_map<std::string, std::unordered_set<int>> _fds_by_user_uuid;
+        //std::unordered_map<std::string, std::unordered_set<int>> _fds_by_user_uuid;
 
         void accept_new_client();
         void handle_client_event(int client_fd);
