@@ -9,7 +9,7 @@ CXX = clang++
 CXXFLAGS = -std=c++20 -Wall -Wextra -Werror -g
 CPPFLAGS = -I include -I libs/myteams
 LDFLAGS = -L libs/myteams -Wl,-rpath,'$$ORIGIN/libs/myteams'
-LDLIBS = -lmyteams -luuid
+LDLIBS = -lmyteams
 
 SERVER_NAME = myteams_server
 CLI_NAME = myteams_cli

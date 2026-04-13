@@ -6,7 +6,10 @@
 */
 
 #include "Parser.hpp"
-#include "logging_client.h"
+
+extern "C" {
+    #include "logging_client.h"
+}
 
 #include <arpa/inet.h>
 #include <cstdlib>

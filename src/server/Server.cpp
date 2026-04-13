@@ -8,17 +8,22 @@
 #include "Server.hpp"
 
 #include "Parser.hpp"
-#include "logging_server.h"
+
+extern "C" {
+    #include "logging_server.h"
+}
 
 #include <algorithm>
 #include <arpa/inet.h>
 #include <cstring>
+#include <iomanip>
 #include <iostream>
 #include <netinet/in.h>
+#include <random>
+#include <sstream>
 #include <stdexcept>
 #include <sys/socket.h>
 #include <unistd.h>
-#include <uuid/uuid.h>
 
 namespace {
 constexpr int READ_BUFFER_SIZE = 4096;
@@ -123,12 +128,19 @@ const User *Server::find_user_by_uuid(const std::string &uuid) const
 
 std::string Server::generate_uuid_string()
 {
-    uuid_t raw_uuid;
-    char buffer[37]{};
+    static std::random_device rd;
+    static std::mt19937_64 gen(rd());
+    std::uniform_int_distribution<unsigned int> dist(0, 15);
+    const int groups[] = {8, 4, 4, 4, 12};
+    std::ostringstream oss;
 
-    uuid_generate(raw_uuid);
-    uuid_unparse(raw_uuid, buffer);
-    return std::string(buffer);
+    for (size_t i = 0; i < sizeof(groups) / sizeof(groups[0]); ++i) {
+        for (int j = 0; j < groups[i]; ++j)
+            oss << std::hex << std::nouppercase << dist(gen);
+        if (i + 1 < sizeof(groups) / sizeof(groups[0]))
+            oss << "-";
+    }
+    return oss.str();
 }
 
 User &Server::get_or_create_user_by_name(const std::string &name)
