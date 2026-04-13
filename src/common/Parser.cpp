@@ -1,44 +1,133 @@
 /*
 ** EPITECH PROJECT, 2026
-** my_ftp
+** personal_teams
 ** File description:
-** I still have not decided if the parser
-** should be a class or just some functions
+** Parser utilities
 */
 
-#include "Command.hpp"
-#include <boost/algorithm/string.hpp>
-#include <string>
+#include "Parser.hpp"
 
-// Source - https://stackoverflow.com/a/24841102
-int countWords(const std::string& s)
+#include <cctype>
+#include <sstream>
+
+static size_t skip_spaces(const std::string &input, size_t idx)
 {
-    std::istringstream iss{s};
-    return std::distance(std::istream_iterator<std::string>{iss},
-                         std::istream_iterator<std::string>{});
+    while (idx < input.size() && std::isspace(static_cast<unsigned char>(input[idx])))
+        idx += 1;
+    return idx;
 }
 
-
-Command parse_command(Command &command, const std::string& line)
+std::string quote_field(const std::string &input)
 {
-    std::string temp_line = line; //so that we can use it without fear
-    boost::trim(temp_line); //this should rmove the leading/trailing whitespace)
-    // find first space
-    size_t pos = temp_line.find(' ');
-    std::string verb = (pos == std::string::npos) ? temp_line : temp_line.substr(0, pos);
-    std::string rest = (pos == std::string::npos) ? "" : temp_line.substr(pos + 1);
-    // uppercase verb (had to look this up)
-    std::transform(verb.begin(), verb.end(), verb.begin(), ::toupper);
-    Cmd c = Cmd::UNKNOWN;
-    command.command_str = "UNKNOWN";
-    auto it = cmd_map.find(verb);
+    std::string out = "\"";
 
-    if (it != cmd_map.end()) {
-        c = it->second;
-        command.command_str = verb;
+    for (char c : input) {
+        if (c == '\\' || c == '"')
+            out.push_back('\\');
+        out.push_back(c);
     }
-    command.cmd = c;
-    command.arg = rest;
-    command.argc = countWords(rest);
-    return command;
+    out.push_back('"');
+    return out;
+}
+
+ParsedCommand parse_cli_command_line(const std::string &line)
+{
+    ParsedCommand parsed{};
+    size_t i = skip_spaces(line, 0);
+
+    if (i >= line.size()) {
+        parsed.error = "empty command";
+        return parsed;
+    }
+    size_t cmd_end = i;
+    while (cmd_end < line.size() &&
+        !std::isspace(static_cast<unsigned char>(line[cmd_end])))
+        cmd_end += 1;
+    parsed.command = line.substr(i, cmd_end - i);
+    i = cmd_end;
+    while (true) {
+        i = skip_spaces(line, i);
+        if (i >= line.size())
+            break;
+        if (line[i] != '"') {
+            parsed.error = "arguments must be quoted with double quotes";
+            return parsed;
+        }
+        i += 1;
+        std::string value;
+        bool closed = false;
+
+        while (i < line.size()) {
+            if (line[i] == '\\' && i + 1 < line.size() &&
+                (line[i + 1] == '"' || line[i + 1] == '\\')) {
+                value.push_back(line[i + 1]);
+                i += 2;
+                continue;
+            }
+            if (line[i] == '"') {
+                i += 1;
+                closed = true;
+                break;
+            }
+            value.push_back(line[i]);
+            i += 1;
+        }
+        if (!closed) {
+            parsed.error = "missing closing quote";
+            return parsed;
+        }
+        parsed.args.push_back(value);
+        if (i < line.size() &&
+            !std::isspace(static_cast<unsigned char>(line[i]))) {
+            parsed.error = "invalid character after quoted argument";
+            return parsed;
+        }
+    }
+    parsed.ok = true;
+    return parsed;
+}
+
+ParsedCommand parse_protocol_line(const std::string &line)
+{
+    ParsedCommand parsed{};
+    size_t i = 0;
+
+    while (true) {
+        i = skip_spaces(line, i);
+        if (i >= line.size())
+            break;
+        if (line[i] == '"') {
+            i += 1;
+            std::string value;
+            bool closed = false;
+
+            while (i < line.size()) {
+                if (line[i] == '\\' && i + 1 < line.size() &&
+                    (line[i + 1] == '"' || line[i + 1] == '\\')) {
+                    value.push_back(line[i + 1]);
+                    i += 2;
+                    continue;
+                }
+                if (line[i] == '"') {
+                    i += 1;
+                    closed = true;
+                    break;
+                }
+                value.push_back(line[i]);
+                i += 1;
+            }
+            if (!closed) {
+                parsed.error = "unterminated quoted field";
+                return parsed;
+            }
+            parsed.args.push_back(value);
+            continue;
+        }
+        size_t start = i;
+        while (i < line.size() && !std::isspace(static_cast<unsigned char>(line[i])))
+            i += 1;
+        parsed.args.push_back(line.substr(start, i - start));
+    }
+    parsed.ok = !parsed.args.empty();
+    return parsed;
 }

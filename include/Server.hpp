@@ -1,54 +1,73 @@
 /*
 ** EPITECH PROJECT, 2026
-** my_ftp
+** personal_teams
 ** File description:
-** Server
+** Basic server architecture
 */
 
 #ifndef INCLUDED_SERVER_HPP
     #define INCLUDED_SERVER_HPP
 
-#include "ClientManager.hpp"
-#include <filesystem>
-#include <iostream>
-#include <netinet/in.h>
-#include <sys/poll.h>
-#include <tuple>
-#include <unordered_map>
-#include <vector>
-#include "Command.hpp"
+    #include <ctime>
+    #include <string>
+    #include <sys/poll.h>
+    #include <unordered_map>
+    #include <unordered_set>
+    #include <vector>
 
-class Server
-{
-    private:
-        int _server_fd;
-        int _port;
-        std::unordered_map<int, Client> _clients; //keyed by control fd
-        std::vector<pollfd> _fds; //list of all fd (including the server) that we can loop through
-        Command _command; //internal command that we will use to avoid remaking one each time
+struct User {
+    std::string uuid;
+    std::string name;
+    int connected_count = 0;
+};
 
-        void accept_new_client();
-        void handle_client_event(int client_fd);
-        void handle_event();
+struct PrivateMessage {
+    std::string sender_uuid;
+    std::string receiver_uuid;
+    std::string body;
+    std::time_t timestamp = 0;
+};
 
-        int set_up_server_socket(int port);
-        void add_fd(std::vector<pollfd>& fds, int fd);
+struct ClientSession {
+    int fd = -1;
+    std::string read_buffer;
+    std::string logged_user_uuid;
+};
 
-        //poll helpers might need them
-        //std::vector<struct pollfd> build_pollfds();
-        void socket_listen(int server_fd);
-        sockaddr_in bind_socket(int port, int server_fd);
-        int create_server_socket();
-
-
+class Server {
     public:
-        Server(int port);
+        explicit Server(int port);
         ~Server();
         void run();
 
-        // helpers called by handlers
+    private:
+        int _server_fd = -1;
+        int _port = 0;
+        bool _running = true;
+        std::vector<pollfd> _fds;
+        std::unordered_map<int, ClientSession> _sessions;
+        std::unordered_map<std::string, User> _users_by_uuid;
+        std::unordered_map<std::string, std::string> _uuid_by_name;
+        std::unordered_map<std::string, std::unordered_set<int>> _fds_by_user_uuid;
+        std::vector<PrivateMessage> _private_messages;
+
+        int create_server_socket(int port) const;
+        void add_poll_fd(int fd);
         void remove_client(int client_fd);
-        //void send_reply(int fd, int code, const std::string& message);
+        void on_client_disconnect(ClientSession &session);
+        void accept_new_client();
+        void handle_client_read(int client_fd);
+        void process_client_line(ClientSession &session, const std::string &line);
+
+        void send_line(int fd, const std::string &line) const;
+        void send_error(int fd, const std::string &code, const std::string &message = "") const;
+        void send_ok(int fd, const std::string &payload) const;
+
+        bool require_login(const ClientSession &session) const;
+        User *find_user_by_uuid(const std::string &uuid);
+        const User *find_user_by_uuid(const std::string &uuid) const;
+        User &get_or_create_user_by_name(const std::string &name);
+        static std::string generate_uuid_string();
 };
 
 #endif

@@ -1,30 +1,34 @@
 ##
-## EPITECH PROJECT, 2025
-## my_ftp
+## EPITECH PROJECT, 2026
+## personal_teams
 ## File description:
 ## Makefile
 ##
 
-NAME = myftp
-SRC = main.cpp	\
-	src/Server.cpp \
-	src/server_helper.cpp \
-	src/Parser.cpp \
-	src/Commands.cpp \
-	src/Client.cpp \
-	src/command_helper.cpp \
-
-
-
-OBJ = $(SRC:.cpp=.o)
 CXX = clang++
-CXXFLAGS = -std=c++20 -Wall -Wextra -g
-CPPFLAGS = -I include
+CXXFLAGS = -std=c++20 -Wall -Wextra -Werror -g
+CPPFLAGS = -I include -I libs/myteams
+LDFLAGS = -L libs/myteams -Wl,-rpath,'$$ORIGIN/libs/myteams'
+LDLIBS = -lmyteams -luuid
 
-all: $(NAME)
+SERVER_NAME = myteams_server
+CLI_NAME = myteams_cli
 
-$(NAME): $(OBJ)
-	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -o $(NAME) $(OBJ)
+COMMON_SRC = src/common/Parser.cpp
+SERVER_SRC = src/server/main.cpp src/server/Server.cpp $(COMMON_SRC)
+CLI_SRC = src/cli/main.cpp $(COMMON_SRC)
+
+SERVER_OBJ = $(SERVER_SRC:.cpp=.o)
+CLI_OBJ = $(CLI_SRC:.cpp=.o)
+OBJ = $(SERVER_OBJ) $(CLI_OBJ)
+
+all: $(SERVER_NAME) $(CLI_NAME)
+
+$(SERVER_NAME): $(SERVER_OBJ)
+	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS) $(LDLIBS)
+
+$(CLI_NAME): $(CLI_OBJ)
+	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS) $(LDLIBS)
 
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
@@ -33,6 +37,6 @@ clean:
 	rm -f $(OBJ)
 
 fclean: clean
-	rm -f $(NAME)
+	rm -f $(SERVER_NAME) $(CLI_NAME)
 
 re: fclean all

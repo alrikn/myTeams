@@ -1,171 +1,106 @@
-FTP SEVER Architecture
+# MyTeams Basic Architecture and Protocol (RFC-style)
 
+## 1. Scope
 
-inputs:
+This implementation provides a minimal, coherent baseline architecture for:
+- multiple concurrent clients on one TCP server (poll-based),
+- login/user listing,
+- user-to-user private messaging,
+- a basic interactive CLI client.
 
-port: port num where server socket listens
+It intentionally limits features to a small subset while keeping extension points clean.
 
-path: path of home dir of anonymous user
+## 2. High-Level Architecture
 
-```
-You MUST have an "Anonymous" account with an empty password
+### 2.1 Server
 
-Each bonus MUST be RFC959 compliant
+- **Single-process, single-thread event loop** using `poll(2)`.
+- One listening socket and one control socket per connected client.
+- In-memory state:
+  - users (`uuid`, `name`, connection count),
+  - active sessions (`fd`, read buffer, logged-in user),
+  - private messages (`sender_uuid`, `receiver_uuid`, `body`, `timestamp`).
+- Logging integration with `libs/myteams/logging_server.h` for user/message events.
 
-The following are the mandatory FTP commands from client to server:
+### 2.2 Client (CLI)
 
-            USER <SP> <username> <CRLF>   : Specify user for authentication
-            PASS <SP> <password> <CRLF>   : Specify password for authentication
+- Single TCP control connection.
+- `poll(2)` over:
+  - `stdin` for command input,
+  - socket for responses + async events.
+- Uses `libs/myteams/logging_client.h` for required display/events.
 
-            CWD  <SP> <pathname> <CRLF>   : Change working directory
-            CDUP <CRLF>                   : Change working directory to parent directory
+## 3. Concurrency Model
 
-            QUIT <CRLF>                   : Disconnection
+- No threads and no fork.
+- Server iterates all ready file descriptors each poll cycle.
+- Partial reads are buffered per client until newline-delimited frames are complete.
+- This avoids blocking one client while handling another.
 
-            DELE <SP> <pathname> <CRLF>   : Delete file on the server
+## 4. Protocol
 
-            PWD  <CRLF>                   : Print working directory
+### 4.1 Transport and framing
 
-            PASV <CRLF>                   : Enable "passive" mode for data transfer
+- TCP, UTF-8 text, newline (`\n`) delimited frames.
+- Each frame is one protocol line.
+- Quoted fields use `"` with escaping of `\"` and `\\`.
 
-            PORT <SP> <host-port> <CRLF>  : Enable "active" mode for data transfer
+### 4.2 Client -> Server commands (implemented subset)
 
-            HELP [<SP> <string>] <CRLF>   : List available commands
+- `/help`
+- `/login "user_name"`
+- `/logout`
+- `/users`
+- `/user "user_uuid"`
+- `/send "user_uuid" "message_body"`
+- `/messages "user_uuid"`
 
-            NOOP <CRLF>                   : Do nothing
+All arguments must be quoted; missing quotes are rejected.
 
-            (the following are commands using data transfer )
+### 4.3 Server -> Client responses/events
 
-            RETR <SP> <pathname> <CRLF>   : Download file from server to client
-            STOR <SP> <pathname> <CRLF>   : Upload file from client to server
-            LIST [<SP> <pathname>] <CRLF> : List files in the current working directory 
+Success:
+- `OK WELCOME`
+- `OK HELP "text"`
+- `OK LOGIN "user_uuid" "user_name"`
+- `OK LOGOUT "user_uuid" "user_name"`
+- `OK USERS_BEGIN count`
+- `OK USER_ITEM "user_uuid" "user_name" status`
+- `OK USERS_END`
+- `OK USER "user_uuid" "user_name" status`
+- `OK SEND`
+- `OK MESSAGES_BEGIN count`
+- `OK MESSAGE_ITEM "sender_uuid" timestamp "message_body"`
+- `OK MESSAGES_END`
 
-Command-Reply Sequences (Mandatory part)
+Errors:
+- `ERR BAD_REQUEST "reason"`
+- `ERR UNAUTHORIZED`
+- `ERR UNKNOWN_USER "user_uuid"`
+- `ERR NOT_IMPLEMENTED "command"`
 
-The server reply is defined to contain the 3-digit code, followed by Space <SP>, followed by one line of text, and terminated by the Telnet end-of-line code <CRLF>.
+Async event:
+- `EVENT PRIVATE_MESSAGE "sender_uuid" "message_body"`
 
-Example :
+## 5. Authorization Rules (basic)
 
--> USER <SP> Username <CRLF>
-<- 331 <SP> User name okay, need password. <CRLF>
--> PASS <SP> Password <CRLF>
-<- 230 <SP> User logged in, proceed. <CRLF>
+- `/help` is public.
+- Other implemented commands require login.
+- `/send` and `/messages` require the target user to exist.
 
--> : Request command from client to server
-<- : Reply from server to client
+## 6. Message Flow Example
 
-            Connection Establishment
-               <- 220
+1. Client A: `/login "alice"`
+2. Client B: `/login "bob"`
+3. Client A: `/send "bob_uuid" "hello"`
+4. Server stores message, logs `server_event_private_message_sended`, sends:
+   - to A: `OK SEND`
+   - to B: `EVENT PRIVATE_MESSAGE "alice_uuid" "hello"`
+5. Client B: `/messages "alice_uuid"` receives `OK MESSAGE_ITEM ...` entries.
 
-            Login
-               USER ->
-                  <- 230
-                  <- xxx
-                  <- 331
-               PASS ->
-                  <- 230
-                  <- 332
-                  <- xxx
-               CWD ->
-                  <- 250
-                  <- xxx
-               CDUP ->
-                  <- 200
-                  <- xxx
+## 7. Why this architecture makes sense
 
-            Logout
-               QUIT ->
-                  <- 221
-                  <- xxx
-
-            Transfer parameters
-               PORT ->
-                 <- 200
-                 <- xxx
-               PASV ->
-                 <- 227
-                 <- xxx
-
-            File action commands
-               STOR ->
-                  <- 150
-                     <- 226
-                     <- xxx
-                  <- xxx
-               RETR ->
-                  <- 150
-                     <- 226
-                     <- xxx
-                  <- xxx
-               LIST ->
-                  <- 150
-                     <- 226
-                     <- xxx
-                  <- xxx
-               DELE ->
-                  <- 250
-                  <- xxx
-               PWD ->
-                  <- 257
-                  <- xxx
-
-            Informational commands
-               HELP ->
-                  <- 214
-                  <- xxx
-
-            Miscellaneous commands
-               NOOP ->
-                  <- 200
-                  <- xxx
-
-Numeric  Order List of Mandatory Reply Codes (Extract)
-
-         120 Service ready in nnn minutes.
-         125 Data connection already open; transfer starting.
-         150 File status okay; about to open data connection.
-         200 Command okay.
-         214 Help message.
-             On how to use the server or the meaning of a particular
-             non-standard command.  This reply is useful only to the
-             human user.
-         220 Service ready for new user.
-         221 Service closing control connection.
-             Logged out if appropriate.
-         226 Closing data connection.
-             Requested file action successful (for example, file
-             transfer or file abort).
-         227 Entering Passive Mode (h1,h2,h3,h4,p1,p2).
-         230 User logged in, proceed.
-         250 Requested file action okay, completed.
-         257 "PATHNAME" created.
-          
-         331 User name okay, need password.
-         332 Need account for login.
-
-         xxx Error (RFC compliant)
-```
-
-implement a switch case for the reading of commands. (points to a pointer for the enum of all possible commands)
-
-The real question, how do we manage multiple clients at the same time without breaking anything?
-
-the answer: a map of Client structs (or a vector?) (This is just a demo, up to change)
-
-```cpp
-struct Client {
-    int control_fd;
-    int pasv_listen_fd = -1;
-    int data_fd = -1;
-    bool logged_in = false;
-    sockaddr_in pasv_addr{};
-};
-```
-
-We loop through these, and the client map (or vector) is passed along to every main looping function that needs it. (remember that there can’t be any getting stuck on a client), for the specific command function, we pass the specific client that is concerned.
-
-Should we make classes for all of this? I don’t think so personally. Up for debate.
-
-poll will be used for command management and fork for data transfer
-
-For now the only user will be anonymous (so with now password)
+- The **poll + per-session state** model is aligned with the project constraints.
+- It scales naturally to many clients without thread synchronization complexity.
+- Command parsing and protocol framing are separated from business logic.
+- Server and CLI are decoupled by a text protocol, making future feature expansion straightforward.
