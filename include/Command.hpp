@@ -137,40 +137,13 @@ class Command
         std::string command_str = "UNKNOWN";
         std::string arg;//ingle string argument (rest of line), empty if none
 
-        void handle_USER();
-        void handle_PASS();
-        void handle_CWD();
-        void handle_DELE();
-        void handle_RETR();
-        void handle_CDUP();
-        void handle_LIST();
-        void handle_PASV();
-        void handle_PWD();
-        void handle_NOOP();
-        void handle_QUIT();
-        void handle_HELP();
-        void handle_PORT();
-        void handle_STOR();
 };
 
 using Handler = void (Command::*)();
-/*
-static const std::unordered_map<Cmd, Handler> handlers = {
-    {Cmd::USER, &Command::handle_USER},
-    {Cmd::PASS, &Command::handle_PASS},
-    {Cmd::CWD, &Command::handle_CWD},
-    {Cmd::DELE, &Command::handle_DELE},
-    {Cmd::RETR, &Command::handle_RETR},
-    {Cmd::CDUP, &Command::handle_CDUP},
-    {Cmd::LIST, &Command::handle_LIST},
-    {Cmd::PASV, &Command::handle_PASV},
-    {Cmd::PWD, &Command::handle_PWD},
-    {Cmd::NOOP, &Command::handle_NOOP},
-    {Cmd::QUIT, &Command::handle_QUIT},
-    {Cmd::HELP, &Command::handle_HELP},
-    {Cmd::PORT, &Command::handle_PORT},
-    {Cmd::STOR, &Command::handle_STOR},
-        };
 
-*/
+static const std::unordered_map<Cmd, Handler> handlers = {
+    //{Cmd::USER, &Command::handle_USER},
+};
+
+
 #endif

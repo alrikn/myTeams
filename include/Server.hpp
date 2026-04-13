@@ -51,13 +51,4 @@ class Server
         //void send_reply(int fd, int code, const std::string& message);
 };
 
-/*funcs from server_helper*/
-
-
-
-/*command funcs (we'll have to move all this to a command class)*/
-
-/*helper to command func (we'll have to move all this to private command class methods*/
-
-
 #endif
