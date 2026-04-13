@@ -10,9 +10,14 @@
 #include <cctype>
 #include <sstream>
 
+static bool is_whitespace(char c)
+{
+    return std::isspace(static_cast<unsigned char>(c)) != 0;
+}
+
 static size_t skip_spaces(const std::string &input, size_t idx)
 {
-    while (idx < input.size() && std::isspace(static_cast<unsigned char>(input[idx])))
+    while (idx < input.size() && is_whitespace(input[idx]))
         idx += 1;
     return idx;
 }
@@ -40,8 +45,7 @@ ParsedCommand parse_cli_command_line(const std::string &line)
         return parsed;
     }
     size_t cmd_end = i;
-    while (cmd_end < line.size() &&
-        !std::isspace(static_cast<unsigned char>(line[cmd_end])))
+    while (cmd_end < line.size() && !is_whitespace(line[cmd_end]))
         cmd_end += 1;
     parsed.command = line.substr(i, cmd_end - i);
     i = cmd_end;
@@ -77,8 +81,7 @@ ParsedCommand parse_cli_command_line(const std::string &line)
             return parsed;
         }
         parsed.args.push_back(value);
-        if (i < line.size() &&
-            !std::isspace(static_cast<unsigned char>(line[i]))) {
+        if (i < line.size() && !is_whitespace(line[i])) {
             parsed.error = "invalid character after quoted argument";
             return parsed;
         }
@@ -124,7 +127,7 @@ ParsedCommand parse_protocol_line(const std::string &line)
             continue;
         }
         size_t start = i;
-        while (i < line.size() && !std::isspace(static_cast<unsigned char>(line[i])))
+        while (i < line.size() && !is_whitespace(line[i]))
             i += 1;
         parsed.args.push_back(line.substr(start, i - start));
     }

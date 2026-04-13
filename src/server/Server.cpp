@@ -17,6 +17,7 @@ extern "C" {
 #include <arpa/inet.h>
 #include <cstring>
 #include <iomanip>
+#include <iterator>
 #include <iostream>
 #include <netinet/in.h>
 #include <random>
@@ -29,6 +30,7 @@ namespace {
 constexpr int READ_BUFFER_SIZE = 4096;
 constexpr int MAX_NAME_LENGTH = 32;
 constexpr int MAX_BODY_LENGTH = 512;
+constexpr int UUID_GROUPS[] = {8, 4, 4, 4, 12};
 }
 
 Server::Server(int port) : _port(port)
@@ -131,13 +133,12 @@ std::string Server::generate_uuid_string()
     static std::random_device rd;
     static std::mt19937_64 gen(rd());
     std::uniform_int_distribution<unsigned int> dist(0, 15);
-    const int groups[] = {8, 4, 4, 4, 12};
     std::ostringstream oss;
 
-    for (size_t i = 0; i < sizeof(groups) / sizeof(groups[0]); ++i) {
-        for (int j = 0; j < groups[i]; ++j)
+    for (size_t i = 0; i < std::size(UUID_GROUPS); ++i) {
+        for (int j = 0; j < UUID_GROUPS[i]; ++j)
             oss << std::hex << std::nouppercase << dist(gen);
-        if (i + 1 < sizeof(groups) / sizeof(groups[0]))
+        if (i + 1 < std::size(UUID_GROUPS))
             oss << "-";
     }
     return oss.str();

@@ -22,6 +22,34 @@ extern "C" {
 
 namespace {
 constexpr int READ_BUFFER_SIZE = 4096;
+
+bool parse_int_value(const std::string &value, int &out)
+{
+    try {
+        size_t parsed = 0;
+        int tmp = std::stoi(value, &parsed);
+        if (parsed != value.size())
+            return false;
+        out = tmp;
+        return true;
+    } catch (...) {
+        return false;
+    }
+}
+
+bool parse_time_value(const std::string &value, time_t &out)
+{
+    try {
+        size_t parsed = 0;
+        long long tmp = std::stoll(value, &parsed);
+        if (parsed != value.size())
+            return false;
+        out = static_cast<time_t>(tmp);
+        return true;
+    } catch (...) {
+        return false;
+    }
+}
 }
 
 static void send_line(int fd, const std::string &line)
@@ -65,17 +93,26 @@ static void handle_server_line(
             return;
         }
         if (t.size() >= 5 && t[1] == "USER") {
-            client_print_user(t[2].c_str(), t[3].c_str(), std::stoi(t[4]));
+            int user_status = 0;
+            if (!parse_int_value(t[4], user_status))
+                return;
+            client_print_user(t[2].c_str(), t[3].c_str(), user_status);
             return;
         }
         if (t.size() >= 5 && t[1] == "USER_ITEM") {
-            client_print_users(t[2].c_str(), t[3].c_str(), std::stoi(t[4]));
+            int user_status = 0;
+            if (!parse_int_value(t[4], user_status))
+                return;
+            client_print_users(t[2].c_str(), t[3].c_str(), user_status);
             return;
         }
         if (t.size() >= 5 && t[1] == "MESSAGE_ITEM") {
+            time_t timestamp = 0;
+            if (!parse_time_value(t[3], timestamp))
+                return;
             client_private_message_print_messages(
                 t[2].c_str(),
-                static_cast<time_t>(std::stoll(t[3])),
+                timestamp,
                 t[4].c_str());
             return;
         }
