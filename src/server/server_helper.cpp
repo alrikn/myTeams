@@ -14,6 +14,7 @@
 #include <unistd.h>
 #include <netinet/in.h>
 #include <vector>
+#include "ClientManager.hpp"
 #include "Server.hpp"
 
 /**
@@ -91,7 +92,7 @@ void Server::add_fd(std::vector<pollfd>& fds, int fd)
 }
 
 
-Client *Server::find_user_by_uuid(const std::string &uuid)
+ClientSession *Server::find_user_by_uuid(const std::string &uuid)
 {
     auto it = _users_by_uuid.find(uuid);
     if (it != _users_by_uuid.end()) {
@@ -100,13 +101,13 @@ Client *Server::find_user_by_uuid(const std::string &uuid)
     return nullptr;
 }
 
-Client &Server::get_or_create_user_by_name(const std::string &name)
+ClientSession &Server::get_or_create_user_by_name(const std::string &name)
 {
     auto uuid_it = _uuid_by_name.find(name);
     if (uuid_it != _uuid_by_name.end()) {
         return _users_by_uuid.at(uuid_it->second);
     }
-    Client new_client;
+    ClientSession new_client;
 
     new_client.uuid_str = generate_uuid_string();
     uuid_parse(new_client.uuid_str.c_str(), new_client.uuid);
