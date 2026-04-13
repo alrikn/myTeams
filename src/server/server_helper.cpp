@@ -112,7 +112,7 @@ UserSession &Server::get_or_create_user_by_name(const std::string &name)
     new_client.uuid_str = generate_uuid_string();
     uuid_parse(new_client.uuid_str.c_str(), new_client.uuid);
     new_client.username = name;
-    new_client.logged_in = true;
+    //new_client.logged_in = true; not necessarily
     _users_by_uuid[new_client.uuid_str] = new_client;
     _uuid_by_name[name] = new_client.uuid_str;
     return _users_by_uuid.at(new_client.uuid_str);

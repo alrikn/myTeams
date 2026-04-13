@@ -44,4 +44,5 @@ void Command::handle_LOGOUT()
     client->session.logged_in = false;
     client->logged_in = false;
     client->send_reply(client->control_fd, 200, "Logout successful. Goodbye, " + client->session.username + ".");
+    server->remove_client(client->control_fd);
 }
