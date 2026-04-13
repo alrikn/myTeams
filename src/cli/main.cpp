@@ -7,8 +7,110 @@
 ** starting the client
 */
 
+#include <arpa/inet.h>
 #include <cstdlib>
 #include <iostream>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <unistd.h>
+
+/*
+for now this is a very very basic main file that functions essentially just like telnet,
+it will connect to the server and then just print whatever the user types,
+we will add the parsing and command handling later. also we will need to add client side custom printing given to us by the .so lib
+*/
+
+
+/*
+TODO (for nico):
+- check command.hpp (for now it is reliant on some other things but i will separate the logic so that you can compile no problem, for now just compile as much as you need to)
+- implement the command handling. What does this mean:
+    - when a user prints /help (or smth similar) you send HELP (all caps. no reason, i think it just looks better)
+    - pre check that they are sending the correct number of arguments. otherwise refuse sending (see args_map in command.hpp)
+    - bonus (will need to be done, but not urgent urgent rn): send the arguments as base64 so that i don't get confused by spaces. for example /send works like this:
+    /send <receiver_uuid> <message_body>
+    but the message body can contain a bunch of spaces, so it would be nice if the client encodes the message body in base64 before sending it to the server, and then the server decodes it before processing it. this way we can easily separate the arguments without worrying about spaces.
+    (we can also do this for all arguments, but for now i think just doing it for the message body is fine)
+
+- make sure you use the stuff in logging_client.h to print both responses and requests
+
+    if you need anything specific, feel free to ask
+
+*/
+
+//done by gibiddy, remove when we have smth better
+int telnet_emulator(char *ip_str, char *port_str)
+{
+    int port = atoi(port_str);
+
+    // Create socket
+    int client_fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (client_fd < 0) {
+        perror("socket");
+        return 84;
+    }
+
+    // Setup server address
+    sockaddr_in server_addr{};
+    server_addr.sin_family = AF_INET;
+    server_addr.sin_port = htons(port);
+
+    if (inet_pton(AF_INET, ip_str, &server_addr.sin_addr) <= 0) {
+        perror("inet_pton");
+        return 84;
+    }
+
+    // Connect
+    if (connect(client_fd, (sockaddr*)&server_addr, sizeof(server_addr)) < 0) {
+        perror("connect");
+        return 84;
+    }
+
+    std::cout << "Connected to " << ip_str << ":" << port << std::endl;
+
+    fd_set fds;
+
+    while (true) {
+        FD_ZERO(&fds);
+        FD_SET(STDIN_FILENO, &fds);
+        FD_SET(client_fd, &fds);
+
+        int max_fd = std::max(STDIN_FILENO, client_fd) + 1;
+
+        // Wait for input (either user or server)
+        if (select(max_fd, &fds, NULL, NULL, NULL) < 0) {
+            perror("select");
+            break;
+        }
+
+        // User input
+        if (FD_ISSET(STDIN_FILENO, &fds)) {
+            std::string line;
+            if (!std::getline(std::cin, line))
+                break;
+
+            line += "\r\n"; // important for protocols like yours
+            send(client_fd, line.c_str(), line.size(), 0);
+        }
+
+        // Server response
+        if (FD_ISSET(client_fd, &fds)) {
+            char buffer[1024];
+            ssize_t bytes = recv(client_fd, buffer, sizeof(buffer) - 1, 0);
+
+            if (bytes <= 0) {
+                std::cout << "Connection closed by server" << std::endl;
+                break;
+            }
+
+            buffer[bytes] = '\0';
+            std::cout << buffer;
+        }
+    }
+
+    close(client_fd);
+    return 0;
+}
 
 int main(int argc, char **argv)
 {
@@ -16,5 +118,5 @@ int main(int argc, char **argv)
         std::cout << "USAGE: " << argv[0] << " ip port" << std::endl;
         return 84;
     }
-    return 0;
+    return telnet_emulator(argv[1], argv[2]);
 }
