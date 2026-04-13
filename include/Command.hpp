@@ -151,6 +151,7 @@ static const std::unordered_map<Cmd, Handler> handlers = {
     {Cmd::HELP, &Command::handle_HELP},
     {Cmd::SEND, &Command::handle_SEND},
     {Cmd::MESSAGES, &Command::handle_MESSAGES},
+    {Cmd::LOGIN, &Command::handle_LOGIN},
 };
 
 

@@ -20,12 +20,7 @@
 #include "Command.hpp"
 
 
-
-struct ClientSession {
-    int fd = -1;
-    std::string read_buffer;
-    std::string logged_user_uuid;
-};
+class ClientSession; //forward declare
 
 class Server
 {
@@ -38,8 +33,8 @@ class Server
 
 
         //new uui stuff
-        std::unordered_map<int, ClientSession> _sessions;
-        std::unordered_map<std::string, Client> _users_by_uuid;
+        //std::unordered_map<int, ClientSession> _sessions;
+        std::unordered_map<std::string, ClientSession> _users_by_uuid;
         std::unordered_map<std::string, std::string> _uuid_by_name;
         std::unordered_map<std::string, std::unordered_set<int>> _fds_by_user_uuid;
 
@@ -66,8 +61,8 @@ class Server
         void remove_client(int client_fd);
         //void send_reply(int fd, int code, const std::string& message);
 
-        Client *find_user_by_uuid(const std::string &uuid);
-        Client &get_or_create_user_by_name(const std::string &name);
+        ClientSession *find_user_by_uuid(const std::string &uuid);
+        ClientSession &get_or_create_user_by_name(const std::string &name);
         static std::string generate_uuid_string();
         std::vector<PrivateMessage> _private_messages;
 };

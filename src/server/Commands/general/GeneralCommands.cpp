@@ -19,5 +19,6 @@ void Command::handle_HELP()
     for (const auto& pair : cmd_map) {
         help_message += pair.first + "  ";
     }
+    help_message += "\n";
     client->send_reply(client->control_fd, 200, help_message);
 }
