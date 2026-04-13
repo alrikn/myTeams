@@ -9,7 +9,7 @@
     #define INCLUDED_CLIENT_HPP
 
 
-    #include <string>
+#include <string>
 #include <unordered_map>
     #include <vector>
     #include <netinet/in.h>
@@ -58,13 +58,23 @@ class Thread {
         std::vector<std::string> comments; //list of all comments of the thread
 };
 
+class ClientSession {
+    public:
+    uuid_t uuid;
+    std::string uuid_str;
+    std::string username;
+    std::unordered_map<std::string, std::vector<PrivateMessage>> private_messages; //keyed by other client's uuid, value is list of messages with that client
+    std::vector<Team> teams;
+    bool logged_in = false;
+};
+
 class Client {
     public:
-        uuid_t uuid;
         Client() = default;
         ~Client();
 
-        bool logged_in = false;
+        ClientSession session;
+        bool logged_in = false; //if false, it means that clientsession can be safely overwritten
         int connected_count = 0;
 
         std::string username;
@@ -73,13 +83,11 @@ class Client {
         int control_fd = -1;
 
         //have a list of all the teams that the user belongs to
-        std::vector<Team> teams;
 
         void send_reply(int fd, int code, const std::string& message);
         //void reset_data_state();
         bool is_logged_in();
         //bool prepare_send(); //check if the client is logged in and cecks if client is logged in
 
-        std::unordered_map<std::string, std::vector<PrivateMessage>> private_messages; //keyed by other client's uuid, value is list of messages with that client
 };
 #endif

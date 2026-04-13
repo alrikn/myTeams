@@ -22,9 +22,9 @@ void Command::handle_SEND()
     std::string message_body;
     std::getline(iss, message_body); //get the rest of the line as the message body
 
-    Client &receiver = server->get_or_create_user_by_name(receiver_name);
+    ClientSession &receiver = server->get_or_create_user_by_name(receiver_name);
     PrivateMessage pm;
-    uuid_unparse(client->uuid, pm.sender_uuid.data());
+    uuid_unparse(client->session.uuid, pm.sender_uuid.data());
     uuid_unparse(receiver.uuid, pm.receiver_uuid.data());
     pm.body = message_body;
     pm.timestamp = std::time(nullptr);
@@ -43,27 +43,27 @@ receiver_store:
     //if can't find it then create a new entry for this sender
     receiver.private_messages[pm.sender_uuid] = std::vector<PrivateMessage>{pm};
 sender_store:
-    for (auto &pair : client->private_messages) {
+    for (auto &pair : client->session.private_messages) {
         if (pair.first == pm.receiver_uuid) {
             pair.second.push_back(pm);
             continue;
         }
     }
     //if can't find it then create a new entry for this receiver
-    client->private_messages[pm.receiver_uuid] = std::vector<PrivateMessage>{pm};
+    client->session.private_messages[pm.receiver_uuid] = std::vector<PrivateMessage>{pm};
 
 }
 
 void Command::handle_MESSAGES()
 {
     std::string other_user_name = arg;
-    Client &other_user = server->get_or_create_user_by_name(other_user_name);
+    ClientSession &other_user = server->get_or_create_user_by_name(other_user_name);
     std::string response = "Messages with " + other_user_name + ":\n";
     std::string other_user_uuid;
 
     uuid_unparse(other_user.uuid, other_user_uuid.data());
-    auto it = client->private_messages.find(other_user_uuid);
-    if (it != client->private_messages.end()) {
+    auto it = client->session.private_messages.find(other_user_uuid);
+    if (it != client->session.private_messages.end()) {
         for (const auto &pm : it->second) {
             response += "[" + std::to_string(pm.timestamp) + "] " + pm.body + "\n";
         }

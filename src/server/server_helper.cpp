@@ -106,14 +106,15 @@ Client &Server::get_or_create_user_by_name(const std::string &name)
     if (uuid_it != _uuid_by_name.end()) {
         return _users_by_uuid.at(uuid_it->second);
     }
-    std::string new_uuid = generate_uuid_string();
     Client new_client;
-    uuid_parse(new_uuid.c_str(), new_client.uuid);
+
+    new_client.uuid_str = generate_uuid_string();
+    uuid_parse(new_client.uuid_str.c_str(), new_client.uuid);
     new_client.username = name;
     new_client.logged_in = true;
-    _users_by_uuid[new_uuid] = new_client;
-    _uuid_by_name[name] = new_uuid;
-    return _users_by_uuid.at(new_uuid);
+    _users_by_uuid[new_client.uuid_str] = new_client;
+    _uuid_by_name[name] = new_client.uuid_str;
+    return _users_by_uuid.at(new_client.uuid_str);
 }
 
 std::string Server::generate_uuid_string()
