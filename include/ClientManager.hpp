@@ -10,14 +10,25 @@
 
 
     #include <string>
+#include <unordered_map>
     #include <vector>
     #include <netinet/in.h>
     #include <uuid/uuid.h>
+    #include <sstream>
+    #include <iostream>
+    #include <filesystem>
 
 enum DataMode {
     NONE,
     ACTIVE,
     PASSIVE
+};
+
+struct PrivateMessage {
+    std::string sender_uuid;
+    std::string receiver_uuid;
+    std::string body;
+    std::time_t timestamp = 0;
 };
 
 class Team {
@@ -64,13 +75,11 @@ class Client {
         //have a list of all the teams that the user belongs to
         std::vector<Team> teams;
 
-        //there are also personal messages with other clients.
-        //so a vector of tuples (other_client_uuid, list of messages)
-        std::vector<std::pair<uuid_t, std::vector<std::string>>> personal_messages;
-
         void send_reply(int fd, int code, const std::string& message);
         //void reset_data_state();
         bool is_logged_in();
         //bool prepare_send(); //check if the client is logged in and cecks if client is logged in
+
+        std::unordered_map<std::string, std::vector<PrivateMessage>> private_messages; //keyed by other client's uuid, value is list of messages with that client
 };
 #endif

@@ -137,6 +137,10 @@ class Command
         std::string command_str = "UNKNOWN";
         std::string arg;//ingle string argument (rest of line), empty if none
 
+
+        void handle_HELP();
+        void handle_SEND(); //send a private message to a user
+
 };
 
 using Handler = void (Command::*)();

@@ -21,14 +21,6 @@
 
 
 
-
-struct PrivateMessage {
-    std::string sender_uuid;
-    std::string receiver_uuid;
-    std::string body;
-    std::time_t timestamp = 0;
-};
-
 struct ClientSession {
     int fd = -1;
     std::string read_buffer;
@@ -50,7 +42,6 @@ class Server
         std::unordered_map<std::string, Client> _users_by_uuid;
         std::unordered_map<std::string, std::string> _uuid_by_name;
         std::unordered_map<std::string, std::unordered_set<int>> _fds_by_user_uuid;
-        std::vector<PrivateMessage> _private_messages;
 
         void accept_new_client();
         void handle_client_event(int client_fd);
@@ -78,6 +69,7 @@ class Server
         Client *find_user_by_uuid(const std::string &uuid);
         Client &get_or_create_user_by_name(const std::string &name);
         static std::string generate_uuid_string();
+        std::vector<PrivateMessage> _private_messages;
 };
 
 #endif
