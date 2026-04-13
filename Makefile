@@ -34,8 +34,7 @@ SERVER_SRC = src/server/main.cpp \
 	src/common/Parser.cpp \
 
 CLI_SRC = src/cli/main.cpp \
-
-
+	src/common/Parser.cpp \
 
 SERVER_OBJ = $(SERVER_SRC:.cpp=.o)
 CLI_OBJ = $(CLI_SRC:.cpp=.o)
