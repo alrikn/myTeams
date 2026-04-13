@@ -32,6 +32,7 @@ SERVER_SRC = src/server/main.cpp \
 	src/server/Commands/general/GeneralCommands.cpp \
 	src/server/Commands/auth/auth.cpp \
 	src/server/Commands/team/TeamCommands.cpp \
+	src/server/Commands/context/ContextHandle.cpp \
 	src/common/Parser.cpp \
 
 CLI_SRC = src/cli/main.cpp \

@@ -141,6 +141,7 @@ class Command
         void handle_LOGOUT();
         void handle_CREATE();
         void handle_USERS();
+        void handle_INFO();
 
 };
 
@@ -154,6 +155,7 @@ static const std::unordered_map<Cmd, Handler> handlers = {
     {Cmd::LOGOUT, &Command::handle_LOGOUT},
     {Cmd::CREATE, &Command::handle_CREATE},
     {Cmd::USERS, &Command::handle_USERS},
+    {Cmd::INFO, &Command::handle_INFO},
 };
 
 

@@ -25,6 +25,10 @@ enum DataMode {
     PASSIVE
 };
 
+const int MAX_NAME_LENGTH = 32;
+const int MAX_DESCRIPTION_LENGTH = 255;
+const int MAX_BODY_LENGTH = 512; //can be messsages
+
 struct PrivateMessage {
     std::string sender_uuid;
     std::string receiver_uuid;
