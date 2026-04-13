@@ -13,8 +13,10 @@ extern "C" {
 
 #include <arpa/inet.h>
 #include <cstdlib>
+#include <exception>
 #include <iostream>
 #include <poll.h>
+#include <stdexcept>
 #include <string>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -32,7 +34,9 @@ bool parse_int_value(const std::string &value, int &out)
             return false;
         out = tmp;
         return true;
-    } catch (...) {
+    } catch (const std::invalid_argument &) {
+        return false;
+    } catch (const std::out_of_range &) {
         return false;
     }
 }
@@ -46,7 +50,9 @@ bool parse_time_value(const std::string &value, time_t &out)
             return false;
         out = static_cast<time_t>(tmp);
         return true;
-    } catch (...) {
+    } catch (const std::invalid_argument &) {
+        return false;
+    } catch (const std::out_of_range &) {
         return false;
     }
 }
