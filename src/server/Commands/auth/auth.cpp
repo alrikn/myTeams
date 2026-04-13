@@ -22,10 +22,26 @@ void Command::handle_LOGIN()
     }
 
     UserSession &user = server->get_or_create_user_by_name(username);
+    if (user.logged_in) {
+        client->send_reply(client->control_fd, 403, "User already logged in.");
+        return;
+    }
     client->session = user;
     client->logged_in = true;
-    //todo, overwite variables of the client if the client was logged in in another sesssion
+    user.logged_in = true;
 
     server_event_user_logged_in(client->session.uuid_str.c_str());
     client->send_reply(client->control_fd, 200, "Login successful. Welcome, " + username + ". Your UUID is " + client->session.uuid_str);
+}
+
+void Command::handle_LOGOUT()
+{
+    if (!client->logged_in) {
+        client->send_reply(client->control_fd, 530, "User not logged in.");
+        return;
+    }
+    server_event_user_logged_out(client->session.uuid_str.c_str());
+    client->session.logged_in = false;
+    client->logged_in = false;
+    client->send_reply(client->control_fd, 200, "Logout successful. Goodbye, " + client->session.username + ".");
 }
