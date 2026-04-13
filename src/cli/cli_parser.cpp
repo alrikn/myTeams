@@ -6,8 +6,6 @@
 ** should be a class or just some functions
 */
 
-#include <boost/algorithm/string.hpp>
-#include <cctype>
 #include <string>
 #include "Parser.hpp"
 
