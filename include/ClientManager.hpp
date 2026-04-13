@@ -54,6 +54,7 @@ class Client {
         ~Client();
 
         bool logged_in = false;
+        int connected_count = 0;
 
         std::string username;
 

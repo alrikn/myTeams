@@ -10,6 +10,7 @@
 #include <cstring>
 #include <stdexcept>
 #include <sys/poll.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #include <netinet/in.h>
 #include <vector>
@@ -87,6 +88,41 @@ void Server::add_fd(std::vector<pollfd>& fds, int fd)
     p.events = POLLIN; //tell me when smth is availabe to read?
     p.revents = 0;
     fds.push_back(p);
+}
+
+
+Client *Server::find_user_by_uuid(const std::string &uuid)
+{
+    auto it = _users_by_uuid.find(uuid);
+    if (it != _users_by_uuid.end()) {
+        return &it->second;
+    }
+    return nullptr;
+}
+
+Client &Server::get_or_create_user_by_name(const std::string &name)
+{
+    auto uuid_it = _uuid_by_name.find(name);
+    if (uuid_it != _uuid_by_name.end()) {
+        return _users_by_uuid.at(uuid_it->second);
+    }
+    std::string new_uuid = generate_uuid_string();
+    Client new_client;
+    uuid_parse(new_uuid.c_str(), new_client.uuid);
+    new_client.username = name;
+    new_client.logged_in = true;
+    _users_by_uuid[new_uuid] = new_client;
+    _uuid_by_name[name] = new_uuid;
+    return _users_by_uuid.at(new_uuid);
+}
+
+std::string Server::generate_uuid_string()
+{
+    uuid_t uuid;
+    uuid_generate(uuid);
+    char uuid_str[37];
+    uuid_unparse(uuid, uuid_str);
+    return std::string(uuid_str);
 }
 
 /**
