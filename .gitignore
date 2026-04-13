@@ -4,5 +4,6 @@
 *.out
 bootstrap.cpp
 myftp
+myteams_server
+myteams_cli
 *test*
-
