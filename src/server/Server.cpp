@@ -221,9 +221,11 @@ void Server::handle_event()
 */
 void Server::run()
 {
-    while (true) {
+    while (!g_shutdown_requested) {
         //-1 will mean that we only unblock when there is smth that we have received
         if (poll(_fds.data(), _fds.size(), -1) < 0) {
+            if (errno == EINTR && g_shutdown_requested)
+                break;
             perror("poll");
             break;
         }
