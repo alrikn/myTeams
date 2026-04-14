@@ -82,6 +82,9 @@ Server::Server(int port)
 
     _server_fd = set_up_server_socket(_port);
     add_fd(_fds, _server_fd);
+
+    // load the last known state before accepting clients so the runtime starts updated
+    load_state();
 }
 
 Server::~Server()
