@@ -14,11 +14,11 @@
 Connexion::~Connexion()
 {
     std::cout << "client = \"" << username << "\" has disconnected" << std::endl;
-    send_reply(control_fd, 221, "Service closing control connection.");
+    send_reply(221, "Service closing control connection.");
     close(control_fd);
 }
 
-void Connexion::send_reply(int fd, int code, const std::string &message)
+void Connexion::send_reply(int code, const std::string &message)
 {
     std::ostringstream oss;
     oss << code << " " << message << "\r\n";
@@ -27,7 +27,7 @@ void Connexion::send_reply(int fd, int code, const std::string &message)
     long len = reply.size();
 
     while (total < len) { //if write can't do it alla at once, break the mess up
-        long n = write(fd, reply.c_str() + total, len - total);
+        long n = write(control_fd, reply.c_str() + total, len - total);
         if (n <= 0)
             break;
         total += n;
@@ -51,7 +51,7 @@ void Connexion::reset_data_state()
 bool Connexion::is_logged_in()
 {
     if (!logged_in) {
-        send_reply(control_fd, 530, "User not logged in.");
+        send_reply(530, "User not logged in.");
     }
     return logged_in;
 }

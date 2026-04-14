@@ -16,7 +16,7 @@ extern "C" {
 void display_current_context(Connexion *client)
 {
     if (!client->session.current_place) {
-        client->send_reply(client->control_fd, 200, "You are currently not in any context.");
+        client->send_reply(200, "You are currently not in any context.");
         return;
     }
     std::string context_info = "Current context:\n";
@@ -37,7 +37,7 @@ void display_current_context(Connexion *client)
     }
     context_info += "Name: " + client->session.current_place->get_name() + "\n";
     context_info += "Description: " + client->session.current_place->get_description() + "\n";
-    client->send_reply(client->control_fd, 200, context_info);
+    client->send_reply(200, context_info);
 }
 
 
@@ -50,7 +50,7 @@ void handle_INFO(Server &server, Connexion &client, std::vector<std::string>& ar
         std::string info_message = "User info:\n";
         info_message += "Username: " + client.session.username + "\n";
         info_message += "UUID: " + client.session.uuid_str + "\n";
-        client.send_reply(client.control_fd, 200, info_message);
+        client.send_reply(200, info_message);
     }
 }
 
@@ -62,7 +62,7 @@ void handle_LIST(Server &server, Connexion &client, std::vector<std::string>& ar
         for (const auto& team : client.session.teams) {
             list_message += "- " + team->get_name() + " (" + team->get_uuid_str() + ")\n";
         }
-        client.send_reply(client.control_fd, 200, list_message);
+        client.send_reply(200, list_message);
         return;
     }
     std::string list_message = "List of sub-resources:\n";
@@ -70,7 +70,7 @@ void handle_LIST(Server &server, Connexion &client, std::vector<std::string>& ar
     for (const auto& sub_place : sub_places) {
         list_message += "- " + sub_place->get_name() + " (" + sub_place->get_uuid_str() + ")\n";
     }
-    client.send_reply(client.control_fd, 200, list_message);
+    client.send_reply(200, list_message);
 }
 
 

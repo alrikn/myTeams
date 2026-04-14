@@ -20,7 +20,7 @@ void handle_HELP(Server &server, Connexion &client, std::vector<std::string>& ar
         help_message += pair.first + "  ";
     }
     help_message += "\n";
-    client.send_reply(client.control_fd, 200, help_message);
+    client.send_reply(200, help_message);
 }
 
 void handle_USERS(Server &server, Connexion &client, std::vector<std::string>& args)
@@ -29,5 +29,5 @@ void handle_USERS(Server &server, Connexion &client, std::vector<std::string>& a
     for (const auto& pair : server._users_by_uuid) {
         users_list += pair.second.username + " (" + pair.second.uuid_str + ")\n";
     }
-    client.send_reply(client.control_fd, 200, users_list);
+    client.send_reply(200, users_list);
 }

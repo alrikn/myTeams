@@ -20,13 +20,13 @@ void create_team(Server &server, Connexion &client, std::vector<std::string>& ar
     std::string team_description = args[1];
 
         if (team_name.empty() || team_description.empty()) {
-        client.send_reply(client.control_fd, 400, "Team name and description cannot be empty.");
+        client.send_reply(400, "Team name and description cannot be empty.");
         return;
     }
     //check if a team with the same name already exists
     for (const auto& pair : server._teams_by_uuid) {
         if (pair.second->get_name() == team_name) {
-            client.send_reply(client.control_fd, 400, "A team with this name already exists.");
+            client.send_reply(400, "A team with this name already exists.");
             return;
         }
     }
@@ -41,7 +41,7 @@ void create_team(Server &server, Connexion &client, std::vector<std::string>& ar
     //debug
     //printf("Team created with name: %s, description: %s, uuid: %s\n", team_name.c_str(), team_description.c_str(), team->get_uuid_str().c_str());
     server_event_team_created(team->get_uuid_str().c_str(), team_name.c_str(), client.session.uuid_str.c_str());
-    client.send_reply(client.control_fd, 200, "Team created with UUID: " + team->get_uuid_str());
+    client.send_reply(200, "Team created with UUID: " + team->get_uuid_str());
 }
 
 void create_child(Server &server, Connexion &client, std::vector<std::string>& args, const IPlace& parent_class)
@@ -50,7 +50,7 @@ void create_child(Server &server, Connexion &client, std::vector<std::string>& a
     std::string description = args[1];
 
     if (name.empty() || description.empty()) {
-        client.send_reply(client.control_fd, 400, "Name and description cannot be empty.");
+        client.send_reply(400, "Name and description cannot be empty.");
         return;
     }
     TYPE parent_type = parent_class.get_type();
@@ -69,7 +69,7 @@ void create_child(Server &server, Connexion &client, std::vector<std::string>& a
             //server_event_thread_created(new_place->get_uuid_str().c_str(), new_place->get_uuid_str().c_str(), name.c_str());
             break;
         default:
-            client.send_reply(client.control_fd, 400, "You cannot create a resource in the current context.");
+            client.send_reply(400, "You cannot create a resource in the current context.");
             return;
     }
 
@@ -84,7 +84,7 @@ void create_child(Server &server, Connexion &client, std::vector<std::string>& a
 
     //debug
     //printf("Created %s with name: %s, description: %s\n", parent_type == TYPE::TEAM ? "channel" : "thread", name.c_str(), description.c_str());
-    client.send_reply(client.control_fd, 200, (parent_type == TYPE::TEAM ? "Channel" : "Thread") + std::string(" created with UUID: ") + new_place->get_uuid_str());
+    client.send_reply(200, (parent_type == TYPE::TEAM ? "Channel" : "Thread") + std::string(" created with UUID: ") + new_place->get_uuid_str());
 }
 
 void handle_CREATE(Server &server, Connexion &client, std::vector<std::string>& args)
@@ -99,7 +99,7 @@ void handle_CREATE(Server &server, Connexion &client, std::vector<std::string>& 
         create_child(server, client, args, *client.session.current_place);
     }
     if (args.size() == 1 && client.session.current_place->get_type() == TYPE::THREAD) {
-        client.send_reply(client.control_fd, 400, "TODO create message in thread");
+        client.send_reply(400, "TODO create message in thread");
     }
-    client.send_reply(client.control_fd, 400, "Invalid number of arguments for CREATE command.");
+    client.send_reply(400, "Invalid number of arguments for CREATE command.");
 }

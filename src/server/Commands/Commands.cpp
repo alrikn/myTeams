@@ -47,7 +47,7 @@ void Command::execute_command(Server& the_server, Connexion& the_client, const s
     }
 
     if (cmd == Cmd::UNKNOWN) {
-        the_client.send_reply(the_client.control_fd, 500, "Command not recognised.");
+        the_client.send_reply(500, "Command not recognised.");
         return;
     }
 
@@ -63,6 +63,6 @@ void Command::execute_command(Server& the_server, Connexion& the_client, const s
     if (it != handlers.end()) {
         (it->second)(the_server, the_client, args);
     } else {
-        the_client.send_reply(the_client.control_fd, 500, "Command not implemented.");
+        the_client.send_reply(500, "Command not implemented.");
     }
 }
