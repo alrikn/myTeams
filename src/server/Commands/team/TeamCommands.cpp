@@ -9,6 +9,7 @@
 #include "ClientManager.hpp"
 #include "Environment.hpp"
 #include "Server.hpp"
+#include "base_64.hpp"
 
 extern "C" {
     #include "../libs/myteams/logging_server.h"
@@ -87,6 +88,20 @@ void create_child(Server &server, Connexion &client, std::vector<std::string>& a
     client.send_reply(200, (parent_type == TYPE::TEAM ? "Channel" : "Thread") + std::string(" created with UUID: ") + new_place->get_uuid_str());
 }
 
+void create_message(Server &server, Connexion &client, std::vector<std::string>& args)
+{
+    std::string encoded_body = args[0];
+    auto decoded_vector = base64_decode(encoded_body);
+    std::string message_body(decoded_vector.begin(), decoded_vector.end());
+
+    if (message_body.empty()) {
+        client.send_reply(400, "Message body cannot be empty.");
+        return;
+    }
+    client.session.current_place->append_message(message_body);
+    client.send_reply(200, "Message created in thread with UUID: " + client.session.current_place->get_uuid_str());
+}
+
 void handle_CREATE(Server &server, Connexion &client, std::vector<std::string>& args)
 {
     //based on the context, create the sub resource
@@ -99,7 +114,7 @@ void handle_CREATE(Server &server, Connexion &client, std::vector<std::string>& 
         create_child(server, client, args, *client.session.current_place);
     }
     if (args.size() == 1 && client.session.current_place->get_type() == TYPE::THREAD) {
-        client.send_reply(400, "TODO create message in thread");
+        create_message(server, client, args);
     }
     client.send_reply(400, "Invalid number of arguments for CREATE command.");
 }
