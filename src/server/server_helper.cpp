@@ -17,6 +17,10 @@
 #include "ClientManager.hpp"
 #include "Server.hpp"
 
+extern "C" {
+    #include "../libs/myteams/logging_server.h"
+}
+
 /**
  * Funcs taken from bootstrap (i may move them around later)
  *
@@ -115,6 +119,7 @@ UserSession &Server::get_or_create_user_by_name(const std::string &name)
     //new_client.logged_in = true; not necessarily
     _users_by_uuid[new_client.uuid_str] = new_client;
     _uuid_by_name[name] = new_client.uuid_str;
+    server_event_user_created(new_client.uuid_str.c_str(), name.c_str());
     return _users_by_uuid.at(new_client.uuid_str);
 }
 
