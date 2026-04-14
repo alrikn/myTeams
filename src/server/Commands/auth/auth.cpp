@@ -31,18 +31,18 @@ void handle_LOGIN(Server &server, Connexion &client, std::vector<std::string>& a
     user.logged_in = true;
 
     server_event_user_logged_in(client.session.uuid_str.c_str());
-    client.send_reply(200, "Login successful. Welcome, " + username + ". Your UUID is " + client.session.uuid_str);
+    client.send_reply(LOGIN_SUCCESS, client.session.uuid_str + client.session.username);
 }
 
 void handle_LOGOUT(Server &server, Connexion &client, std::vector<std::string>& args)
 {
     if (!client.logged_in) {
-        client.send_reply(530, "User not logged in.");
+        client.send_reply(NEEDS_LOGIN, "User not logged in.");
         return;
     }
     server_event_user_logged_out(client.session.uuid_str.c_str());
     client.session.logged_in = false;
     client.logged_in = false;
-    client.send_reply(200, "Logout successful. Goodbye, " + client.session.username + ".");
+    client.send_reply(LOGOUT_SUCCESS, client.session.uuid_str + client.session.username);
     server.remove_client(client.control_fd);
 }

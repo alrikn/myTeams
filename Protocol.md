@@ -6,23 +6,55 @@ TODO: define values in a nice pretty way
 
 HELP
 - 200:
+
 LOGIN
 - 201
+
 LOGOUT
 - 202
+
 USERS
 - 203
-USER
-SEND
-MESSAGES
-SUBSCRIBE
-SUBSCRIBED
-UNSUBSCRIBE
-USE
-CREATE
-LIST
-INFO
 
+USER
+- 204
+
+SEND
+- 205
+
+MESSAGES
+- 206
+
+SUBSCRIBE
+- 207
+
+SUBSCRIBED
+- 208
+
+UNSUBSCRIBE
+- 209
+
+USE
+- 210
+
+CREATE
+- 211
+- 212
+- 213
+- 214
+
+LIST
+- 215
+- 216
+- 217
+- 218
+
+INFO
+- 204
+- 219
+- 220
+- 221
+- 222
 
 ### Details of each correct return value
 

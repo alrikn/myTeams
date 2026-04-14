@@ -6,6 +6,7 @@
 */
 
 #include "ClientManager.hpp"
+#include "Map.hpp"
 #include "Server.hpp"
 #include "Command.hpp"
 #include "Environment.hpp"
@@ -34,7 +35,7 @@ bool change_to_team_context(Connexion *client, Server *server, const std::string
     }
     std::shared_ptr<IPlace> team = team_it->second;
     client->session.current_place = team;
-    client->send_reply(200, "Context changed to team: " + client->session.current_place->get_name());
+    client->send_reply(USE_SUCCESS, "Context changed to team: " + client->session.current_place->get_name());
     return true;
 }
 
@@ -53,7 +54,7 @@ bool change_context_to_child(Connexion* client, const std::string& uuid, const s
     }
 
     client->session.current_place = *it;
-    client->send_reply(200, "Context changed to " + uuid_str + ": " + client->session.current_place->get_name());
+    client->send_reply(USE_SUCCESS, "Context changed to " + uuid_str + ": " + client->session.current_place->get_name());
 
     return true;
 }
@@ -63,7 +64,7 @@ void handle_USE(Server &server, Connexion &client, std::vector<std::string>& arg
 
     if (args.empty()) {
         client.session.current_place = nullptr;
-        client.send_reply(200, "Context reset to root.");
+        client.send_reply(USE_SUCCESS, "Context reset to root.");
         return;
     }
     //now for the complex part. the users can have between 1 and 3 arguments, and based on the number of arguments we will change the context to the corresponding place.
