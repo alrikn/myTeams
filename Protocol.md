@@ -50,6 +50,99 @@ HOW this works:
   - user_uuid user_name user_status
   - client_print_user(user_uuid, user_name, user_status)
 
+- 204
+  - Display one user
+  - user_uuid user_name user_status
+  - client_print_user
 
+- 205
+  - Private message sent successfully
+  - no format
+  - no specific client event
+
+- 206
+  - Display the list of messages exchanged with a user
+  - sender_uuid message_timestamp message_body
+  - client_private_message_print_messages
+
+- 207
+  - Subscribe to a team successfully
+  - user_uuid team_uuid
+  - client_print_subscribed
+
+- 208
+  - Display the list of subscribed teams, or the list of users subscribed to a team depending on the command context
+  - team_uuid team_name team_description or user_uuid user_name user_status
+  - client_print_teams or client_print_users
+
+- 209
+  - Unsubscribe from a team successfully
+  - user_uuid team_uuid
+  - client_print_unsubscribed
+
+- 210
+  - Context change succeeded
+  - no format
+  - no specific client event
+
+- 211
+  - Create a team successfully
+  - team_uuid team_name team_description
+  - client_print_team_created
+
+- 212
+  - Create a channel successfully
+  - channel_uuid channel_name channel_description
+  - client_print_channel_created
+
+- 213
+  - Create a thread successfully
+  - thread_uuid user_uuid thread_timestamp thread_title thread_body
+  - client_print_thread_created
+
+- 214
+  - Create a reply successfully
+  - thread_uuid user_uuid reply_timestamp reply_body
+  - client_print_reply_created
+
+- 215
+  - Display the list of teams
+  - team_uuid team_name team_description
+  - client_print_teams
+
+- 216
+  - Display the list of channels
+  - channel_uuid channel_name channel_description
+  - client_team_print_channels
+
+- 217
+  - Display the list of threads
+  - thread_uuid user_uuid thread_timestamp thread_title thread_body
+  - client_channel_print_threads
+
+- 218
+  - Display the list of replies
+  - thread_uuid user_uuid reply_timestamp reply_body
+  - client_thread_print_replies
+
+- 219
+  - Display the information of one user
+  - user_uuid user_name user_status
+  - client_print_user
+
+- 220
+  - Display the information of one team
+  - team_uuid team_name team_description
+  - client_print_team
+
+- 221
+  - Display the information of one channel
+  - channel_uuid channel_name channel_description
+  - client_print_channel
+
+- 222
+  - Display the information of one thread
+  - thread_uuid user_uuid thread_timestamp thread_title thread_body
+  - client_print_thread
 
 ## Incorrect return values and their details
