@@ -127,6 +127,24 @@ void Server::sync_active_sessions_to_registry()
 
 void Server::remove_client(int client_fd)
 {
+    auto client_it = _clients.find(client_fd);
+    if (client_it != _clients.end() && client_it->second.logged_in) {
+        UserSession *session = find_user_by_uuid(client_it->second.session.uuid_str);
+        if (session) {
+            session->username = client_it->second.session.username;
+            session->team_uuids = client_it->second.session.team_uuids;
+            if (session->team_uuids.empty()) {
+                for (const auto &team_ptr : client_it->second.session.teams) {
+                    if (team_ptr)
+                        session->team_uuids.push_back(team_ptr->get_uuid_str());
+                }
+            }
+            session->teams = client_it->second.session.teams;
+            session->private_messages = client_it->second.session.private_messages;
+            session->logged_in = false;
+        }
+    }
+
     _clients.erase(client_fd);
 
     for (size_t i = 0; i < _fds.size(); ++i) {
