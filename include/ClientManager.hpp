@@ -66,7 +66,7 @@ class Connexion {
 
         //have a list of all the teams that the user belongs to
 
-        void send_reply(int fd, int code, const std::string& message);
+        void send_reply(int code, const std::string& message);
         //void reset_data_state();
         bool is_logged_in();
         //bool prepare_send(); //check if the client is logged in and cecks if client is logged in
