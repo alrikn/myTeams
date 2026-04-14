@@ -93,8 +93,13 @@ void handle_CREATE(Server &server, Connexion &client, std::vector<std::string>& 
     if (!client.session.current_place) {
         //we create a team
         create_team(server, client, args);
-    } else {
+        return;
+    }
+    if (args.size() == 2) {
         create_child(server, client, args, *client.session.current_place);
     }
-
+    if (args.size() == 1 && client.session.current_place->get_type() == TYPE::THREAD) {
+        client.send_reply(client.control_fd, 400, "TODO create message in thread");
+    }
+    client.send_reply(client.control_fd, 400, "Invalid number of arguments for CREATE command.");
 }
