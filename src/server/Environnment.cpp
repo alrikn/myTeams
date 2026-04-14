@@ -57,6 +57,7 @@ bool APlace::append_sub_places(std::shared_ptr<IPlace> sub_place)
         return false;
     }
     sub_places.push_back(sub_place);
+    sub_uuids.push_back(sub_place->get_uuid_str());
     return true;
 }
 
