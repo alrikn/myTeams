@@ -7,12 +7,22 @@
 
 #include "Server.hpp"
 #include "ClientManager.hpp"
+#include <cerrno>
+#include <cstdlib>
+#include <csignal>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <unistd.h>
 #include "Command.hpp"
 #include "Parser.hpp"
+#include "json.hpp"
+
+extern "C" {
+    #include "../../libs/myteams/logging_server.h"
+}
+
 
 
 Server::Server(int port)
