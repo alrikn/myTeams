@@ -25,6 +25,54 @@ extern "C" {
 
 extern volatile sig_atomic_t g_shutdown_requested;
 
+namespace {
+    constexpr const char *SAVE_FILE_NAME = "myteams_server_state.json"; // using constexpr insted of char *name bc its safer
+    using json = nlohmann::json;
+
+    std::string save_file_path()
+    {
+        return (std::filesystem::current_path() / SAVE_FILE_NAME).string();
+    }
+
+    std::vector<std::string> read_string_array(const json &object, const char *key)
+    {
+        std::vector<std::string> values;
+
+        if (!object.contains(key) || !object.at(key).is_array())
+            return values;
+        for (const auto &entry : object.at(key)) {
+            if (entry.is_string())
+                values.push_back(entry.get<std::string>());
+        }
+        return values;
+    }
+
+    void load_uuid(uuid_t &uuid, const std::string &uuid_str)
+    {
+        uuid_parse(uuid_str.c_str(), uuid);
+    }
+
+    json serialize_private_message(const PrivateMessage &message)
+    {
+        return json{
+            {"sender_uuid", message.sender_uuid},
+            {"receiver_uuid", message.receiver_uuid},
+            {"body", message.body},
+            {"timestamp", message.timestamp}
+        };
+    }
+
+    PrivateMessage deserialize_private_message(const json &object)
+    {
+        PrivateMessage message;
+
+        message.sender_uuid = object.value("sender_uuid", std::string{});
+        message.receiver_uuid = object.value("receiver_uuid", std::string{});
+        message.body = object.value("body", std::string{});
+        message.timestamp = object.value("timestamp", 0);
+        return message;
+    }
+}
 
 
 Server::Server(int port)
