@@ -9,11 +9,10 @@
 #include "Server.hpp"
 #include "Command.hpp"
 #include "Environment.hpp"
+#include <algorithm>
 
-bool change_to_team_context(Connexion *client, Server *server, const std::vector<std::string>& args)
+bool change_to_team_context(Connexion *client, Server *server, const std::string& team_uuid)
 {
-    std::string team_uuid = args[0];
-
     //check if the team exists
     auto team_it = server->_teams_by_uuid.find(team_uuid);
 
@@ -39,38 +38,24 @@ bool change_to_team_context(Connexion *client, Server *server, const std::vector
     return true;
 }
 
-bool change_to_channel_context(Connexion *client, Server *server, const std::vector<std::string>& args)
-{
-    std::string channel_uuid = args[0];
-
-    //check if the channel exists in the current team context
+bool change_context_to_child( Connexion* client, const std::string& uuid, const std::string& uuid_str) {
     auto sub_places = client->session.current_place->get_sub_places();
-    for (const auto& sub_place : sub_places) {
-        if (sub_place->get_uuid_str() == channel_uuid) {
-            client->session.current_place = sub_place;
-            client->send_reply(client->control_fd, 200, "Context changed to channel: " + client->session.current_place->get_name());
-            return true;
-        }
-    }
-    client->send_reply(client->control_fd, 404, "Channel does not exist in the current team context.");
-    return false;
-}
 
-bool change_to_thread_context(Connexion *client, Server *server, const std::vector<std::string>& args)
-{
-    std::string thread_uuid = args[0];
+    auto it = std::find_if(sub_places.begin(), sub_places.end(),
+        [&](const auto& p) {
+            return p->get_uuid_str() == uuid;
+        });
 
-    //check if the thread exists in the current channel context
-    auto sub_places = client->session.current_place->get_sub_places();
-    for (const auto& sub_place : sub_places) {
-        if (sub_place->get_uuid_str() == thread_uuid) {
-            client->session.current_place = sub_place;
-            client->send_reply(client->control_fd, 200, "Context changed to thread: " + client->session.current_place->get_name());
-            return true;
-        }
+    if (it == sub_places.end()) {
+        client->send_reply(client->control_fd, 404,
+            uuid_str + " does not exist in current context.");
+        return false;
     }
-    client->send_reply(client->control_fd, 404, "Thread does not exist in the current channel context.");
-    return false;
+
+    client->session.current_place = *it;
+    client->send_reply(client->control_fd, 200, "Context changed to " + uuid_str + ": " + client->session.current_place->get_name());
+
+    return true;
 }
 
 void Command::handle_USE()
@@ -99,33 +84,25 @@ void Command::handle_USE()
     }
 
 
-    bool valid = true;
+    size_t i = 0;
 
-    if (client->session.current_place == nullptr) {
-        valid = change_to_team_context(client, server, args);
-    }
-    if (!valid) {
-        return;
-    }
-
-    args.erase(args.begin()); //we now erase the first argument which is the team uuid
-    argc = args.size(); //update argc after erasing the first argument
-
-    if (client->session.current_place->get_type() == TYPE::TEAM) {
-        valid = change_to_channel_context(client, server, args);
+    // TEAM
+    if (!client->session.current_place) {
+        if (!change_to_team_context(client, server, args[i++]))
+            return;
     }
 
-    if (!valid) {
-        return;
+    // CHANNEL
+    if (i < args.size() &&
+        client->session.current_place->get_type() == TYPE::TEAM) {
+        if (!change_context_to_child(client, args[i++], "channel"))
+            return;
     }
 
-    args.erase(args.begin()); //we now erase the first argument which is the channel uuid
-    argc = args.size(); //update argc after erasing the first argument
-
-    if (client->session.current_place->get_type() == TYPE::CHANNEL) {
-        valid = change_to_thread_context(client, server, args);
-    }
-    if (!valid) {
-        return;
+    // THREAD
+    if (i < args.size() &&
+        client->session.current_place->get_type() == TYPE::CHANNEL) {
+        if (!change_context_to_child(client, args[i++], "thread"))
+            return;
     }
 }
