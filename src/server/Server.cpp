@@ -89,9 +89,16 @@ Server::Server(int port)
 
 Server::~Server()
 {
-    close(_server_fd);
+    // persist first: the whole point of shutdown is to preserve the in memory model
+    save_state();
 
-    //TODO: we should also loop over the clients and close and save them all
+    // then let the current connection objects clean up their file descriptors
+    _clients.clear();
+
+    if (_server_fd >= 0)
+    close(_server_fd);
+}
+
 }
 
 void Server::remove_client(int client_fd)
