@@ -41,7 +41,7 @@ void handle_LOGOUT(Server &server, Connexion &client, std::vector<std::string>& 
         return;
     }
 
-    if (UserSession *user = server->find_user_by_uuid(client->session.uuid_str); user)
+    if (UserSession *user = server.find_user_by_uuid(client.session.uuid_str); user)
         user->logged_in = false;
 
     server_event_user_logged_out(client.session.uuid_str.c_str());
