@@ -19,43 +19,10 @@
 #include <unordered_set>
 #include <vector>
 #include "Command.hpp"
+#include "Environment.hpp"
 
 
 class UserSession; //forward declare
-
-
-class Thread {
-    public:
-        std::string thread_title;
-        std::string thread_init_message;
-        uuid_t uuid;
-        std::string uuid_str;
-        std::string name;
-        std::vector<std::string> comments; //list of all comments of the thread
-};
-
-class Channel {
-    public:
-        std::string channel_name;
-        std::string channel_description;
-        uuid_t uuid;
-        std::string uuid_str;
-        std::string name;
-        std::vector<std::string> thread_uuids; //list of all thread uuids of the channel
-        std::vector<std::shared_ptr<Thread>> threads; //list of all threads
-};
-
-class Team {
-    public:
-        std::string team_name;
-        std::string team_description;
-        uuid_t uuid;
-        std::string uuid_str;
-        std::string name;
-        std::vector<std::string> channel_uuids; //list of all channel uuids of the team
-        std::vector<std::shared_ptr<Channel>> channels; //list of all channels
-};
-
 
 class Server
 {

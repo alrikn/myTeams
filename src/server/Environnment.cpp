@@ -1,0 +1,102 @@
+/*
+** EPITECH PROJECT, 2026
+** personal_teams
+** File description:
+** Environnment
+*/
+
+#include "Environment.hpp"
+
+
+APlace::APlace(TYPE type, std::string name, std::string description)
+    : name(name), description(description), type(type)
+{
+    uuid_generate(uuid);
+    char uuid_buf[37]; // 36 chars + null terminator
+    uuid_unparse(uuid, uuid_buf);
+    uuid_str = uuid_buf;
+}
+
+TYPE APlace::get_type() const
+{
+    return type;
+}
+
+std::string APlace::get_uuid_str() const
+{
+    return uuid_str;
+}
+
+void APlace::set_uuid_str(const std::string& uuid_str)
+{
+    this->uuid_str = uuid_str;
+    uuid_parse(uuid_str.c_str(), this->uuid);
+}
+
+bool APlace::append_uuid(const std::string& uuid_str)
+{
+    sub_uuids.push_back(uuid_str);
+    return true;
+}
+
+std::vector<std::string> APlace::get_sub_uuids() const
+{
+    return sub_uuids;
+}
+
+std::vector<std::shared_ptr<IPlace>> APlace::get_sub_places() const
+{
+    return sub_places;
+}
+
+bool APlace::append_sub_places(std::shared_ptr<IPlace> sub_place)
+{
+    TYPE sub_type = sub_place->get_type();
+
+    if (sub_type -1 != type) { //if the sub place is not one level bellow the current place, then we return false
+        return false;
+    }
+    sub_places.push_back(sub_place);
+    return true;
+}
+
+bool APlace::append_message(const std::string& message)
+{
+    return false; //only threads can have messages, so for teams and channels we return false
+}
+
+std::vector<std::string> APlace::get_messages() const
+{
+    return {}; //only threads can have messages, so for teams and channels we return empty vector
+}
+
+std::string APlace::get_name() const
+{
+    return name;
+}
+
+std::string APlace::get_description() const
+{
+    return description;
+}
+
+
+
+/////////////////////////////////////////////////////////////
+//thats it for the Aplace, now for the sub classes
+/////////////////////////////////////////////////////////////
+
+bool Thread::append_message(const std::string& message)
+{
+    comments.push_back(message);
+    return true;
+}
+
+std::vector<std::string> Thread::get_messages() const
+{
+    return comments;
+}
+
+
+
+

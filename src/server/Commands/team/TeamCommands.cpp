@@ -29,23 +29,21 @@ void Command::handle_CREATE()
     }
     //check if a team with the same name already exists
     for (const auto& pair : server->_teams_by_uuid) {
-        if (pair.second->team_name == team_name) {
+        if (pair.second->get_name() == team_name) {
             client->send_reply(client->control_fd, 400, "A team with this name already exists.");
             return;
         }
     }
 
-    auto team = std::make_shared<Team>();
-    team->team_name = team_name;
-    team->team_description = team_description;
-    uuid_generate(team->uuid);
-    char uuid_buf[37]; // 36 chars + null terminator
-    uuid_unparse(team->uuid, uuid_buf);
-    team->uuid_str = uuid_buf;
-    server->_teams_by_uuid[team->uuid_str] = team;
+    //now we add the team to the server list of teams and to teh user who made the team
+
+    auto team = std::make_shared<Team>(team_name, team_description);
+    server->_teams_by_uuid[team->get_uuid_str()] = team;
+
+    client->session.teams.push_back(team);
 
     //debug
-    //printf("Team created with name: %s, description: %s, uuid: %s\n", team_name.c_str(), team_description.c_str(), team->uuid_str.c_str());
-    server_event_team_created(team->uuid_str.c_str(), team_name.c_str(), client->session.uuid_str.c_str());
-    client->send_reply(client->control_fd, 200, "Team created with UUID: " + team->uuid_str);
+    //printf("Team created with name: %s, description: %s, uuid: %s\n", team_name.c_str(), team_description.c_str(), team->get_uuid_str().c_str());
+    server_event_team_created(team->get_uuid_str().c_str(), team_name.c_str(), client->session.uuid_str.c_str());
+    client->send_reply(client->control_fd, 200, "Team created with UUID: " + team->get_uuid_str());
 }
