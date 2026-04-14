@@ -10,8 +10,10 @@
 #include <arpa/inet.h>
 #include <cstdlib>
 #include <iostream>
+#include <string>
 #include <sys/socket.h>
 #include <netinet/in.h>
+#include <sys/types.h>
 #include <unistd.h>
 
 /*
@@ -37,6 +39,20 @@ TODO (for nico):
     if you need anything specific, feel free to ask
 
 */
+
+std::string read_server_line(int fd)
+{
+    std::string line;
+    ssize_t bytes;
+    char c;
+
+    while (true) {
+        bytes = recv(fd, &c, 1, 0);
+        if (bytes <= 0 || bytes == '\n')
+            break;
+    }
+    return line;
+}
 
 //done by gibiddy, remove when we have smth better
 int telnet_emulator(char *ip_str, char *port_str)
