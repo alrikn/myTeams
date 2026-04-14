@@ -7,6 +7,7 @@
 
 #include "Command.hpp"
 #include "ClientManager.hpp"
+#include "Map.hpp"
 #include "Parser.hpp"
 #include "Server.hpp"
 extern "C" {
@@ -17,13 +18,13 @@ void handle_LOGIN(Server &server, Connexion &client, std::vector<std::string>& a
 {
     std::string username = args[0];
     if (username.empty()) {
-        client.send_reply(501, "Username is required.");
+        client.send_reply(INVALID_ARGUMENTS, "Username is required.");
         return;
     }
 
     UserSession &user = server.get_or_create_user_by_name(username);
     if (user.logged_in) {
-        client.send_reply(403, "User already logged in.");
+        client.send_reply(FAILURE, "User already logged in.");
         return;
     }
     client.session = user;

@@ -18,7 +18,7 @@ bool change_to_team_context(Connexion *client, Server *server, const std::string
     auto team_it = server->_teams_by_uuid.find(team_uuid);
 
     if (team_it == server->_teams_by_uuid.end()) {
-        client->send_reply(404, "Team does not exist.");
+        client->send_reply(UNKNOWN_TEAM, "Team does not exist.");
         return false;
     }
     //check if the user is part of the team
@@ -30,7 +30,7 @@ bool change_to_team_context(Connexion *client, Server *server, const std::string
         }
     }
     if (!is_member) {
-        client->send_reply(403, "You are not a member of this team.");
+        client->send_reply(FAILURE, "You are not a member of this team.");
         return false;
     }
     std::shared_ptr<IPlace> team = team_it->second;
@@ -48,8 +48,14 @@ bool change_context_to_child(Connexion* client, const std::string& uuid, const s
         });
 
     if (it == sub_places.end()) {
-        client->send_reply(404,
-            uuid_str + " does not exist in current context.");
+        int error_code = FAILURE;
+
+        if (client->session.current_place->get_type() == TYPE::TEAM)
+            error_code = UNKNOWN_CHANNEL;
+        else if (client->session.current_place->get_type() == TYPE::CHANNEL)
+            error_code = UNKNOWN_THREAD;
+        client->send_reply(error_code, uuid);
+        return false;
         return false;
     }
 
@@ -73,7 +79,7 @@ void handle_USE(Server &server, Connexion &client, std::vector<std::string>& arg
     //if they are in a channel context, we can assume that there can only be 1 argument (thread)
 
     if (args.size() > 3) {
-        client.send_reply(400, "Too many arguments for USE command.");
+        client.send_reply(INVALID_ARGUMENTS, "Too many arguments for USE command.");
         return;
     }
 

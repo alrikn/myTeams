@@ -18,7 +18,7 @@ extern "C" {
 void display_current_context(Connexion *client)
 {
     if (!client->session.current_place) {
-        client->send_reply(200, "You are currently not in any context.");
+        client->send_reply(DEFAULT_SUCCESS, "You are currently not in any context.");
         return;
     }
     std::string context_info = "Current context:\n";
@@ -39,7 +39,7 @@ void display_current_context(Connexion *client)
     }
     context_info += "Name: " + client->session.current_place->get_name() + "\n";
     context_info += "Description: " + client->session.current_place->get_description() + "\n";
-    client->send_reply(200, context_info);
+    client->send_reply(DEFAULT_SUCCESS, context_info);
 }
 
 
@@ -115,7 +115,7 @@ void handle_LIST(Server &server, Connexion &client, std::vector<std::string>& ar
             print_list_replies(client);
             break;
         default:
-            client.send_reply(400, "Invalid context.");
+            client.send_reply(FAILURE, "Invalid context.");
             break;
     }
 }

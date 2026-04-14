@@ -22,7 +22,7 @@ void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& ar
     std::string message_body = args[1]; //for now
     UserSession *receiver = server.find_user_by_uuid(receiver_uuid);
     if (!receiver) {
-        client.send_reply(404, "User not found.");
+        client.send_reply(UNKNOWN_USER, receiver_uuid);
         return;
     }
     PrivateMessage pm;
@@ -59,17 +59,15 @@ sender_store:
 void handle_MESSAGES(Server &server, Connexion &client, std::vector<std::string>& args)
 {
     UserSession &other_user = server.get_or_create_user_by_name(args[0]);
-    std::string response = "Messages with " + args[0] + ":\n";
+    std::string response;
     std::string other_user_uuid;
 
     uuid_unparse(other_user.uuid, other_user_uuid.data());
     auto it = client.session.private_messages.find(other_user_uuid);
     if (it != client.session.private_messages.end()) {
         for (const auto &pm : it->second) {
-            response += "[" + std::to_string(pm.timestamp) + "] " + pm.body + "\n";
+            response += pm.sender_uuid + " " + std::to_string(pm.timestamp) + " " + pm.body + "\n";
         }
-    } else {
-        response += "No messages exchanged.";
     }
-    client.send_reply(200, response);
+    client.send_reply(MESSAGES_DISPLAY, response);
 }
