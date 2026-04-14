@@ -96,7 +96,7 @@ Server::~Server()
     _clients.clear();
 
     if (_server_fd >= 0)
-    close(_server_fd);
+        close(_server_fd);
 }
 
 void Server::sync_active_sessions_to_registry()
@@ -337,3 +337,152 @@ void Server::save_state()
     }
 }
 
+void Server::load_state()
+{
+    const std::filesystem::path path = save_file_path();
+
+    if (!std::filesystem::exists(path))
+        return;
+
+    std::ifstream in(path);
+    if (!in.is_open())
+        return;
+
+    json root;
+
+    try {
+        in >> root;
+    } catch (const std::exception &error) {
+        std::cerr << "failed to parse save file: " << error.what() << std::endl;
+        return;
+    }
+
+    _users_by_uuid.clear();
+    _uuid_by_name.clear();
+    _private_messages.clear();
+    _teams_by_uuid.clear();
+    _channels_by_uuid.clear();
+    _threads_by_uuid.clear();
+
+    if (root.contains("users") && root["users"].is_array()) {
+        for (const auto &user_json : root["users"]) {
+            UserSession user;
+
+            user.uuid_str = user_json.value("uuid", std::string{});
+            if (user.uuid_str.empty())
+                continue;
+            load_uuid(user.uuid, user.uuid_str);
+            user.username = user_json.value("username", std::string{});
+            user.team_uuids = read_string_array(user_json, "team_uuids");
+            user.logged_in = false;
+
+            if (user_json.contains("private_messages") && user_json["private_messages"].is_array()) {
+                for (const auto &conversation : user_json["private_messages"]) {
+                    const std::string other_uuid = conversation.value("other_uuid", std::string{});
+                    if (other_uuid.empty())
+                        continue;
+
+                    std::vector<PrivateMessage> messages;
+                    if (conversation.contains("messages") && conversation["messages"].is_array()) {
+                        for (const auto &message_json : conversation["messages"])
+                            messages.push_back(deserialize_private_message(message_json));
+                    }
+                    user.private_messages[other_uuid] = messages;
+                    for (const auto &message : messages)
+                        _private_messages.push_back(message);
+                }
+            }
+
+            _uuid_by_name[user.username] = user.uuid_str;
+            _users_by_uuid[user.uuid_str] = user;
+            server_event_user_loaded(user.uuid_str.c_str(), user.username.c_str());
+        }
+    }
+
+    if (root.contains("teams") && root["teams"].is_array()) {
+        for (const auto &team_json : root["teams"]) {
+            auto team = std::make_shared<Team>(
+                team_json.value("name", std::string{}),
+                team_json.value("description", std::string{})
+            );
+
+            const std::string team_uuid = team_json.value("uuid", std::string{});
+            if (team_uuid.empty())
+                continue;
+            team->set_uuid_str(team_uuid);
+            for (const auto &channel_uuid : read_string_array(team_json, "channel_uuids"))
+                team->append_uuid(channel_uuid);
+            _teams_by_uuid[team_uuid] = team;
+        }
+    }
+
+    if (root.contains("channels") && root["channels"].is_array()) {
+        for (const auto &channel_json : root["channels"]) {
+            auto channel = std::make_shared<Channel>(
+                channel_json.value("name", std::string{}),
+                channel_json.value("description", std::string{})
+            );
+
+            const std::string channel_uuid = channel_json.value("uuid", std::string{});
+            if (channel_uuid.empty())
+                continue;
+            channel->set_uuid_str(channel_uuid);
+            for (const auto &thread_uuid : read_string_array(channel_json, "thread_uuids"))
+                channel->append_uuid(thread_uuid);
+            _channels_by_uuid[channel_uuid] = channel;
+        }
+    }
+
+    if (root.contains("threads") && root["threads"].is_array()) {
+        for (const auto &thread_json : root["threads"]) {
+            auto thread = std::make_shared<Thread>(
+                thread_json.value("title", std::string{}),
+                thread_json.value("message", std::string{})
+            );
+
+            const std::string thread_uuid = thread_json.value("uuid", std::string{});
+            if (thread_uuid.empty())
+                continue;
+            thread->set_uuid_str(thread_uuid);
+            if (thread_json.contains("comments") && thread_json["comments"].is_array()) {
+                for (const auto &reply_json : thread_json["comments"]) {
+                    if (reply_json.is_string())
+                        thread->append_message(reply_json.get<std::string>());
+                }
+            }
+            _threads_by_uuid[thread_uuid] = thread;
+        }
+    }
+
+    // rebuild the parent child links from uuids so the live graph matches the persisted one
+    for (const auto &[channel_uuid, channel] : _channels_by_uuid) {
+        for (const auto &[team_uuid, team] : _teams_by_uuid) {
+            (void)team_uuid;
+            for (const auto &team_channel_uuid : team->get_sub_uuids()) {
+                if (team_channel_uuid == channel_uuid)
+                    team->append_sub_places(channel);
+            }
+        }
+    }
+
+    for (const auto &[thread_uuid, thread] : _threads_by_uuid) {
+        for (const auto &[channel_uuid, channel] : _channels_by_uuid) {
+            (void)channel_uuid;
+            for (const auto &channel_thread_uuid : channel->get_sub_uuids()) {
+                if (channel_thread_uuid == thread_uuid)
+                    channel->append_sub_places(thread);
+            }
+        }
+    }
+
+    // rebuild per user runtime team pointers from persisted membership uuids
+    for (auto &[uuid, user] : _users_by_uuid) {
+        (void)uuid;
+        user.teams.clear();
+        for (const auto &team_uuid : user.team_uuids) {
+            auto team_it = _teams_by_uuid.find(team_uuid);
+            if (team_it != _teams_by_uuid.end())
+                user.teams.push_back(team_it->second);
+        }
+    }
+}
