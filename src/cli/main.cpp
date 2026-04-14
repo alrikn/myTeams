@@ -39,6 +39,9 @@ TODO (for nico):
 
     if you need anything specific, feel free to ask
 
+    RETURN VALUE
+    - Check if its an error. If so, print the corresponding error statement from logging_client.h.
+    - Do a map with the functions from the logging_client.h. It takes as a key the return value.
 */
 
 std::string read_server_line(int fd)
