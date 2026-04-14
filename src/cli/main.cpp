@@ -7,6 +7,7 @@
 ** starting the client
 */
 
+#include "Parser.hpp"
 #include <arpa/inet.h>
 #include <cstdlib>
 #include <iostream>
@@ -51,6 +52,14 @@ std::string read_server_line(int fd)
         if (bytes <= 0 || bytes == '\n')
             break;
     }
+    return line;
+}
+
+std::string rebuild_line(ParsedCommand &parsed)
+{
+    std::string line;
+
+    line = parsed.command;
     return line;
 }
 
