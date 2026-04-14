@@ -148,15 +148,16 @@ static const std::unordered_map<Cmd, bool> login_map = {
 //here are the possible error values for the handlers
 enum ERROR_VALUES {
     FAILURE = 400,
-    INVALID_COMMAND = 404,
     NEEDS_LOGIN = 401,
+    INVALID_COMMAND = 404,
     INVALID_ARGUMENTS = 405,
-    COMMAND_NOT_IMPLEMENTED = 501,
+    ALREADY_EXIST = 409,
     UNKNOWN_USER = 410,
     UNKNOWN_TEAM = 411,
     UNKNOWN_CHANNEL = 412,
     UNKNOWN_THREAD = 413,
     UNKNOWN_MESSAGE = 414,
+    COMMAND_NOT_IMPLEMENTED = 501,
 };
 
 

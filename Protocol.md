@@ -178,3 +178,66 @@ HOW this works:
   - client_print_thread
 
 ## Incorrect return values and their details
+
+### Details of each incorrect return value
+
+HOW this works:
+- return code
+  - details
+  - format
+  - client logging function called
+
+- 400
+  - Generic failure, do not perform anything and simply display the error returned by the server
+  - no format
+  - no specific client event
+
+- 401
+  - The command requires a logged-in user, or the current user is not allowed to perform the action
+  - no format
+  - client_error_unauthorized
+
+- 404
+  - The command name is invalid or unknown
+  - no format
+  - no specific client event
+
+- 405
+  - The command received the wrong number of arguments or arguments with an invalid format
+  - no format
+  - no specific client event
+
+- 409
+  - The resource already exists
+  - no format
+  - client_error_already_exist
+
+- 410
+  - The requested user does not exist
+  - user_uuid
+  - client_error_unknown_user
+
+- 411
+  - The requested team does not exist
+  - team_uuid
+  - client_error_unknown_team
+
+- 412
+  - The requested channel does not exist
+  - channel_uuid
+  - client_error_unknown_channel
+
+- 413
+  - The requested thread does not exist
+  - thread_uuid
+  - client_error_unknown_thread
+
+- 414
+  - The requested message does not exist
+  - message_uuid
+  - no specific client event
+
+- 501
+  - The command is not implemented on the server
+  - no format
+  - no specific client event
