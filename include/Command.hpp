@@ -13,103 +13,9 @@
 #include <string>
 #include <tuple>
 #include <unordered_map>
+#include <vector>
+#include "Map.hpp"
 
-
-enum Cmd {
-    HELP, //show help
-    LOGIN, //set the user_name used by client
-    LOGOUT, //disconnect the client from the server
-    USERS, //get the list of all users that exist on the domain
-    USER, // get details about the requested user
-    SEND, //send a message to specific user
-    MESSAGES, //list all messages exchanged with the specified user
-    SUBSCRIBE, //subscribe to the events of a team and its sub directories (enable reception of all events from a team)
-    SUBSCRIBED, //list all subscribed teams or list all users subscribed to a team
-    UNSUBSCRIBE, //unsubscribe from a team
-    USE, //Sets the command context to a team/channel/thread
-    CREATE, //based on the context, create the sub resource
-    LIST, //based on the context, list all the sub resources
-    INFO, //based on the context, display details of the current resource
-    UNKNOWN
-};
-
-//for finding the correct command
-const std::unordered_map<std::string, Cmd> cmd_map = {
-    {"/help", Cmd::HELP},
-    {"/login", Cmd::LOGIN},
-    {"/logout", Cmd::LOGOUT},
-    {"/users", Cmd::USERS},
-    {"/user", Cmd::USER},
-    {"/send", Cmd::SEND},
-    {"/messages", Cmd::MESSAGES},
-    {"/subscribe", Cmd::SUBSCRIBE},
-    {"/subscribed", Cmd::SUBSCRIBED},
-    {"/unsubscribe", Cmd::UNSUBSCRIBE},
-    {"/use", Cmd::USE},
-    {"/create", Cmd::CREATE},
-    {"/list", Cmd::LIST},
-    {"/info", Cmd::INFO},
-    //{Cmd::UNKNOWN, "UNKNOWN"}, if not in list we'll return unknown
-};
-
-/* I don't yet knwo what goes on with help
-const std::unordered_map<std::string, std::string> help_map = {
-    {"USER", "The USER command is for identifying the user\n"},
-    {"PASS", "The PASS command is for setting the password\n"},
-    {"CWD", "The CWD command to change directories\n"},
-    {"CDUP", "The CDUP command is to change the directory to the parent directory\n"},
-    {"QUIT", "The QUIT command is to quit the ftp client\n"},
-    {"DELE", "The DELE command is to delete a file\n"},
-    {"PWD", "The PWD command is to print the working directory\n"},
-    {"PASV", "The PASV command open a server side port\n"},
-    {"PORT", "The PORT command is to open a client side port\n"},
-    {"HELP", "The HELP command displays this help message\n"},
-    {"NOOP", "The NOOP command does nothing\n"},
-    {"RETR", "The RETR command gets a file from the server\n"},
-    {"STOR", "The STOR command puts a client side file on the server\n"},
-    {"LIST", "The LIST command returns a list of files and directories\n"},
-};
-*/
-
-//here we define hoew many arguments each command takes. (sometimes arguments are optional
-//to define this )
-static const std::unordered_map<Cmd, std::tuple<int, int>> args_map = {
-    {Cmd::HELP, {0,0}},
-    {Cmd::LOGIN, {1,1}},
-    {Cmd::LOGOUT, {0,0}},
-    {Cmd::USERS, {0,0}},
-    {Cmd::USER, {1,1}},
-    {Cmd::SEND, {2, 2}}, //at least 2 arguments,
-    {Cmd::MESSAGES, {1,1}},
-    {Cmd::SUBSCRIBE, {1,1}},
-    {Cmd::SUBSCRIBED, {0,1}}, //0 or 1
-    {Cmd::UNSUBSCRIBE, {1,1}},
-    {Cmd::USE, {0,3}}, //0 to 3
-    {Cmd::CREATE, {1,2}}, //at least 1, at most 2
-    {Cmd::LIST, {0,1}}, //0 or 1
-    {Cmd::INFO, {0,0}},
-
-};
-
-//checking if each command needs a login. (if true, then it needs login)
-static const std::unordered_map<Cmd, bool> login_map = {
-
-    {Cmd::HELP, false},
-    {Cmd::LOGIN, false},
-    {Cmd::LOGOUT, true},
-    {Cmd::USERS, true},
-    {Cmd::USER, true},
-    {Cmd::SEND, true},
-    {Cmd::MESSAGES, true},
-    {Cmd::SUBSCRIBE, true},
-    {Cmd::SUBSCRIBED, true},
-    {Cmd::UNSUBSCRIBE, true},
-    {Cmd::USE, true},
-    {Cmd::CREATE, true},
-    {Cmd::LIST, true},
-    {Cmd::INFO, true},
-    //{Cmd::UNKNOWN, "UNKNOWN"}, if not in list we'll return unknown
-};
 
 class Server;
 class Connexion;
@@ -119,9 +25,7 @@ class Command
     private:
 
         int check_end_of_file(const char *buffer, const int buffer_size);
-    
-        Server *server; //i have to put a pointer to it otherwise the will not let me (forward declaring shenanigans)
-        Connexion *client; //i have to put a pointer to it otherwise the will not let me (forward declaring shenanigans)
+
     protected:
     public:
         Command() = default;
@@ -134,32 +38,33 @@ class Command
         std::string arg;//ingle string argument (rest of line), empty if none
 
 
-        void handle_HELP();
-        void handle_SEND(); //send a private message to a user
-        void handle_MESSAGES(); //list all messages exchanged with a user
-        void handle_LOGIN();
-        void handle_LOGOUT();
-        void handle_CREATE();
-        void handle_USERS();
-        void handle_INFO();
-        void handle_USE();
-        void handle_LIST();
-
 };
 
-using Handler = void (Command::*)();
+void handle_HELP(Server &server, Connexion &client, std::vector<std::string>& args); //show help
+void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& args); //show help //send a private message to a user
+void handle_MESSAGES(Server &server, Connexion &client, std::vector<std::string>& args); //show help //list all messages exchanged with a user
+void handle_LOGIN(Server &server, Connexion &client, std::vector<std::string>& args); //show help
+void handle_LOGOUT(Server &server, Connexion &client, std::vector<std::string>& args); //show help
+void handle_CREATE(Server &server, Connexion &client, std::vector<std::string>& args); //show help
+void handle_USERS(Server &server, Connexion &client, std::vector<std::string>& args); //show help
+void handle_INFO(Server &server, Connexion &client, std::vector<std::string>& args); //show help
+void handle_USE(Server &server, Connexion &client, std::vector<std::string>& args); //show help
+void handle_LIST(Server &server, Connexion &client, std::vector<std::string>& args); //show help
 
+using Handler = void (*)(Server&, Connexion&, std::vector<std::string>& args);
+
+//every command needs to take as input server, client, vector<string> args
 static const std::unordered_map<Cmd, Handler> handlers = {
-    {Cmd::HELP, &Command::handle_HELP},
-    {Cmd::SEND, &Command::handle_SEND},
-    {Cmd::MESSAGES, &Command::handle_MESSAGES},
-    {Cmd::LOGIN, &Command::handle_LOGIN},
-    {Cmd::LOGOUT, &Command::handle_LOGOUT},
-    {Cmd::CREATE, &Command::handle_CREATE},
-    {Cmd::USERS, &Command::handle_USERS},
-    {Cmd::INFO, &Command::handle_INFO},
-    {Cmd::USE, &Command::handle_USE},
-    {Cmd::LIST, &Command::handle_LIST},
+    {Cmd::HELP, handle_HELP},
+    {Cmd::SEND, handle_SEND},
+    {Cmd::MESSAGES, handle_MESSAGES},
+    {Cmd::LOGIN, handle_LOGIN},
+    {Cmd::LOGOUT, handle_LOGOUT},
+    {Cmd::CREATE, handle_CREATE},
+    {Cmd::USERS, handle_USERS},
+    {Cmd::INFO, handle_INFO},
+    {Cmd::USE, handle_USE},
+    {Cmd::LIST, handle_LIST},
 };
 
 
