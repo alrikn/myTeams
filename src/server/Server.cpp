@@ -23,6 +23,8 @@ extern "C" {
     #include "../../libs/myteams/logging_server.h"
 }
 
+extern volatile sig_atomic_t g_shutdown_requested;
+
 
 
 Server::Server(int port)
