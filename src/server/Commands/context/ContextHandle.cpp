@@ -10,6 +10,7 @@
 #include "Server.hpp"
 
 
+
 void Command::handle_INFO()
 {
     //based on the context, display details of the current resource
@@ -17,6 +18,6 @@ void Command::handle_INFO()
     std::string info_message = "User info:\n";
     info_message += "Username: " + client->session.username + "\n";
     info_message += "UUID: " + client->session.uuid_str + "\n";
-    
+
     client->send_reply(client->control_fd, 200, info_message);
 }

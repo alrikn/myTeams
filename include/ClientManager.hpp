@@ -8,7 +8,7 @@
 #ifndef INCLUDED_CLIENT_HPP
     #define INCLUDED_CLIENT_HPP
 
-
+#include "Environment.hpp"
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -24,6 +24,7 @@ enum DataMode {
     ACTIVE,
     PASSIVE
 };
+
 
 const int MAX_NAME_LENGTH = 32;
 const int MAX_DESCRIPTION_LENGTH = 255;
@@ -45,6 +46,7 @@ class UserSession {
     std::string username;
     std::unordered_map<std::string, std::vector<PrivateMessage>> private_messages; //keyed by other client's uuid, value is list of messages with that client
     std::vector<std::shared_ptr<Team>> teams;
+    std::shared_ptr<IPlace> current_place = nullptr; //pointer to the current place (team/channel/thread) that the user is in, can be null if not in any place
     bool logged_in = false;
 };
 

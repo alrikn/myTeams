@@ -8,13 +8,12 @@
 #ifndef INCLUDED_ENVIRONMENT_HPP
     #define INCLUDED_ENVIRONMENT_HPP
 
-#include "ClientManager.hpp"
-#include <iostream>
 #include <unordered_map>
 #include <uuid/uuid.h>
 #include <vector>
 #include <string>
 #include <netinet/in.h>
+#include <memory>
 
 //the smaller the num, the more up it is in the hiearchy
 enum TYPE {
