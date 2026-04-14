@@ -50,6 +50,40 @@ const std::unordered_map<std::string, Cmd> cmd_map = {
     //{Cmd::UNKNOWN, "UNKNOWN"}, if not in list we'll return unknown
 };
 
+const std::unordered_map<std::string, Cmd> str_to_cmd = {
+    {"HELP", Cmd::HELP},
+    {"LOGIN", Cmd::LOGIN},
+    {"LOGOUT", Cmd::LOGOUT},
+    {"USERS", Cmd::USERS},
+    {"USER", Cmd::USER},
+    {"SEND", Cmd::SEND},
+    {"MESSAGES", Cmd::MESSAGES},
+    {"SUBSCRIBE", Cmd::SUBSCRIBE},
+    {"SUBSCRIBED", Cmd::SUBSCRIBED},
+    {"UNSUBSCRIBE", Cmd::UNSUBSCRIBE},
+    {"USE", Cmd::USE},
+    {"CREATE", Cmd::CREATE},
+    {"LIST", Cmd::LIST},
+    {"INFO", Cmd::INFO},
+};
+
+const std::unordered_map<Cmd, std::string> cmd_to_str = {
+    {Cmd::HELP, "HELP"},
+    {Cmd::LOGIN, "LOGIN"},
+    {Cmd::LOGOUT, "LOGOUT"},
+    {Cmd::USERS, "USERS"},
+    {Cmd::USER, "USER"},
+    {Cmd::SEND, "SEND"},
+    {Cmd::MESSAGES, "MESSAGES"},
+    {Cmd::SUBSCRIBE, "SUBSCRIBE"},
+    {Cmd::SUBSCRIBED, "SUBSCRIBED"},
+    {Cmd::UNSUBSCRIBE, "UNSUBSCRIBE"},
+    {Cmd::USE, "USE"},
+    {Cmd::CREATE, "CREATE"},
+    {Cmd::LIST, "LIST"},
+    {Cmd::INFO, "INFO"},
+};
+
 /* I don't yet knwo what goes on with help
 const std::unordered_map<std::string, std::string> help_map = {
     {"USER", "The USER command is for identifying the user\n"},
@@ -108,5 +142,27 @@ static const std::unordered_map<Cmd, bool> login_map = {
     {Cmd::INFO, true},
     //{Cmd::UNKNOWN, "UNKNOWN"}, if not in list we'll return unknown
 };
+
+//we now need to ddecide how the server communicates with the cli
+
+//here are the possible error values for the handlers
+enum ERROR_VALUES {
+    FAILURE = 400,
+    INVALID_COMMAND = 404,
+    NEEDS_LOGIN = 401,
+    INVALID_ARGUMENTS = 405,
+    COMMAND_NOT_IMPLEMENTED = 501,
+};
+
+
+enum SUCCES_VALUES {
+    DEFAULT_SUCCESS = 200, //display whatever the server returns without a specific message
+    LOGIN_SUCCESS = 201, //display a message confirming the login and showing the user uuid
+};
+
+//now every value has a very specific meaning, and the cli calls the corresponding logging function based of the value returned by the handler.
+//we need to decide this with a 
+
+
 
 #endif
