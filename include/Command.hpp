@@ -143,6 +143,7 @@ class Command
         void handle_USERS();
         void handle_INFO();
         void handle_USE();
+        void handle_LIST();
 
 };
 
@@ -158,6 +159,7 @@ static const std::unordered_map<Cmd, Handler> handlers = {
     {Cmd::USERS, &Command::handle_USERS},
     {Cmd::INFO, &Command::handle_INFO},
     {Cmd::USE, &Command::handle_USE},
+    {Cmd::LIST, &Command::handle_LIST},
 };
 
 

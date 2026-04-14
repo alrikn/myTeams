@@ -53,3 +53,24 @@ void Command::handle_INFO()
         client->send_reply(client->control_fd, 200, info_message);
     }
 }
+
+void Command::handle_LIST()
+{
+    if (!client->session.current_place) {
+        //we print all the teams that the user belongs to, since that is the only thing we can list without a context
+        std::string list_message = "Teams you belong to:\n";
+        for (const auto& team : client->session.teams) {
+            list_message += "- " + team->get_name() + " (" + team->get_uuid_str() + ")\n";
+        }
+        client->send_reply(client->control_fd, 200, list_message);
+        return;
+    }
+    std::string list_message = "List of sub-resources:\n";
+    auto sub_places = client->session.current_place->get_sub_places();
+    for (const auto& sub_place : sub_places) {
+        list_message += "- " + sub_place->get_name() + " (" + sub_place->get_uuid_str() + ")\n";
+    }
+    client->send_reply(client->control_fd, 200, list_message);
+}
+
+
