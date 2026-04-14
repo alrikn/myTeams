@@ -2,40 +2,54 @@
 
 TODO: define values in a nice pretty way
 
+## correct return values of each command
+
 HELP
-- 200: list of commands and their description
+- 200:
 LOGIN
-- 201: user_uuid user_name -> client_event_logged_in(user_uuid, user_name)
+- 201
 LOGOUT
-- 200: user_uuid user_name -> client_event_logged_out(user_uuid, user_name)
+- 202
 USERS
-- 200: one line per user: user_uuid user_name user_status -> client_print_user(user_uuid, user_name, user_status)
+- 203
 USER
-- 200: user_uuid user_name user_status -> client_print_user(user_uuid, user_name, user_status)
-- 404: unknow user -> client_error_unknow_user(user_uuid)
 SEND
-- 200: success
-- 404: unknow user -> client_error_unknow_user(user_uuid)
 MESSAGES
-- 200:
-- 404:
 SUBSCRIBE
-- 200:
-- 404:
 SUBSCRIBED
-- 200:
-- 404:
 UNSUBSCRIBE
-- 200:
-- 404:
 USE
-- 200:
 CREATE
-- 200:
-- 404:
 LIST
-- 200:
-- 404:
 INFO
-- 200:
-- 404:
+
+
+### Details of each correct return value
+
+HOW this works:
+- return code
+  - details
+  - format
+  - client logging function called
+
+
+- 200
+  - Normal succes, do not perform anything and simply display the messsage returned by the server
+  - no format
+  - no specific client event
+- 201
+  - Login succes, display a message confirming the login and showing the user uuid
+  - user_uuid user_name
+  - client_event_logged_in
+- 202
+  - Logout succes, display a message confirming the logout
+  - user_uuid user_name
+  - client_event_logged_out
+- 203
+  - Display the list of users, for each user display a line with the format "user_uuid user_name user_status", users statues being 0 for offline and 1 for online
+  - user_uuid user_name user_status
+  - client_print_user(user_uuid, user_name, user_status)
+
+
+
+## Incorrect return values and their details

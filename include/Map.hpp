@@ -152,12 +152,19 @@ enum ERROR_VALUES {
     NEEDS_LOGIN = 401,
     INVALID_ARGUMENTS = 405,
     COMMAND_NOT_IMPLEMENTED = 501,
+    UNKNOWN_USER = 410,
+    UNKNOWN_TEAM = 411,
+    UNKNOWN_CHANNEL = 412,
+    UNKNOWN_THREAD = 413,
+    UNKNOWN_MESSAGE = 414,
 };
 
 
 enum SUCCES_VALUES {
     DEFAULT_SUCCESS = 200, //display whatever the server returns without a specific message
     LOGIN_SUCCESS = 201, //display a message confirming the login and showing the user uuid
+    LOGOUT_SUCCESS = 202, //display a message confirming the logout
+    USERS_DISPLAY = 203, //display the list of users
 };
 
 //now every value has a very specific meaning, and the cli calls the corresponding logging function based of the value returned by the handler.
