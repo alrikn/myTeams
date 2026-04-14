@@ -7,6 +7,7 @@
 
 #include "Command.hpp"
 #include "ClientManager.hpp"
+#include "Environment.hpp"
 #include "Server.hpp"
 
 extern "C" {
@@ -43,6 +44,38 @@ void create_team(Server &server, Connexion &client, std::vector<std::string>& ar
     client.send_reply(client.control_fd, 200, "Team created with UUID: " + team->get_uuid_str());
 }
 
+void create_child(Server &server, Connexion &client, std::vector<std::string>& args, TYPE parent_type)
+{
+    std::string name = args[0];
+    std::string description = args[1];
+
+    if (name.empty() || description.empty()) {
+        client.send_reply(client.control_fd, 400, "Name and description cannot be empty.");
+        return;
+    }
+
+    std::shared_ptr<IPlace> new_place;
+
+    switch (parent_type) {
+        case TYPE::TEAM:
+            new_place = std::make_shared<Channel>(name, description);
+            break;
+        case TYPE::CHANNEL:
+            new_place = std::make_shared<Thread>(name, description);
+            break;
+        default:
+            client.send_reply(client.control_fd, 400, "You cannot create a resource in the current context.");
+            return;
+    }
+
+    client.session.current_place->append_sub_places(new_place);
+
+    //debug
+    //printf("Created %s with name: %s, description: %s\n", parent_type == TYPE::TEAM ? "channel" : "thread", name.c_str(), description.c_str());
+    server_event_channel_created(new_place->get_uuid_str().c_str(), new_place->get_uuid_str().c_str(), name.c_str());
+    client.send_reply(client.control_fd, 200, (parent_type == TYPE::TEAM ? "Channel" : "Thread") + std::string(" created with UUID: ") + new_place->get_uuid_str());
+}
+
 void handle_CREATE(Server &server, Connexion &client, std::vector<std::string>& args)
 {
     //based on the context, create the sub resource
@@ -50,7 +83,7 @@ void handle_CREATE(Server &server, Connexion &client, std::vector<std::string>& 
         //we create a team
         create_team(server, client, args);
     } else {
-        client.send_reply(client.control_fd, 400, "You cannot create a resource in the current context.");
+        create_child(server, client, args, client.session.current_place->get_type());
     }
 
 }
