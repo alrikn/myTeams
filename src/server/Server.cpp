@@ -99,6 +99,30 @@ Server::~Server()
     close(_server_fd);
 }
 
+void Server::sync_active_sessions_to_registry()
+{
+    for (auto &[fd, client] : _clients) {
+        (void)fd;
+        if (!client.logged_in || client.session.uuid_str.empty())
+            continue;
+
+        UserSession *registry_user = find_user_by_uuid(client.session.uuid_str);
+        if (!registry_user)
+            continue;
+
+        // keep persistent user data in sync with what the live connection changed
+        registry_user->username = client.session.username;
+        registry_user->team_uuids = client.session.team_uuids;
+        if (registry_user->team_uuids.empty()) {
+            for (const auto &team_ptr : client.session.teams) {
+                if (team_ptr)
+                    registry_user->team_uuids.push_back(team_ptr->get_uuid_str());
+            } // in case the uuids do not exits it rebuild them from the runtime team pointer
+        }
+        registry_user->teams = client.session.teams;
+        registry_user->private_messages = client.session.private_messages;
+        registry_user->logged_in = true;
+    }
 }
 
 void Server::remove_client(int client_fd)
