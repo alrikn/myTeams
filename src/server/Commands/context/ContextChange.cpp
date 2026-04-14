@@ -38,7 +38,7 @@ bool change_to_team_context(Connexion *client, Server *server, const std::string
     return true;
 }
 
-bool change_context_to_child( Connexion* client, const std::string& uuid, const std::string& uuid_str) {
+bool change_context_to_child(Connexion* client, const std::string& uuid, const std::string& uuid_str) {
     auto sub_places = client->session.current_place->get_sub_places();
 
     auto it = std::find_if(sub_places.begin(), sub_places.end(),
@@ -58,19 +58,12 @@ bool change_context_to_child( Connexion* client, const std::string& uuid, const 
     return true;
 }
 
-void Command::handle_USE()
+void handle_USE(Server &server, Connexion &client, std::vector<std::string>& args)
 {
-    //Sets the command context to a team/channel/thread
-    std::vector<std::string> args;
-    std::istringstream iss(arg);
-    std::string word;
 
-    while (iss >> word) {
-        args.push_back(word);
-    }
-    if (argc == 0) {
-        client->session.current_place = nullptr;
-        client->send_reply(client->control_fd, 200, "Context reset to root.");
+    if (args.empty()) {
+        client.session.current_place = nullptr;
+        client.send_reply(client.control_fd, 200, "Context reset to root.");
         return;
     }
     //now for the complex part. the users can have between 1 and 3 arguments, and based on the number of arguments we will change the context to the corresponding place.
@@ -78,8 +71,8 @@ void Command::handle_USE()
     //if they are in a team context, we can assume that there should be at least 2 arguments (channel and thread) (but could be only 1 if they just want to access a channel)
     //if they are in a channel context, we can assume that there can only be 1 argument (thread)
 
-    if (argc > 3) {
-        client->send_reply(client->control_fd, 400, "Too many arguments for USE command.");
+    if (args.size() > 3) {
+        client.send_reply(client.control_fd, 400, "Too many arguments for USE command.");
         return;
     }
 
@@ -87,22 +80,22 @@ void Command::handle_USE()
     size_t i = 0;
 
     // TEAM
-    if (!client->session.current_place) {
-        if (!change_to_team_context(client, server, args[i++]))
+    if (!client.session.current_place) {
+        if (!change_to_team_context(&client, &server, args[i++]))
             return;
     }
 
     // CHANNEL
     if (i < args.size() &&
-        client->session.current_place->get_type() == TYPE::TEAM) {
-        if (!change_context_to_child(client, args[i++], "channel"))
+        client.session.current_place->get_type() == TYPE::TEAM) {
+        if (!change_context_to_child(&client, args[i++], "channel"))
             return;
     }
 
     // THREAD
     if (i < args.size() &&
-        client->session.current_place->get_type() == TYPE::CHANNEL) {
-        if (!change_context_to_child(client, args[i++], "thread"))
+        client.session.current_place->get_type() == TYPE::CHANNEL) {
+        if (!change_context_to_child(&client, args[i++], "thread"))
             return;
     }
 }

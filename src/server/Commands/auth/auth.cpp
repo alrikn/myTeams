@@ -13,36 +13,36 @@ extern "C" {
     #include "../libs/myteams/logging_server.h"
 }
 
-void Command::handle_LOGIN()
+void handle_LOGIN(Server &server, Connexion &client, std::vector<std::string>& args)
 {
-    std::string username = arg;
+    std::string username = args[0];
     if (username.empty()) {
-        client->send_reply(client->control_fd, 501, "Username is required.");
+        client.send_reply(client.control_fd, 501, "Username is required.");
         return;
     }
 
-    UserSession &user = server->get_or_create_user_by_name(username);
+    UserSession &user = server.get_or_create_user_by_name(username);
     if (user.logged_in) {
-        client->send_reply(client->control_fd, 403, "User already logged in.");
+        client.send_reply(client.control_fd, 403, "User already logged in.");
         return;
     }
-    client->session = user;
-    client->logged_in = true;
+    client.session = user;
+    client.logged_in = true;
     user.logged_in = true;
 
-    server_event_user_logged_in(client->session.uuid_str.c_str());
-    client->send_reply(client->control_fd, 200, "Login successful. Welcome, " + username + ". Your UUID is " + client->session.uuid_str);
+    server_event_user_logged_in(client.session.uuid_str.c_str());
+    client.send_reply(client.control_fd, 200, "Login successful. Welcome, " + username + ". Your UUID is " + client.session.uuid_str);
 }
 
-void Command::handle_LOGOUT()
+void handle_LOGOUT(Server &server, Connexion &client, std::vector<std::string>& args)
 {
-    if (!client->logged_in) {
-        client->send_reply(client->control_fd, 530, "User not logged in.");
+    if (!client.logged_in) {
+        client.send_reply(client.control_fd, 530, "User not logged in.");
         return;
     }
-    server_event_user_logged_out(client->session.uuid_str.c_str());
-    client->session.logged_in = false;
-    client->logged_in = false;
-    client->send_reply(client->control_fd, 200, "Logout successful. Goodbye, " + client->session.username + ".");
-    server->remove_client(client->control_fd);
+    server_event_user_logged_out(client.session.uuid_str.c_str());
+    client.session.logged_in = false;
+    client.logged_in = false;
+    client.send_reply(client.control_fd, 200, "Logout successful. Goodbye, " + client.session.username + ".");
+    server.remove_client(client.control_fd);
 }
