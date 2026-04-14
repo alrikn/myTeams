@@ -75,6 +75,13 @@ void create_child(Server &server, Connexion &client, std::vector<std::string>& a
 
     client.session.current_place->append_sub_places(new_place);
 
+    //now we add things to the server
+    if (parent_type == TYPE::TEAM) {
+        server._channels_by_uuid[new_place->get_uuid_str()] = std::static_pointer_cast<Channel>(new_place);
+    } else if (parent_type == TYPE::CHANNEL) {
+        server._threads_by_uuid[new_place->get_uuid_str()] = std::static_pointer_cast<Thread>(new_place);
+    }
+
     //debug
     //printf("Created %s with name: %s, description: %s\n", parent_type == TYPE::TEAM ? "channel" : "thread", name.c_str(), description.c_str());
     client.send_reply(client.control_fd, 200, (parent_type == TYPE::TEAM ? "Channel" : "Thread") + std::string(" created with UUID: ") + new_place->get_uuid_str());
