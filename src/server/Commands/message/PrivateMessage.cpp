@@ -15,17 +15,13 @@ extern "C" {
 }
 
 //todo fix send so it takes a uuid to get a client instead of username
-void Command::handle_SEND()
+void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& args)
 {
-    std::istringstream iss(arg);
-    std::string receiver_uuid;
-    std::getline(iss, receiver_uuid, ' '); //get the first word as the receiver name
-    std::string message_body;
-    std::getline(iss, message_body); //get the rest of the line as the message body
-
-    UserSession *receiver = server->find_user_by_uuid(receiver_uuid);
+    std::string receiver_uuid = args[0];
+    std::string message_body = args[1]; //for now
+    UserSession *receiver = server.find_user_by_uuid(receiver_uuid);
     if (!receiver) {
-        client->send_reply(client->control_fd, 404, "User not found.");
+        client.send_reply(client.control_fd, 404, "User not found.");
         return;
     }
     PrivateMessage pm;
@@ -33,10 +29,10 @@ void Command::handle_SEND()
     //uuid_unparse(receiver->uuid, pm.receiver_uuid.data());
     pm.body = message_body;
     pm.timestamp = std::time(nullptr);
-    server->_private_messages.push_back(pm);
+    server._private_messages.push_back(pm);
 
     server_event_private_message_sended(pm.sender_uuid.data(), pm.receiver_uuid.data(), pm.body.c_str());
-    client->send_reply(client->control_fd, 200, "Message sent to " + receiver_uuid + ".");
+    client.send_reply(client.control_fd, 200, "Message sent to " + receiver_uuid + ".");
 
 receiver_store:
     for (auto &pair : receiver->private_messages) {
@@ -48,32 +44,31 @@ receiver_store:
     //if can't find it then create a new entry for this sender
     receiver->private_messages[pm.sender_uuid] = std::vector<PrivateMessage>{pm};
 sender_store:
-    for (auto &pair : client->session.private_messages) {
+    for (auto &pair : client.session.private_messages) {
         if (pair.first == pm.receiver_uuid) {
             pair.second.push_back(pm);
             continue;
         }
     }
     //if can't find it then create a new entry for this receiver
-    client->session.private_messages[pm.receiver_uuid] = std::vector<PrivateMessage>{pm};
+    client.session.private_messages[pm.receiver_uuid] = std::vector<PrivateMessage>{pm};
 
 }
 
-void Command::handle_MESSAGES()
+void handle_MESSAGES(Server &server, Connexion &client, std::vector<std::string>& args)
 {
-    std::string other_user_name = arg;
-    UserSession &other_user = server->get_or_create_user_by_name(other_user_name);
-    std::string response = "Messages with " + other_user_name + ":\n";
+    UserSession &other_user = server.get_or_create_user_by_name(args[0]);
+    std::string response = "Messages with " + args[0] + ":\n";
     std::string other_user_uuid;
 
     uuid_unparse(other_user.uuid, other_user_uuid.data());
-    auto it = client->session.private_messages.find(other_user_uuid);
-    if (it != client->session.private_messages.end()) {
+    auto it = client.session.private_messages.find(other_user_uuid);
+    if (it != client.session.private_messages.end()) {
         for (const auto &pm : it->second) {
             response += "[" + std::to_string(pm.timestamp) + "] " + pm.body + "\n";
         }
     } else {
         response += "No messages exchanged.";
     }
-    client->send_reply(client->control_fd, 200, response);
+    client.send_reply(client.control_fd, 200, response);
 }
