@@ -10,7 +10,7 @@
 #include "Parser.hpp"
 #include "Server.hpp"
 extern "C" {
-    #include "../libs/myteams/logging_server.h"
+    #include "../../../../libs/myteams/logging_server.h"
 }
 
 void Command::handle_HELP()
