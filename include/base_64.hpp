@@ -2,8 +2,8 @@
 // Posted by LihO, modified by community. See post 'Timeline' for change history
 // Retrieved 2026-04-14, License - CC BY-SA 4.0
 
-#ifndef _BASE64_H_
-#define _BASE64_H_
+#ifndef BASE_64_HPP
+#define BASE_64_HPP
 
 #include <vector>
 #include <string>

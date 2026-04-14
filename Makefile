@@ -36,8 +36,11 @@ SERVER_SRC = src/server/main.cpp \
 	src/server/Commands/context/ContextChange.cpp \
 	src/server/Environnment.cpp \
 	src/common/Parser.cpp \
+	src/common/base_64.cpp \
+
 
 CLI_SRC = src/cli/main.cpp \
+	src/common/base_64.cpp \
 
 
 

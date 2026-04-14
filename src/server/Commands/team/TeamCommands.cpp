@@ -91,6 +91,7 @@ void create_child(Server &server, Connexion &client, std::vector<std::string>& a
 void create_message(Server &server, Connexion &client, std::vector<std::string>& args)
 {
     std::string encoded_body = args[0];
+    //TODO: make sure its valid base64
     auto decoded_vector = base64_decode(encoded_body);
     std::string message_body(decoded_vector.begin(), decoded_vector.end());
 
@@ -105,16 +106,18 @@ void create_message(Server &server, Connexion &client, std::vector<std::string>&
 void handle_CREATE(Server &server, Connexion &client, std::vector<std::string>& args)
 {
     //based on the context, create the sub resource
-    if (!client.session.current_place) {
+    if (!client.session.current_place && args.size() == 2) {
         //we create a team
         create_team(server, client, args);
         return;
     }
     if (args.size() == 2) {
         create_child(server, client, args, *client.session.current_place);
+        return;
     }
     if (args.size() == 1 && client.session.current_place->get_type() == TYPE::THREAD) {
         create_message(server, client, args);
+        return;
     }
     client.send_reply(400, "Invalid number of arguments for CREATE command.");
 }
