@@ -84,7 +84,7 @@ static const std::unordered_map<Cmd, std::tuple<int, int>> args_map = {
     {Cmd::SUBSCRIBE, {1,1}},
     {Cmd::SUBSCRIBED, {0,1}}, //0 or 1
     {Cmd::UNSUBSCRIBE, {1,1}},
-    {Cmd::USE, {1,3}}, //1 to 3
+    {Cmd::USE, {0,3}}, //0 to 3
     {Cmd::CREATE, {1,2}}, //at least 1, at most 2
     {Cmd::LIST, {0,1}}, //0 or 1
     {Cmd::INFO, {0,0}},
@@ -142,6 +142,8 @@ class Command
         void handle_CREATE();
         void handle_USERS();
         void handle_INFO();
+        void handle_USE();
+        void handle_LIST();
 
 };
 
@@ -156,6 +158,8 @@ static const std::unordered_map<Cmd, Handler> handlers = {
     {Cmd::CREATE, &Command::handle_CREATE},
     {Cmd::USERS, &Command::handle_USERS},
     {Cmd::INFO, &Command::handle_INFO},
+    {Cmd::USE, &Command::handle_USE},
+    {Cmd::LIST, &Command::handle_LIST},
 };
 
 
