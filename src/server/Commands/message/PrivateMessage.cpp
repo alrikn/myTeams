@@ -8,6 +8,7 @@
 #include "Command.hpp"
 
 #include "ClientManager.hpp"
+#include "Map.hpp"
 #include "Parser.hpp"
 #include "Server.hpp"
 extern "C" {
@@ -32,7 +33,7 @@ void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& ar
     server._private_messages.push_back(pm);
 
     server_event_private_message_sended(pm.sender_uuid.data(), pm.receiver_uuid.data(), pm.body.c_str());
-    client.send_reply(200, "Message sent to " + receiver_uuid + ".");
+    client.send_reply(SEND_SUCCESS, "Message sent to " + receiver_uuid + ".");
 
 receiver_store:
     for (auto &pair : receiver->private_messages) {

@@ -8,6 +8,7 @@
 #include "Command.hpp"
 #include "ClientManager.hpp"
 #include "Environment.hpp"
+#include "Map.hpp"
 #include "Server.hpp"
 #include "base_64.hpp"
 
@@ -42,7 +43,7 @@ void create_team(Server &server, Connexion &client, std::vector<std::string>& ar
     //debug
     //printf("Team created with name: %s, description: %s, uuid: %s\n", team_name.c_str(), team_description.c_str(), team->get_uuid_str().c_str());
     server_event_team_created(team->get_uuid_str().c_str(), team_name.c_str(), client.session.uuid_str.c_str());
-    client.send_reply(200, "Team created with UUID: " + team->get_uuid_str());
+    client.send_reply( TEAM_CREATED, team->get_uuid_str() + " " + team_name + " " + team_description);
 }
 
 void create_child(Server &server, Connexion &client, std::vector<std::string>& args, const IPlace& parent_class)
