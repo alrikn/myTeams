@@ -32,7 +32,6 @@ using Handler = std::function<void(const Response& response)>;
 
 //main thing for handling all of the funcs
 void handle_response(const Response &res);
-
 void init_response_handlers();
 
 
