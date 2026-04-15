@@ -6,7 +6,7 @@
 ##
 
 CXX = clang++
-CXXFLAGS = -std=c++20 -Wall -Wextra -g
+CXXFLAGS = -std=c++20 -Wall -Wextra -Wno-unused-parameter -g
 CPPFLAGS = -I include -I libs/myteams
 LDFLAGS = -L libs/myteams -Wl,-rpath,'$$ORIGIN/libs/myteams'
 LDLIBS = -lmyteams -luuid
