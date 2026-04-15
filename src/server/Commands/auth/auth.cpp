@@ -42,8 +42,6 @@ void handle_LOGOUT(Server &server, Connexion &client, std::vector<std::string>& 
         return;
     }
     server_event_user_logged_out(client.session.uuid_str.c_str());
-    client.session.logged_in = false;
-    client.logged_in = false;
     //no need to send it directly to the client cus we are already sending it to everyone
     //client.send_reply(LOGOUT_SUCCESS, client.session.uuid_str + " " + client.session.username);
     for (auto& pair : server._clients) {
@@ -53,5 +51,7 @@ void handle_LOGOUT(Server &server, Connexion &client, std::vector<std::string>& 
             other_client.send_reply(LOGOUT_SUCCESS, client.session.uuid_str + " " + client.session.username);
         }
     }
+    client.session.logged_in = false;
+    client.logged_in = false;
     server.remove_client(client.control_fd);
 }

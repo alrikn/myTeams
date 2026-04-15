@@ -56,7 +56,6 @@ bool change_context_to_child(Connexion* client, const std::string& uuid, const s
             error_code = UNKNOWN_THREAD;
         client->send_reply(error_code, uuid);
         return false;
-        return false;
     }
 
     client->session.current_place = *it;

@@ -1,4 +1,4 @@
-# This is the protoicol for return values.
+# This is the protocol for return values.
 
 TODO: define values in a nice pretty way
 

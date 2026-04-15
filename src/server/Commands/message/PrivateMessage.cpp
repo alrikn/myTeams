@@ -60,10 +60,8 @@ void handle_MESSAGES(Server &server, Connexion &client, std::vector<std::string>
 {
     UserSession &other_user = server.get_or_create_user_by_name(args[0]);
     std::string response;
-    std::string other_user_uuid;
 
-    uuid_unparse(other_user.uuid, other_user_uuid.data());
-    auto it = client.session.private_messages.find(other_user_uuid);
+    auto it = client.session.private_messages.find(other_user.uuid_str);
     if (it != client.session.private_messages.end()) {
         for (const auto &pm : it->second) {
             response += pm.sender_uuid + " " + std::to_string(pm.timestamp) + " " + pm.body + "\n";

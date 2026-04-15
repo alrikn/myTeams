@@ -234,7 +234,7 @@ void info_thread_display(const Response& res)
 void private_message_recv(const Response& res)
 {
     std::string sender_uuid = res.lines[0].args[0];
-    std::string message_body = res.lines[0].args[2];
+    std::string message_body = res.lines[0].args[1];
 
     client_event_private_message_received(sender_uuid.c_str(), message_body.c_str());
 }

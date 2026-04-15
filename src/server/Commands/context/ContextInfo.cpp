@@ -49,7 +49,8 @@ void handle_INFO(Server &server, Connexion &client, std::vector<std::string>& ar
     if (client.session.current_place) {
         display_current_context(&client);
     } else {
-        std::string info_message = client.session.uuid_str + " " + client.session.username + "\n";
+        //user_uuid user_name user_status
+        std::string info_message = client.session.uuid_str + " " + client.session.username + " " + (client.session.logged_in ? "1" : "0") + "\n";
         client.send_reply(USER_DISPLAY, info_message);
     }
 }
