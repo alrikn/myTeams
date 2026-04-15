@@ -7,7 +7,6 @@
 
 #include "CLI.hpp"
 #include "Map.hpp"
-
 extern "C" {
     #include "../libs/myteams/logging_client.h"
 }
@@ -77,12 +76,10 @@ void handle_response(const Response &res)
     }
     //std::cout << " raw = "<< res.code << " " << res.lines[0].raw << std::endl;
     //std::cout << "parsed response: code = " << res.code << ", args_count = " << res.lines[0].args.size() << std::endl;
-    if (!check_correct_arg_number(res)) {
+    if (!check_correct_arg_number(res))
         return;
-    }
-    if (it != response_handlers.end()) {
+    if (it != response_handlers.end())
         it->second(res);
-    } else {
+    else
         std::cout << "Unknown response code: " << res.code << std::endl;
-    }
 }
