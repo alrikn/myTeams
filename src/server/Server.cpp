@@ -176,7 +176,7 @@ void Server::accept_new_client()
     _clients[client_fd].control_fd = client_fd;
     //_clients[client_fd].ftp_root = _root;
     //std::cout << "_clients[client_fd].cwd = " << _clients[client_fd].cwd << std::endl;
-    _clients[client_fd].send_reply(client_fd, 220, "Service ready for new user.");
+    _clients[client_fd].send_reply(220, "Service ready for new user.");
 }
 
 void Server::handle_client_event(int client_fd)

@@ -29,7 +29,7 @@ void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& ar
 
     UserSession *receiver = server.find_user_by_uuid(receiver_uuid);
     if (!receiver) {
-        client.send_reply(client.control_fd, 404, "User not found.");
+        client.send_reply(404, "User not found.");
         return;
     }
 
@@ -47,7 +47,7 @@ void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& ar
     server._private_messages.push_back(pm);
 
     server_event_private_message_sended(pm.sender_uuid.data(), pm.receiver_uuid.data(), pm.body.c_str());
-    client.send_reply(client.control_fd, 200, "Message sent to " + receiver_uuid + ".");
+    client.send_reply(200, "Message sent to " + receiver_uuid + ".");
 
     receiver->private_messages[pm.sender_uuid].push_back(pm);
     sender->private_messages[pm.receiver_uuid].push_back(pm);
@@ -81,5 +81,5 @@ void handle_MESSAGES(Server &server, Connexion &client, std::vector<std::string>
     } else {
         response += "No messages exchanged.";
     }
-    client.send_reply(client.control_fd, 200, response);
+    client.send_reply(200, response);
 }
