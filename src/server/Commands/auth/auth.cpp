@@ -1,13 +1,12 @@
 /*
 ** EPITECH PROJECT, 2026
-** personal_teams
+** my_teams
 ** File description:
 ** auth
 */
 
 #include "Command.hpp"
 #include "ClientManager.hpp"
-#include "Parser.hpp"
 #include "Server.hpp"
 extern "C" {
     #include "../../../../libs/myteams/logging_server.h"
