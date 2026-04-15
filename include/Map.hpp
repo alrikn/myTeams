@@ -231,6 +231,7 @@ static const std::unordered_map<int, int> code_args_map = {
     {ALREADY_EXIST, -1},
     {UNKNOWN_TEAM, 1},
     {UNKNOWN_CHANNEL, 1},
+    {UNKNOWN_THREAD, 1},
 };
 
 

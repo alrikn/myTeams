@@ -48,6 +48,7 @@ void init_response_handlers()
     response_handlers[ALREADY_EXIST] = already_exist;
     response_handlers[UNKNOWN_TEAM] = unknown_team;
     response_handlers[UNKNOWN_CHANNEL] = unknown_channel;
+    response_handlers[UNKNOWN_THREAD] = unknown_thread;
 }
 
 bool check_correct_arg_number(const Response& res)
