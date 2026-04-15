@@ -34,7 +34,7 @@ void create_team(Server &server, Connexion &client, std::vector<std::string>& ar
 
     //now we add the team to the server list of teams and to teh user who made the team
 
-    auto team = std::make_shared<Team>(team_name, team_description);
+    auto team = std::make_shared<Team>(team_name, team_description, client.session.uuid_str, std::time(nullptr));
     server._teams_by_uuid[team->get_uuid_str()] = team;
 
     client.session.teams.push_back(team);
@@ -60,12 +60,12 @@ void create_child(Server &server, Connexion &client, std::vector<std::string>& a
 
     switch (parent_type) {
         case TYPE::TEAM:
-            new_place = std::make_shared<Channel>(name, description);
+            new_place = std::make_shared<Channel>(name, description, client.session.uuid_str, std::time(nullptr));
             server_event_channel_created(client.session.current_place->get_uuid_str().c_str(), new_place->get_uuid_str().c_str(), name.c_str());
 
             break;
         case TYPE::CHANNEL:
-            new_place = std::make_shared<Thread>(name, description);
+            new_place = std::make_shared<Thread>(name, description, client.session.uuid_str, std::time(nullptr));
             server_event_thread_created(parent_class.get_uuid_str().c_str(), new_place->get_uuid_str().c_str(), client.session.uuid_str.c_str(), name.c_str(), description.c_str());
             //server_event_thread_created(new_place->get_uuid_str().c_str(), new_place->get_uuid_str().c_str(), name.c_str());
             break;
@@ -99,7 +99,7 @@ void create_message(Server &server, Connexion &client, std::vector<std::string>&
         client.send_reply(400, "Message body cannot be empty.");
         return;
     }
-    client.session.current_place->append_message(message_body);
+    client.session.current_place->append_message(Message(message_body, client.session.uuid_str, std::time(nullptr)));
     client.send_reply(200, "Message created in thread with UUID: " + client.session.current_place->get_uuid_str());
 }
 

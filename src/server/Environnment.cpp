@@ -8,8 +8,8 @@
 #include "Environment.hpp"
 
 
-APlace::APlace(TYPE type, std::string name, std::string description)
-    : name(name), description(description), type(type)
+APlace::APlace(TYPE type, std::string name, std::string description, std::string author_uuid, time_t timestamp)
+    : name(name), description(description), type(type), timestamp(timestamp), author_uuid(author_uuid)
 {
     uuid_generate(uuid);
     char uuid_buf[37]; // 36 chars + null terminator
@@ -61,12 +61,12 @@ bool APlace::append_sub_places(std::shared_ptr<IPlace> sub_place)
     return true;
 }
 
-bool APlace::append_message(const std::string& message)
+bool APlace::append_message(const Message& message)
 {
     return false; //only threads can have messages, so for teams and channels we return false
 }
 
-std::vector<std::string> APlace::get_messages() const
+std::vector<Message> APlace::get_messages() const
 {
     return {}; //only threads can have messages, so for teams and channels we return empty vector
 }
@@ -81,19 +81,37 @@ std::string APlace::get_description() const
     return description;
 }
 
+time_t APlace::get_timestamp() const
+{
+    return timestamp;
+}
 
+void APlace::set_timestamp(time_t timestamp)
+{
+    this->timestamp = timestamp;
+}
+
+void APlace::set_author_uuid(const std::string& author_uuid)
+{
+    this->author_uuid = author_uuid;
+}
+
+std::string APlace::get_author_uuid() const
+{
+    return author_uuid;
+}
 
 /////////////////////////////////////////////////////////////
 //thats it for the Aplace, now for the sub classes
 /////////////////////////////////////////////////////////////
 
-bool Thread::append_message(const std::string& message)
+bool Thread::append_message(const Message& message)
 {
     comments.push_back(message);
     return true;
 }
 
-std::vector<std::string> Thread::get_messages() const
+std::vector<Message> Thread::get_messages() const
 {
     return comments;
 }
