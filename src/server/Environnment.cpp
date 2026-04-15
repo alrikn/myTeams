@@ -6,6 +6,7 @@
 */
 
 #include "Environment.hpp"
+#include <algorithm>
 
 
 APlace::APlace(TYPE type, std::string name, std::string description, std::string author_uuid, time_t timestamp)
@@ -52,21 +53,35 @@ std::vector<std::shared_ptr<IPlace>> APlace::get_sub_places() const
 bool APlace::append_sub_places(std::shared_ptr<IPlace> sub_place)
 {
     TYPE sub_type = sub_place->get_type();
+    const std::string child_uuid = sub_place->get_uuid_str();
 
     if (sub_type -1 != type) { //if the sub place is not one level bellow the current place, then we return false
         return false;
     }
+
+    if (std::find(sub_uuids.begin(), sub_uuids.end(), child_uuid) != sub_uuids.end())
+        return true;
+
     sub_places.push_back(sub_place);
-    sub_uuids.push_back(sub_place->get_uuid_str());
+    sub_uuids.push_back(child_uuid);
     return true;
 }
 
 bool APlace::link_sub_place_runtime(std::shared_ptr<IPlace> sub_place)
 {
     TYPE sub_type = sub_place->get_type();
+    const std::string child_uuid = sub_place->get_uuid_str();
 
     if (sub_type - 1 != type)
         return false;
+
+    auto it = std::find_if(sub_places.begin(), sub_places.end(),
+        [&](const std::shared_ptr<IPlace> &existing) {
+            return existing && existing->get_uuid_str() == child_uuid;
+        });
+    if (it != sub_places.end())
+        return true;
+
     sub_places.push_back(sub_place);
     return true;
 }
