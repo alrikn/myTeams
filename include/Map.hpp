@@ -226,6 +226,7 @@ static const std::unordered_map<int, int> code_args_map = {
     {FAILURE, -1},
     {UNKNOWN_USER, 1},
     {NEEDS_LOGIN, -1},
+    {INVALID_COMMAND, -1},
 };
 
 

@@ -35,3 +35,9 @@ void needs_login(const Response& res)
         std::cout << line.raw << std::endl;
     client_error_unauthorized();
 }
+
+void invalid_command(const Response& res)
+{
+    for (const auto& line: res.lines)
+        std::cout << line.raw << std::endl;
+}

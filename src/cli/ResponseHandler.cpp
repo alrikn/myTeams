@@ -43,6 +43,7 @@ void init_response_handlers()
     response_handlers[FAILURE] = failure;
     response_handlers[UNKNOWN_USER] = unknown_user;
     response_handlers[NEEDS_LOGIN] = needs_login;
+    response_handlers[INVALID_COMMAND] = invalid_command;
 }
 
 bool check_correct_arg_number(const Response& res)
