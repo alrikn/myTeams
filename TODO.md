@@ -1,0 +1,11 @@
+# TODO
+
+## TODO
+- [ ] rework the protocol to use | as a separator for arguments instead of spaces. (for cli to server)
+- [ ] implement a sturdier protocol for argument number (from cli to server)
+
+
+## BUGS
+- [ ] when a user logs out, he cannot log back in again. (probs the server does not logout the user properly, or does not remove the user from the list of logged in users)
+- [ ] info at the root does not work
+- [ ] SUCCESS_RESPONSE 208 (SUBSCRIBED_DISPLAY) is completely wrong and tries to do 2 things at once. we need to fix it.

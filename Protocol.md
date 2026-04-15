@@ -1,6 +1,8 @@
 # This is the protocol for return values.
 
-TODO: define values in a nice pretty way
+Messsages from the server to the cli will be separated by | to define the different arguments
+
+TODO: do the same for cli to server commands
 
 ## correct return values of each command
 
