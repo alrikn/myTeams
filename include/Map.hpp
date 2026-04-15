@@ -236,6 +236,4 @@ static const std::unordered_map<int, int> code_args_map = {
     {COMMAND_NOT_IMPLEMENTED, -1},
 };
 
-
-
 #endif
