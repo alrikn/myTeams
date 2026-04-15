@@ -65,9 +65,13 @@ bool check_correct_arg_number(const Response& res)
         return false;
     }
     int expected_args = it->second;
-    if (expected_args != -1 && res.lines[0].args.size() != (size_t)expected_args) {
-        std::cout << "Invalid number of arguments for response code " << res.code << ": expected " << expected_args << ", got " << res.lines[0].args.size() << std::endl;
-        return false;
+    int i = 0;
+    for (const auto& line : res.lines) {
+        if (expected_args != -1 && line.args.size() != (size_t)expected_args) {
+            std::cout << "Invalid number of arguments for response code " << res.code << " on line " << i << ": expected " << expected_args << ", got " << line.args.size() << std::endl;
+            return false;
+        }
+        i++;
     }
     return true;
 }
