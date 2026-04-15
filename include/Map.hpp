@@ -232,6 +232,11 @@ static const std::unordered_map<int, int> code_args_map = {
     {INFO_TEAM_DISPLAY, 3},
     {INFO_CHANNEL_DISPLAY, 3},
     {INFO_THREAD_DISPLAY, 5},
+    {EVENT_PRIV_MESSAGE_RECV, 2},
+    {EVENT_THREAD_REPLY_CREATED, 4},
+    {EVENT_TEAM_CREATED, 3},
+    {EVENT_CHANNEL_CREATED, 3},
+    {EVENT_THREAD_CREATED, 5},
     //errors
     {FAILURE, -1},
     {UNKNOWN_USER, 1},
