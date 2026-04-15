@@ -3,6 +3,8 @@
 ## TODO
 - [ ] rework the protocol to use | as a separator for arguments instead of spaces. (for cli to server)
 - [ ] implement a sturdier protocol for argument number (from cli to server)
+- [ ] login shout shout to every user that is logged in
+- [ ] implement all the other team events + private message
 
 
 ## BUGS

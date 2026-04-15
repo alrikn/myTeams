@@ -18,28 +18,28 @@ extern "C" {
 void display_current_context(Connexion *client)
 {
     if (!client->session.current_place) {
-        client->send_reply(DEFAULT_SUCCESS, "You are currently not in any context.");
+        client->send_reply(FAILURE, "You are currently not in any context.");
         return;
     }
-    std::string context_info = "Current context:\n";
-    context_info += "Type: ";
+    std::string context_info;
+    int code = 0;
     switch (client->session.current_place->get_type()) {
         case TYPE::TEAM:
-            context_info += "Team\n";
+            code = INFO_TEAM_DISPLAY;
             break;
         case TYPE::CHANNEL:
-            context_info += "Channel\n";
+            code = INFO_CHANNEL_DISPLAY;
             break;
         case TYPE::THREAD:
-            context_info += "Thread\n";
+            code = INFO_THREAD_DISPLAY;
             break;
         default:
-            context_info += "Unknown\n";
+            context_info = "info does not know where it is\n";
+            code = FAILURE;
             break;
     }
-    context_info += "Name: " + client->session.current_place->get_name() + "\n";
-    context_info += "Description: " + client->session.current_place->get_description() + "\n";
-    client->send_reply(DEFAULT_SUCCESS, context_info);
+    context_info = client->session.current_place->get_uuid_str() + "|" + client->session.current_place->get_name() + "|" + client->session.current_place->get_description();
+    client->send_reply(code, context_info);
 }
 
 
@@ -50,8 +50,8 @@ void handle_INFO(Server &server, Connexion &client, std::vector<std::string>& ar
         display_current_context(&client);
     } else {
         //user_uuid user_name user_status
-        std::string info_message = client.session.uuid_str + "|" + client.session.username + "|" + (client.session.logged_in ? "1" : "0") + "\n";
-        client.send_reply(USER_DISPLAY, info_message);
+        std::string info_message = client.session.uuid_str + "|" + client.session.username + "|" + (client.session.logged_in ? "1" : "0");
+        client.send_reply(INFO_USER_DISPLAY, info_message);
     }
 }
 
