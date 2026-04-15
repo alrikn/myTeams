@@ -70,3 +70,9 @@ void unknown_thread(const Response& res)
     std::string thread__uuid = res.lines[0].args[0];
     client_error_unknown_thread(thread__uuid.c_str());
 }
+
+void unknown_message(const Response& res)
+{
+    for (const auto& line: res.lines)
+        std::cout << line.raw << std::endl;
+}
