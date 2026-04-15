@@ -39,6 +39,9 @@ void init_response_handlers()
     response_handlers[INFO_TEAM_DISPLAY] = info_team_display;
     response_handlers[INFO_CHANNEL_DISPLAY] = info_channel_display;
     response_handlers[INFO_THREAD_DISPLAY] = info_thread_display;
+    //errors
+    response_handlers[FAILURE] = failure;
+    response_handlers[UNKNOWN_USER] = unknown_user;
 }
 
 bool check_correct_arg_number(const Response& res)
