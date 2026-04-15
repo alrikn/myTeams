@@ -16,9 +16,8 @@ extern "C" {
 
 void failure(const Response& res)
 {
-    for (const auto& line : res.lines) {
+    for (const auto& line : res.lines)
         std::cout << line.raw << std::endl;
-    }
 }
 
 void needs_login(const Response& res)
