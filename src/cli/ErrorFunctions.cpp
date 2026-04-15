@@ -52,3 +52,9 @@ void already_exist(const Response& res)
 {
     client_error_already_exist();
 }
+
+void unknown_team(const Response& res)
+{
+    std::string team__uuid = res.lines[0].args[0];
+    client_error_unknown_team(team__uuid.c_str());
+}

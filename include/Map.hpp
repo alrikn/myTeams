@@ -229,6 +229,7 @@ static const std::unordered_map<int, int> code_args_map = {
     {INVALID_COMMAND, -1},
     {INVALID_ARGUMENTS, -1},
     {ALREADY_EXIST, -1},
+    {UNKNOWN_TEAM, 1},
 };
 
 

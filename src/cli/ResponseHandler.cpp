@@ -46,6 +46,7 @@ void init_response_handlers()
     response_handlers[INVALID_COMMAND] = invalid_command;
     response_handlers[INVALID_ARGUMENTS] = invalid_arguments;
     response_handlers[ALREADY_EXIST] = already_exist;
+    response_handlers[UNKNOWN_TEAM] = unknown_team;
 }
 
 bool check_correct_arg_number(const Response& res)
