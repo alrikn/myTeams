@@ -1,6 +1,6 @@
 /*
 ** EPITECH PROJECT, 2026
-** personal_teams
+** my_teams
 ** File description:
 ** Environnment
 */
