@@ -108,12 +108,13 @@ void create_message(Server &server, Connexion &client, std::vector<std::string>&
         client.send_reply(INVALID_ARGUMENTS, "Message body cannot be empty.");
         return;
     }
-    client.session.current_place->append_message(Message(message_body, client.session.uuid_str, std::time(nullptr)));
+    auto new_message = Message(message_body, client.session.uuid_str, std::time(nullptr));
+    client.session.current_place->append_message(new_message);
     //todo put time as a real things inside the message
     client.send_reply(REPLY_CREATED,
         client.session.current_place->get_uuid_str() + " "
-        + client.session.uuid_str + " "
-        + std::to_string(std::time(nullptr)) + " "
+        + new_message.author_uuid + " "
+        + std::to_string(new_message.timestamp) + " "
         + message_body);
 }
 
