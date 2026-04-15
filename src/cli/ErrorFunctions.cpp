@@ -21,14 +21,6 @@ void failure(const Response& res)
     }
 }
 
-void unknown_user(const Response& res)
-{
-    //there should be only 1 line, only 1 argument
-    std::string user_uuid = res.lines[0].args[0];
-
-    client_error_unknown_user(user_uuid.c_str());
-}
-
 void needs_login(const Response& res)
 {
     for (const auto& line: res.lines)
@@ -53,8 +45,17 @@ void already_exist(const Response& res)
     client_error_already_exist();
 }
 
+void unknown_user(const Response& res)
+{
+    //there should be only 1 line, only 1 argument
+    std::string user_uuid = res.lines[0].args[0];
+
+    client_error_unknown_user(user_uuid.c_str());
+}
+
 void unknown_team(const Response& res)
 {
     std::string team__uuid = res.lines[0].args[0];
     client_error_unknown_team(team__uuid.c_str());
 }
+
