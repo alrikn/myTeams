@@ -80,10 +80,12 @@ Response parse_response(const std::string &line)
     std::string lines_str;
     //we parse every line until we reach the end of the response
     while (std::getline(iss, lines_str)) {
-        if (!lines_str.empty()) {
+        if (!lines_str.empty() && lines_str.find_first_not_of(" \t\r\n") != std::string::npos) {
             Line l = parse_line(lines_str);
             res.lines.push_back(l);
             res.line_num += 1;
+        } else {
+            std::cout << "discarding: \"" << lines_str << "\"" << std::endl;
         }
     }
     return res;

@@ -81,7 +81,7 @@ void print_list_threads(Connexion &client)
     auto sub_places = client.session.current_place->get_sub_places();
     //todo, fix this
     for (const auto& sub_place : sub_places) {
-        list_message += sub_place->get_uuid_str() + "|" + "creator_uuid" + "|" + "timestamp" + "|" + sub_place->get_name() + "|" + sub_place->get_description() + "\n";
+        list_message += sub_place->get_uuid_str() + "|" + sub_place->get_author_uuid() + "|" + std::to_string(sub_place->get_timestamp()) + "|" + sub_place->get_name() + "|" + sub_place->get_description() + "\n";
     }
 
     client.send_reply(THREADS_DISPLAY, list_message);
