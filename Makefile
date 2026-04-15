@@ -5,13 +5,6 @@
 ## Makefile
 ##
 
-##
-## EPITECH PROJECT, 2026
-## personal_teams
-## File description:
-## Makefile
-##
-
 CXX = clang++
 CXXFLAGS = -std=c++20 -Wall -Wextra -g
 CPPFLAGS = -I include -I libs/myteams
@@ -34,6 +27,8 @@ SERVER_SRC = src/server/main.cpp \
 	src/server/Commands/team/TeamCommands.cpp \
 	src/server/Commands/context/ContextInfo.cpp \
 	src/server/Commands/context/ContextChange.cpp \
+		src/server/persistence/save_state.cpp \
+		src/server/persistence/load_state.cpp \
 	src/server/Environnment.cpp \
 	src/common/Parser.cpp \
 	src/common/base_64.cpp \
