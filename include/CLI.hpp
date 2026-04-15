@@ -61,4 +61,8 @@ void info_team_display(const Response& res);
 void info_channel_display(const Response& res);
 void info_thread_display(const Response& res);
 
+//error functions
+void failure(const Response& res);
+void unknown_user(const Response& res);
+
 #endif

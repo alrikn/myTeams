@@ -198,6 +198,7 @@ enum SUCCESS_VALUES {
 //-1 means there can be 1 or more, we don't care. anything else is a precise number
 //be careful, this has nothing to do with the number of lines. each func should handle that by itself
 static const std::unordered_map<int, int> code_args_map = {
+    //success
     {DEFAULT_SUCCESS, -1},
     {LOGIN_SUCCESS, 2},
     {LOGOUT_SUCCESS, 2},
@@ -221,6 +222,9 @@ static const std::unordered_map<int, int> code_args_map = {
     {INFO_TEAM_DISPLAY, 3},
     {INFO_CHANNEL_DISPLAY, 3},
     {INFO_THREAD_DISPLAY, 5},
+    //errors
+    {FAILURE, -1}, //i don't care how many arguments
+    {UNKNOWN_USER, 1},
 };
 
 
