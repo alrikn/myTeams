@@ -223,8 +223,9 @@ static const std::unordered_map<int, int> code_args_map = {
     {INFO_CHANNEL_DISPLAY, 3},
     {INFO_THREAD_DISPLAY, 5},
     //errors
-    {FAILURE, -1}, //i don't care how many arguments
+    {FAILURE, -1},
     {UNKNOWN_USER, 1},
+    {NEEDS_LOGIN, -1},
 };
 
 

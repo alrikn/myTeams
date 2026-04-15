@@ -7,6 +7,7 @@
 
 
 #include "CLI.hpp"
+#include <iostream>
 #include <string>
 extern "C" {
     #include "../libs/myteams/logging_client.h"
@@ -30,5 +31,7 @@ void unknown_user(const Response& res)
 
 void needs_login(const Response& res)
 {
-    
+    for (const auto& line: res.lines)
+        std::cout << line.raw << std::endl;
+    client_error_unauthorized();
 }

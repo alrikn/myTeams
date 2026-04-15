@@ -64,5 +64,6 @@ void info_thread_display(const Response& res);
 //error functions
 void failure(const Response& res);
 void unknown_user(const Response& res);
+void needs_login(const Response& res);
 
 #endif
