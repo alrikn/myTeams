@@ -38,6 +38,11 @@ void init_response_handlers()
     response_handlers[INFO_TEAM_DISPLAY] = info_team_display;
     response_handlers[INFO_CHANNEL_DISPLAY] = info_channel_display;
     response_handlers[INFO_THREAD_DISPLAY] = info_thread_display;
+    response_handlers[EVENT_PRIV_MESSAGE_RECV] = private_message_recv;
+    response_handlers[EVENT_THREAD_REPLY_CREATED] = thread_reply_created;
+    response_handlers[EVENT_TEAM_CREATED] = team_created_event;
+    response_handlers[EVENT_CHANNEL_CREATED] = channel_created_event;
+    response_handlers[EVENT_THREAD_CREATED] = thread_created_event;
     //errors
     response_handlers[FAILURE] = failure;
     response_handlers[UNKNOWN_USER] = unknown_user;

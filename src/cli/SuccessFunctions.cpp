@@ -230,3 +230,50 @@ void info_thread_display(const Response& res)
 
     client_print_thread(thread_uuid.c_str(), user_uuid.c_str(), std::stol(thread_timestamp), thread_title.c_str(), thread_body.c_str());
 }
+
+void private_message_recv(const Response& res)
+{
+    std::string sender_uuid = res.lines[0].args[0];
+    std::string message_body = res.lines[0].args[2];
+
+    client_event_private_message_received(sender_uuid.c_str(), message_body.c_str());
+}
+
+void thread_reply_created(const Response& res)
+{
+    std::string team_uuid = res.lines[0].args[0];
+    std::string thread_uuid = res.lines[0].args[1];
+    std::string user_uuid = res.lines[0].args[2];
+    std::string reply_body = res.lines[0].args[3];
+
+    client_event_thread_reply_received(team_uuid.c_str(), thread_uuid.c_str(), user_uuid.c_str(), reply_body.c_str());
+}
+
+void team_created_event(const Response& res)
+{
+    std::string team_uuid = res.lines[0].args[0];
+    std::string team_name = res.lines[0].args[1];
+    std::string team_description = res.lines[0].args[2];
+
+    client_event_team_created(team_uuid.c_str(), team_name.c_str(), team_description.c_str());
+}
+
+void channel_created_event(const Response& res)
+{
+    std::string channel_uuid = res.lines[0].args[0];
+    std::string channel_name = res.lines[0].args[1];
+    std::string channel_description = res.lines[0].args[2];
+
+    client_event_channel_created(channel_uuid.c_str(), channel_name.c_str(), channel_description.c_str());
+}
+
+void thread_created_event(const Response& res)
+{
+    std::string thread_uuid = res.lines[0].args[0];
+    std::string user_uuid = res.lines[0].args[1];
+    std::string thread_timestamp = res.lines[0].args[2];
+    std::string thread_title = res.lines[0].args[3];
+    std::string thread_body = res.lines[0].args[4];
+
+    client_event_thread_created(thread_uuid.c_str(), user_uuid.c_str(), std::stol(thread_timestamp), thread_title.c_str(), thread_body.c_str());
+}

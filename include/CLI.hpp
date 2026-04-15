@@ -59,6 +59,11 @@ void info_user_display(const Response& res);
 void info_team_display(const Response& res);
 void info_channel_display(const Response& res);
 void info_thread_display(const Response& res);
+void private_message_recv(const Response& res);
+void thread_reply_created(const Response& res);
+void team_created_event(const Response& res);
+void channel_created_event(const Response& res);
+void thread_created_event(const Response& res);
 
 //error functions
 void failure(const Response& res);
