@@ -233,6 +233,7 @@ static const std::unordered_map<int, int> code_args_map = {
     {UNKNOWN_CHANNEL, 1},
     {UNKNOWN_THREAD, 1},
     {UNKNOWN_MESSAGE, 1},
+    {COMMAND_NOT_IMPLEMENTED, -1},
 };
 
 

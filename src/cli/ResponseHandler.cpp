@@ -50,6 +50,7 @@ void init_response_handlers()
     response_handlers[UNKNOWN_CHANNEL] = unknown_channel;
     response_handlers[UNKNOWN_THREAD] = unknown_thread;
     response_handlers[UNKNOWN_MESSAGE] = unknown_message;
+    response_handlers[COMMAND_NOT_IMPLEMENTED] = command_not_implemented;
 }
 
 bool check_correct_arg_number(const Response& res)

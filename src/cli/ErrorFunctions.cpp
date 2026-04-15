@@ -76,3 +76,9 @@ void unknown_message(const Response& res)
     for (const auto& line: res.lines)
         std::cout << line.raw << std::endl;
 }
+
+void command_not_implemented(const Response& res)
+{
+    for (const auto& line: res.lines)
+        std::cout << line.raw << std::endl;
+}

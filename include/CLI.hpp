@@ -72,5 +72,6 @@ void unknown_team(const Response& res);
 void unknown_channel(const Response& res);
 void unknown_thread(const Response& res);
 void unknown_message(const Response& res);
+void command_not_implemented(const Response& res);
 
 #endif
