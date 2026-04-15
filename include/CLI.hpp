@@ -68,6 +68,7 @@ void needs_login(const Response& res);
 void invalid_command(const Response& res);
 void invalid_arguments(const Response& res);
 void already_exist(const Response& res);
-void unknown_team(const Response &res);
+void unknown_team(const Response& res);
+void unknown_channel(const Response& res);
 
 #endif

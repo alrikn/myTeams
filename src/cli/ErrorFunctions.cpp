@@ -59,3 +59,8 @@ void unknown_team(const Response& res)
     client_error_unknown_team(team__uuid.c_str());
 }
 
+void unknown_channel(const Response& res)
+{
+    std::string channel__uuid = res.lines[0].args[0];
+    client_error_unknown_channel(channel__uuid.c_str());
+}
