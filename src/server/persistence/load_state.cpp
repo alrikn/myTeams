@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <unordered_set>
 #include "json.hpp"
 
 extern "C" {
@@ -53,6 +54,12 @@ namespace {
         return message;
     }
 
+    std::string private_message_key(const PrivateMessage &message)
+    {
+        return message.sender_uuid + "|" + message.receiver_uuid + "|" +
+            std::to_string(message.timestamp) + "|" + message.body;
+    }
+
     Message deserialize_thread_message(const json &comment_json)
     {
         return Message(
@@ -88,6 +95,7 @@ void Server::load_state()
     _teams_by_uuid.clear();
     _channels_by_uuid.clear();
     _threads_by_uuid.clear();
+    std::unordered_set<std::string> seen_private_messages;
 
     if (root.contains("users") && root["users"].is_array()) {
         for (const auto &user_json : root["users"]) {
@@ -118,8 +126,12 @@ void Server::load_state()
                         }
                     }
                     user.private_messages[other_uuid] = messages;
-                    for (const auto &message : messages)
-                        _private_messages.push_back(message);
+                    for (const auto &message : messages) {
+                        const std::string key = private_message_key(message);
+
+                        if (seen_private_messages.insert(key).second)
+                            _private_messages.push_back(message);
+                    }
                 }
             }
 
