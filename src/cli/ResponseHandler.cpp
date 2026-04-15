@@ -41,6 +41,21 @@ void init_response_handlers()
     response_handlers[INFO_THREAD_DISPLAY] = info_thread_display;
 }
 
+bool check_correct_arg_number(const Response& res)
+{
+    auto it = code_args_map.find(res.code);
+    if (it == code_args_map.end()) {
+        std::cout << "Unknown response code: " << res.code << std::endl;
+        return false;
+    }
+    int expected_args = it->second;
+    if (expected_args != -1 && res.lines[0].args.size() != (size_t)expected_args) {
+        std::cout << "Invalid number of arguments for response code " << res.code << ": expected " << expected_args << ", got " << res.lines[0].args.size() << std::endl;
+        return false;
+    }
+    return true;
+}
+
 void handle_response(const Response &res)
 {
     auto it = response_handlers.find(res.code);
@@ -48,9 +63,11 @@ void handle_response(const Response &res)
         std::cout << "Response code: " << res.code << ", no additional info." << std::endl;
         return;
     }
-    std::cout << " raw = "<< res.code << " " << res.lines[0].raw << std::endl;
-    std::cout << "parsed response: code = " << res.code << ", args_count = " << res.lines[0].args.size() << std::endl;
-    //TODO: count the args before calling the handler to make sure the format is correct
+    //std::cout << " raw = "<< res.code << " " << res.lines[0].raw << std::endl;
+    //std::cout << "parsed response: code = " << res.code << ", args_count = " << res.lines[0].args.size() << std::endl;
+    if (!check_correct_arg_number(res)) {
+        return;
+    }
     if (it != response_handlers.end()) {
         it->second(res);
     } else {

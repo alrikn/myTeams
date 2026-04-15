@@ -193,7 +193,35 @@ enum SUCCESS_VALUES {
 };
 
 //now every value has a very specific meaning, and the cli calls the corresponding logging function based of the value returned by the handler.
-//we need to decide this with a 
+//we need to make sure each handler returns the correct number of arguments
+
+//-1 means there can be 1 or more, we don't care. anything else is a precise number
+//be careful, this has nothing to do with the number of lines. each func should handle that by itself
+static const std::unordered_map<int, int> code_args_map = {
+    {DEFAULT_SUCCESS, -1},
+    {LOGIN_SUCCESS, 2},
+    {LOGOUT_SUCCESS, 2},
+    {USERS_DISPLAY, 3},
+    {USER_DISPLAY, 3},
+    {SEND_SUCCESS, -1},
+    {MESSAGES_DISPLAY, 3},
+    {SUBSCRIBE_SUCCESS, 2},
+    {SUBSCRIBED_DISPLAY, 2},
+    {UNSUBSCRIBE_SUCCESS, 2},
+    {USE_SUCCESS, -1},
+    {TEAM_CREATED, 3},
+    {CHANNEL_CREATED, 3},
+    {THREAD_CREATED, 5},
+    {REPLY_CREATED, 4},
+    {TEAMS_DISPLAY, 3},
+    {CHANNELS_DISPLAY, 3},
+    {THREADS_DISPLAY, 5},
+    {REPLIES_DISPLAY, 4},
+    {INFO_USER_DISPLAY, 3},
+    {INFO_TEAM_DISPLAY, 3},
+    {INFO_CHANNEL_DISPLAY, 3},
+    {INFO_THREAD_DISPLAY, 5},
+};
 
 
 

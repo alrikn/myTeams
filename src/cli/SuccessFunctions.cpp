@@ -13,7 +13,9 @@ extern "C" {
 
 void default_success_response(const Response& res)
 {
-    std::cout << "Success: " << res.lines[0].raw << std::endl;
+    for (const auto& line : res.lines) {
+        std::cout << line.raw << std::endl;
+    }
 }
 
 //format: user_uuid user_name
