@@ -64,7 +64,7 @@ void handle_MESSAGES(Server &server, Connexion &client, std::vector<std::string>
     auto it = client.session.private_messages.find(other_user.uuid_str);
     if (it != client.session.private_messages.end()) {
         for (const auto &pm : it->second) {
-            response += pm.sender_uuid + " " + std::to_string(pm.timestamp) + " " + pm.body + "\n";
+            response += pm.sender_uuid + "|" + std::to_string(pm.timestamp) + "|" + pm.body + "\n";
         }
     }
     client.send_reply(MESSAGES_DISPLAY, response);

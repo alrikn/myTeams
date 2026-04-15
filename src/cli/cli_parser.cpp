@@ -60,13 +60,14 @@ Line parse_line(const std::string &raw)
 {
     Line line;
     line.raw = raw;
-    std::istringstream iss(raw);
-    std::string word;
 
-    while (iss >> word) {
-        line.args.push_back(word);
+    std::stringstream ss(raw);
+    std::string item;
 
+    while (std::getline(ss, item, '|')) {
+        line.args.push_back(item);
     }
+
     return line;
 }
 

@@ -15,7 +15,7 @@
 Connexion::~Connexion()
 {
     std::cout << "client has disconnected" << std::endl;
-    send_reply(LOGOUT_SUCCESS, session.uuid_str + " " + session.username);
+    send_reply(LOGOUT_SUCCESS, session.uuid_str + "|" + session.username);
     close(control_fd);
 }
 

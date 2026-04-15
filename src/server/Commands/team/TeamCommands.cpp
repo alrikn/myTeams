@@ -43,7 +43,7 @@ void create_team(Server &server, Connexion &client, std::vector<std::string>& ar
     //debug
     //printf("Team created with name: %s, description: %s, uuid: %s\n", team_name.c_str(), team_description.c_str(), team->get_uuid_str().c_str());
     server_event_team_created(team->get_uuid_str().c_str(), team_name.c_str(), client.session.uuid_str.c_str());
-    client.send_reply( TEAM_CREATED, team->get_uuid_str() + " " + team_name + " " + team_description);
+    client.send_reply( TEAM_CREATED, team->get_uuid_str() + "|" + team_name + "|" + team_description);
 }
 
 void create_child(Server &server, Connexion &client, std::vector<std::string>& args, const IPlace& parent_class)
@@ -89,11 +89,11 @@ void create_child(Server &server, Connexion &client, std::vector<std::string>& a
     //todo make timestamp a real thing inside the thread
     if (parent_type == TYPE::TEAM) {
         client.send_reply(CHANNEL_CREATED,
-            new_place->get_uuid_str() + " " + name + " " + description);
+            new_place->get_uuid_str() + "|" + name + "|" + description);
     } else {
         client.send_reply(THREAD_CREATED,
-            new_place->get_uuid_str() + " " + client.session.uuid_str + " "
-            + std::to_string(std::time(nullptr)) + " " + name + " " + description);
+            new_place->get_uuid_str() + "|" + client.session.uuid_str + " "
+            + std::to_string(std::time(nullptr)) + "|" + name + "|" + description);
     }
 }
 

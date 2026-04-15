@@ -50,7 +50,7 @@ void handle_INFO(Server &server, Connexion &client, std::vector<std::string>& ar
         display_current_context(&client);
     } else {
         //user_uuid user_name user_status
-        std::string info_message = client.session.uuid_str + " " + client.session.username + " " + (client.session.logged_in ? "1" : "0") + "\n";
+        std::string info_message = client.session.uuid_str + "|" + client.session.username + "|" + (client.session.logged_in ? "1" : "0") + "\n";
         client.send_reply(USER_DISPLAY, info_message);
     }
 }
@@ -59,7 +59,7 @@ void print_list_teams(Connexion &client)
 {
     std::string list_message;
     for (const auto& team : client.session.teams) {
-        list_message += team->get_uuid_str() + " " + team->get_name() + " " + team->get_description() + "\n";
+        list_message += team->get_uuid_str() + "|" + team->get_name() + "|" + team->get_description() + "\n";
     }
     client.send_reply(TEAMS_DISPLAY, list_message);
 }
@@ -69,7 +69,7 @@ void print_list_channels(Connexion &client)
     std::string list_message;
     auto sub_places = client.session.current_place->get_sub_places();
     for (const auto& sub_place : sub_places) {
-        list_message += sub_place->get_uuid_str() + " " + sub_place->get_name() + " " + sub_place->get_description() + "\n";
+        list_message += sub_place->get_uuid_str() + "|" + sub_place->get_name() + "|" + sub_place->get_description() + "\n";
     }
 
     client.send_reply(CHANNELS_DISPLAY, list_message);
@@ -81,7 +81,7 @@ void print_list_threads(Connexion &client)
     auto sub_places = client.session.current_place->get_sub_places();
     //todo, fix this
     for (const auto& sub_place : sub_places) {
-        list_message += sub_place->get_uuid_str() + " " + "creator_uuid" + " " + "timestamp" + " " + sub_place->get_name() + " " + sub_place->get_description() + "\n";
+        list_message += sub_place->get_uuid_str() + "|" + "creator_uuid" + "|" + "timestamp" + "|" + sub_place->get_name() + "|" + sub_place->get_description() + "\n";
     }
 
     client.send_reply(THREADS_DISPLAY, list_message);
@@ -93,7 +93,7 @@ void print_list_replies(Connexion &client)
     auto messages = client.session.current_place->get_messages();
     //todo, fix this
     //for (const auto& message : messages) {
-    //    list_message += "thread_uuid" + " " + "creator_uuid" + " " + "timestamp" + " " + message + "\n";
+    //    list_message += "thread_uuid" + "|" + "creator_uuid" + "|" + "timestamp" + "|" + message + "\n";
     //}
 
     client.send_reply(REPLIES_DISPLAY, list_message);
