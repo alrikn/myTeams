@@ -29,7 +29,6 @@ class Server
     private:
         int _server_fd;
         int _port;
-        std::unordered_map<int, Connexion> _clients; //keyed by control fd
         std::vector<pollfd> _fds; //list of all fd (including the server) that we can loop through
         Command _command; //internal command that we will use to avoid remaking one each time
 
@@ -56,6 +55,7 @@ class Server
         Server(int port);
         ~Server();
 
+        std::unordered_map<int, Connexion> _clients; //keyed by control fd
 
         std::unordered_map<std::string, UserSession> _users_by_uuid;
 

@@ -177,6 +177,43 @@ HOW this works:
   - thread_uuid user_uuid thread_timestamp thread_title thread_body
   - client_print_thread
 
+- 300
+
+  - A private message has been received
+  - user_uuid message_body
+  - `client_event_private_message_received`
+
+- 301
+
+  - A new reply has been created in a thread you are subscribed to
+  - team_uuid thread_uuid user_uuid reply_body
+  - `client_event_thread_reply_received`
+
+- 302
+
+  - A new team has been created (broadcast to all logged users)
+  - team_uuid team_name team_description
+  - `client_event_team_created`
+
+- 303
+
+  - A new channel has been created in a team you are subscribed to
+  - channel_uuid channel_name channel_description
+  - `client_event_channel_created`
+
+- 304
+
+  - A new thread has been created in a channel you are subscribed to
+  - thread_uuid user_uuid thread_timestamp thread_title thread_body
+  - `client_event_thread_created`
+
+## Notes about events
+
+- Event codes (300+) are asynchronous and must be handled independently of client commands.
+- They should trigger only "client_event_*" functions.
+- They may be received at any time while the client is running.
+
+
 ## Incorrect return values and their details
 
 ### Details of each incorrect return value
