@@ -7,8 +7,11 @@
 */
 
 #include <string>
-#include "Parser.hpp"
+#include <vector>
+#include <sstream>
+#include "CLI.hpp"
 
+/*
 ParsedCommand parse_cli_command_line(const std::string &line)
 {
     ParsedCommand result;
@@ -50,4 +53,25 @@ ParsedCommand parse_cli_command_line(const std::string &line)
     }
     result.ok = true; //ezz
     return result;
+}
+*/
+
+
+Response parse_response(const std::string &line)
+{
+    std::istringstream iss(line);
+    Response res;
+    iss >> res.code;
+
+    std::string lines_str;
+    //we parse every line until we reach the end of the response
+    while (std::getline(iss, lines_str)) {
+        if (!lines_str.empty()) {
+            Line l;
+            l.raw = lines_str;
+            res.lines.push_back(l);
+            res.line_num += 1;
+        }
+    }
+    return res;
 }

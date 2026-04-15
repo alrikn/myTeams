@@ -1,0 +1,61 @@
+/*
+** EPITECH PROJECT, 2026
+** my_teams
+** File description:
+** CLI
+*/
+
+#ifndef INCLUDED_CLI_HPP
+    #define INCLUDED_CLI_HPP
+
+#include <iostream>
+#include <string>
+#include <vector>
+#include <unordered_map>
+#include <functional>
+
+struct Line {
+    std::string raw;
+    std::string command;
+    std::vector<std::string> args;
+};
+
+struct Response {
+    int code = 0;
+    int line_num = 0; //some response codes have many lines
+    std::vector<Line> lines;
+};
+
+using Handler = std::function<void(const Response& response)>;
+
+//main thing for handling all of the funcs
+void handle_response(const Response &res);
+
+
+
+//success functions
+void default_success_response(const Response& res);
+void login_success(const Response& res);
+void logout_success(const Response& res);
+void users_display(const Response& res);
+void user_display(const Response& res);
+void send_success(const Response& res);
+void messages_display(const Response& res);
+void subscribe_success(const Response& res);
+void subscribed_display(const Response& res);
+void unsubscribe_success(const Response& res);
+void use_success(const Response& res);
+void team_created(const Response& res);
+void channel_created(const Response& res);
+void thread_created(const Response& res);
+void reply_created(const Response& res);
+void teams_display(const Response& res);
+void channels_display(const Response& res);
+void threads_display(const Response& res);
+void replies_display(const Response& res);
+void info_user_display(const Response& res);
+void info_team_display(const Response& res);
+void info_channel_display(const Response& res);
+void info_thread_display(const Response& res);
+
+#endif

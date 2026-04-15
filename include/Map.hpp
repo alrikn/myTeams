@@ -171,7 +171,7 @@ enum SUCCESS_VALUES {
     SEND_SUCCESS         = 205, // private message sent successfully
     MESSAGES_DISPLAY     = 206, // display private messages
     SUBSCRIBE_SUCCESS    = 207, // subscribe success
-    SUBSCRIBED_DISPLAY   = 208, // display subscribed teams / users
+    SUBSCRIBED_DISPLAY   = 208, // display subscribed teams / users //TODO: FIX THIS ONE
     UNSUBSCRIBE_SUCCESS  = 209, // unsubscribe success
 
     USE_SUCCESS          = 210, // context changed successfully
