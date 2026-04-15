@@ -20,11 +20,13 @@ namespace {
     constexpr const char *SAVE_FILE_NAME = "myteams_server_state.json";
     using json = nlohmann::json;
 
+    // helper: where we read persisted server state from
     std::string save_file_path()
     {
         return (std::filesystem::current_path() / SAVE_FILE_NAME).string();
     }
 
+    // helper: safely read an array of strings from json (or return empty)
     std::vector<std::string> read_string_array(const json &object, const char *key)
     {
         std::vector<std::string> values;
@@ -38,11 +40,13 @@ namespace {
         return values;
     }
 
+    // helper: parse uuid text into uuid_t storage used by UserSession
     void load_uuid(uuid_t &uuid, const std::string &uuid_str)
     {
         uuid_parse(uuid_str.c_str(), uuid);
     }
 
+    // helper: decode one private message object from json
     PrivateMessage deserialize_private_message(const json &message_json)
     {
         PrivateMessage message;
@@ -60,6 +64,7 @@ namespace {
             std::to_string(message.timestamp) + "|" + message.body;
     }
 
+    // helper: decode one thread comment object from json
     Message deserialize_thread_message(const json &comment_json)
     {
         return Message(
@@ -89,18 +94,23 @@ void Server::load_state()
         return;
     }
 
+    // clear all registries before rebuild (full replace, not merge)
     _users_by_uuid.clear();
     _uuid_by_name.clear();
     _private_messages.clear();
     _teams_by_uuid.clear();
     _channels_by_uuid.clear();
     _threads_by_uuid.clear();
+
+    // convos are mirrored in both users's maps: keep 1copy in global history
     std::unordered_set<std::string> seen_private_messages;
 
+    // 1: restore users and private convos
     if (root.contains("users") && root["users"].is_array()) {
         for (const auto &user_json : root["users"]) {
             UserSession user;
 
+            // identity fields are mandatory for a valid user entry
             user.uuid_str = user_json.value("uuid", std::string{});
             if (user.uuid_str.empty())
                 continue;
@@ -110,6 +120,7 @@ void Server::load_state()
             user.current_place = nullptr;
             user.logged_in = false;
 
+            // nested private conversations keyed by "other user uuid"
             if (user_json.contains("private_messages") && user_json["private_messages"].is_array()) {
                 for (const auto &conversation_json : user_json["private_messages"]) {
                     const std::string other_uuid = conversation_json.value("other_uuid", std::string{});
@@ -120,12 +131,17 @@ void Server::load_state()
                     std::vector<PrivateMessage> messages;
                     if (conversation_json.contains("messages") && conversation_json["messages"].is_array()) {
                         for (const auto &message_json : conversation_json["messages"]) {
+                            // skip malformed message entries silently
                             if (!message_json.is_object())
                                 continue;
                             messages.push_back(deserialize_private_message(message_json));
                         }
                     }
+
+                    // keep per user convos map exactly as saved
                     user.private_messages[other_uuid] = messages;
+
+                    // also rebuild global priv msg list once (deduped across mirrored conversations)
                     for (const auto &message : messages) {
                         const std::string key = private_message_key(message);
 
@@ -135,12 +151,14 @@ void Server::load_state()
                 }
             }
 
+            // rebuild both indexes used by command handlers
             _uuid_by_name[user.username] = user.uuid_str;
             _users_by_uuid[user.uuid_str] = user;
             server_event_user_loaded(user.uuid_str.c_str(), user.username.c_str());
         }
     }
 
+    // 2: restore teams with persisted child uuid references only
     if (root.contains("teams") && root["teams"].is_array()) {
         for (const auto &team_json : root["teams"]) {
             const std::string team_uuid = team_json.value("uuid", std::string{});
@@ -157,6 +175,7 @@ void Server::load_state()
                 timestamp
             );
 
+            // restore id + child uuid refs (uuid refs are source of truth)
             team->set_uuid_str(team_uuid);
             for (const auto &channel_uuid : read_string_array(team_json, "channel_uuids"))
                 team->append_uuid(channel_uuid);
@@ -164,7 +183,10 @@ void Server::load_state()
         }
     }
 
+    // parent map used for one linking pass after all objects exist
     std::unordered_map<std::string, std::string> channel_parent_by_uuid;
+
+    // 3: restore channels with persisted child uuid references only
     if (root.contains("channels") && root["channels"].is_array()) {
         for (const auto &channel_json : root["channels"]) {
             const std::string channel_uuid = channel_json.value("uuid", std::string{});
@@ -182,6 +204,7 @@ void Server::load_state()
                 timestamp
             );
 
+            // restore id + child uuid refs only; runtime links come later
             channel->set_uuid_str(channel_uuid);
             for (const auto &thread_uuid : read_string_array(channel_json, "thread_uuids"))
                 channel->append_uuid(thread_uuid);
@@ -190,7 +213,10 @@ void Server::load_state()
         }
     }
 
+    // like before
     std::unordered_map<std::string, std::string> thread_parent_by_uuid;
+
+    // 4: restore threads and comments
     if (root.contains("threads") && root["threads"].is_array()) {
         for (const auto &thread_json : root["threads"]) {
             const std::string thread_uuid = thread_json.value("uuid", std::string{});
@@ -207,7 +233,11 @@ void Server::load_state()
                 author_uuid,
                 timestamp
             );
+
+            // restore thread identity
             thread->set_uuid_str(thread_uuid);
+
+            // support both new structured comments and old string key used to dedupe mirrored priv msgs recordsonly comments
             if (thread_json.contains("comments") && thread_json["comments"].is_array()) {
                 for (const auto &comment_json : thread_json["comments"]) {
                     if (comment_json.is_object()) {
@@ -227,6 +257,8 @@ void Server::load_state()
         }
     }
 
+    // 5: rebuild runtime parent->child pointers
+    // source of truth for uuid relationships is the persisted *_uuids arrays loaded above
     for (const auto &[channel_uuid, team_uuid] : channel_parent_by_uuid) {
         auto channel_it = _channels_by_uuid.find(channel_uuid);
         auto team_it = _teams_by_uuid.find(team_uuid);
@@ -234,6 +266,7 @@ void Server::load_state()
         if (channel_it != _channels_by_uuid.end() && team_it != _teams_by_uuid.end()) {
             auto team_place = std::dynamic_pointer_cast<APlace>(team_it->second);
 
+            // runtime link only -> does not reappend uuid refs
             if (team_place)
                 team_place->link_sub_place_runtime(channel_it->second);
         }
@@ -246,13 +279,17 @@ void Server::load_state()
         if (thread_it != _threads_by_uuid.end() && channel_it != _channels_by_uuid.end()) {
             auto channel_place = std::dynamic_pointer_cast<APlace>(channel_it->second);
 
+            // runtime link only -> does not reappend uuid refs
             if (channel_place)
                 channel_place->link_sub_place_runtime(thread_it->second);
         }
     }
 
+    // 6: rebuild user's runtime team pointers from persisted team uuids
     for (auto &[uuid, user] : _users_by_uuid) {
         (void)uuid;
+
+        // runtime convenience vector rebuilt from persisted memberships
         user.teams.clear();
         for (const auto &team_uuid : user.team_uuids) {
             auto team_it = _teams_by_uuid.find(team_uuid);
