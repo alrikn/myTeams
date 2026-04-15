@@ -16,7 +16,7 @@
 
 struct Line {
     std::string raw;
-    std::string command;
+    //std::string command;
     std::vector<std::string> args;
 };
 
@@ -26,11 +26,14 @@ struct Response {
     std::vector<Line> lines;
 };
 
+Response parse_response(const std::string &line);
+
 using Handler = std::function<void(const Response& response)>;
 
 //main thing for handling all of the funcs
 void handle_response(const Response &res);
 
+void init_response_handlers();
 
 
 //success functions

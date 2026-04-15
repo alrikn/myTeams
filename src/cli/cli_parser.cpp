@@ -56,6 +56,19 @@ ParsedCommand parse_cli_command_line(const std::string &line)
 }
 */
 
+Line parse_line(const std::string &raw)
+{
+    Line line;
+    line.raw = raw;
+    std::istringstream iss(raw);
+    std::string word;
+
+    while (iss >> word) {
+        line.args.push_back(word);
+
+    }
+    return line;
+}
 
 Response parse_response(const std::string &line)
 {
@@ -67,8 +80,7 @@ Response parse_response(const std::string &line)
     //we parse every line until we reach the end of the response
     while (std::getline(iss, lines_str)) {
         if (!lines_str.empty()) {
-            Line l;
-            l.raw = lines_str;
+            Line l = parse_line(lines_str);
             res.lines.push_back(l);
             res.line_num += 1;
         }

@@ -48,6 +48,9 @@ void handle_response(const Response &res)
         std::cout << "Response code: " << res.code << ", no additional info." << std::endl;
         return;
     }
+    std::cout << " raw = "<< res.code << " " << res.lines[0].raw << std::endl;
+    std::cout << "parsed response: code = " << res.code << ", args_count = " << res.lines[0].args.size() << std::endl;
+    //TODO: count the args before calling the handler to make sure the format is correct
     if (it != response_handlers.end()) {
         it->second(res);
     } else {

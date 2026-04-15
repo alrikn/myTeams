@@ -32,7 +32,7 @@ void handle_LOGIN(Server &server, Connexion &client, std::vector<std::string>& a
     user.logged_in = true;
 
     server_event_user_logged_in(client.session.uuid_str.c_str());
-    client.send_reply(LOGIN_SUCCESS, client.session.uuid_str + client.session.username);
+    client.send_reply(LOGIN_SUCCESS, client.session.uuid_str + " " + client.session.username);
 }
 
 void handle_LOGOUT(Server &server, Connexion &client, std::vector<std::string>& args)
@@ -44,6 +44,6 @@ void handle_LOGOUT(Server &server, Connexion &client, std::vector<std::string>& 
     server_event_user_logged_out(client.session.uuid_str.c_str());
     client.session.logged_in = false;
     client.logged_in = false;
-    client.send_reply(LOGOUT_SUCCESS, client.session.uuid_str + client.session.username);
+    client.send_reply(LOGOUT_SUCCESS, client.session.uuid_str + " " + client.session.username);
     server.remove_client(client.control_fd);
 }

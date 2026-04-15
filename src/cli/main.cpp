@@ -7,6 +7,7 @@
 ** starting the client
 */
 
+#include "CLI.hpp"
 #include "Parser.hpp"
 #include <arpa/inet.h>
 #include <cstdlib>
@@ -132,7 +133,8 @@ int telnet_emulator(char *ip_str, char *port_str)
             }
 
             buffer[bytes] = '\0';
-            std::cout << buffer;
+            Response res = parse_response(buffer);
+            handle_response(res);
         }
     }
 
@@ -146,5 +148,7 @@ int main(int argc, char **argv)
         std::cout << "USAGE: " << argv[0] << " ip port" << std::endl;
         return 84;
     }
+
+    init_response_handlers();
     return telnet_emulator(argv[1], argv[2]);
 }
