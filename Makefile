@@ -44,6 +44,7 @@ CLI_SRC = src/cli/main.cpp \
 	src/cli/cli_parser.cpp \
 	src/cli/ResponseHandler.cpp \
 	src/cli/SuccessFunctions.cpp \
+	src/cli/ErrorFunctions.cpp \
 
 
 SERVER_OBJ = $(SERVER_SRC:.cpp=.o)
