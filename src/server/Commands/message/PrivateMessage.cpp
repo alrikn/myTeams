@@ -1,6 +1,6 @@
 /*
 ** EPITECH PROJECT, 2026
-** personal_teams
+** my_teams
 ** File description:
 ** privatemessage
 */
@@ -8,7 +8,6 @@
 #include "Command.hpp"
 
 #include "ClientManager.hpp"
-#include "Parser.hpp"
 #include "Server.hpp"
 extern "C" {
     #include "../../../../libs/myteams/logging_server.h"
@@ -18,7 +17,7 @@ extern "C" {
 void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& args)
 {
     if (args.size() < 2) {
-        client.send_reply(client.control_fd, 400, "Usage: /send <user_uuid> <message>");
+        client.send_reply(400, "Usage: /send <user_uuid> <message>");
         return;
     }
 
@@ -35,7 +34,7 @@ void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& ar
 
     UserSession *sender = server.find_user_by_uuid(client.session.uuid_str);
     if (!sender) {
-        client.send_reply(client.control_fd, 500, "Sender session not found.");
+        client.send_reply(500, "Sender session not found.");
         return;
     }
 
@@ -60,7 +59,7 @@ void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& ar
 void handle_MESSAGES(Server &server, Connexion &client, std::vector<std::string>& args)
 {
     if (args.empty()) {
-        client.send_reply(client.control_fd, 400, "Usage: /messages <user_uuid>");
+        client.send_reply(400, "Usage: /messages <user_uuid>");
         return;
     }
 
@@ -68,7 +67,7 @@ void handle_MESSAGES(Server &server, Connexion &client, std::vector<std::string>
     UserSession *other_user = server.find_user_by_uuid(other_user_uuid);
 
     if (!other_user) {
-        client.send_reply(client.control_fd, 404, "User not found.");
+        client.send_reply(404, "User not found.");
         return;
     }
 
