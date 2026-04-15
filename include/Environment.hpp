@@ -8,6 +8,7 @@
 #ifndef INCLUDED_ENVIRONMENT_HPP
     #define INCLUDED_ENVIRONMENT_HPP
 
+#include <ctime>
 #include <unordered_map>
 #include <uuid/uuid.h>
 #include <vector>
@@ -36,6 +37,10 @@ class IPlace {
         virtual std::vector<std::string> get_messages() const = 0; //will only do smth for threads, for teams and channels it will return empty vector
         virtual std::string get_name() const = 0;
         virtual std::string get_description() const = 0;
+        virtual time_t get_timestamp() const = 0; //for anything but threads, we don't care
+        virtual void set_timestamp(time_t timestamp) = 0;
+        virtual void set_author_uuid(const std::string& author_uuid) = 0;
+        virtual std::string get_author_uuid() const = 0;
 };
 
 class APlace : public IPlace {
@@ -47,8 +52,10 @@ class APlace : public IPlace {
         std::string uuid_str;
         std::vector<std::string> sub_uuids; //list of all sub resource
         std::vector<std::shared_ptr<IPlace>> sub_places; //list of all sub resource as objects (for teams and channels it will be empty, for threads it will contain the comments as places with type COMMENT)
+        time_t timestamp; //for threads, this is the creation time, for comments this is the comment time, for teams and channels we don't care
+        std::string author_uuid; //for threads, this is the creator of the thread,
     public:
-        APlace(TYPE type, std::string name, std::string description);
+        APlace(TYPE type, std::string name, std::string description, std::string author_uuid, time_t timestamp);
         virtual ~APlace() = default;
         TYPE get_type() const override;
         virtual std::string get_uuid_str() const override;
@@ -61,11 +68,18 @@ class APlace : public IPlace {
         virtual std::vector<std::string> get_messages() const override; //will only do smth for threads, for teams and channels it will return empty vector
         virtual std::string get_name() const override;
         virtual std::string get_description() const override;
+        virtual time_t get_timestamp() const override;
+        virtual void set_timestamp(time_t timestamp) override;
+        virtual void set_author_uuid(const std::string& author_uuid) override;
+        virtual std::string get_author_uuid() const override;
 };
 
 class Thread : public APlace {
     public:
-        Thread(std::string name, std::string description) : APlace(TYPE::THREAD, name, description) {};
+        Thread(std::string name, std::string description, std::string author_uuid, time_t timestamp)
+        : APlace(TYPE::THREAD, name, description, author_uuid, timestamp)
+        {
+        };
         std::vector<std::string> comments; //list of all comments of the thread
 
         virtual bool append_message(const std::string& message) override; //for threads, this will add the message to the comments vector and return true
@@ -74,12 +88,12 @@ class Thread : public APlace {
 
 class Channel : public APlace {
     public:
-        Channel(std::string name, std::string description) : APlace(TYPE::CHANNEL, name, description) {};
+        Channel(std::string name, std::string description, std::string author_uuid, time_t timestamp) : APlace(TYPE::CHANNEL, name, description, author_uuid, timestamp) {};
 };
 
 class Team : public APlace {
     public:
-        Team(std::string name, std::string description) : APlace(TYPE::TEAM, name, description) {};
+        Team(std::string name, std::string description, std::string author_uuid, time_t timestamp) : APlace(TYPE::TEAM, name, description, author_uuid, timestamp) {};
 };
 
 #endif

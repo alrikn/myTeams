@@ -8,8 +8,8 @@
 #include "Environment.hpp"
 
 
-APlace::APlace(TYPE type, std::string name, std::string description)
-    : name(name), description(description), type(type)
+APlace::APlace(TYPE type, std::string name, std::string description, std::string author_uuid, time_t timestamp)
+    : name(name), description(description), type(type), timestamp(timestamp), author_uuid(author_uuid)
 {
     uuid_generate(uuid);
     char uuid_buf[37]; // 36 chars + null terminator
@@ -81,7 +81,25 @@ std::string APlace::get_description() const
     return description;
 }
 
+time_t APlace::get_timestamp() const
+{
+    return timestamp;
+}
 
+void APlace::set_timestamp(time_t timestamp)
+{
+    this->timestamp = timestamp;
+}
+
+void APlace::set_author_uuid(const std::string& author_uuid)
+{
+    this->author_uuid = author_uuid;
+}
+
+std::string APlace::get_author_uuid() const
+{
+    return author_uuid;
+}
 
 /////////////////////////////////////////////////////////////
 //thats it for the Aplace, now for the sub classes
