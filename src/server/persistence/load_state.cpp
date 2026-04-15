@@ -227,33 +227,15 @@ void Server::load_state()
         }
     }
 
-    for (const auto &[channel_uuid, channel] : _channels_by_uuid) {
-        (void)channel;
-        for (const auto &[team_uuid, team] : _teams_by_uuid) {
-            (void)team_uuid;
-            for (const auto &team_channel_uuid : team->get_sub_uuids()) {
-                if (team_channel_uuid == channel_uuid)
-                    team->append_sub_places(_channels_by_uuid[channel_uuid]);
-            }
-        }
-    }
-
     for (const auto &[channel_uuid, team_uuid] : channel_parent_by_uuid) {
         auto channel_it = _channels_by_uuid.find(channel_uuid);
         auto team_it = _teams_by_uuid.find(team_uuid);
 
-        if (channel_it != _channels_by_uuid.end() && team_it != _teams_by_uuid.end())
-            team_it->second->append_sub_places(channel_it->second);
-    }
+        if (channel_it != _channels_by_uuid.end() && team_it != _teams_by_uuid.end()) {
+            auto team_place = std::dynamic_pointer_cast<APlace>(team_it->second);
 
-    for (const auto &[thread_uuid, thread] : _threads_by_uuid) {
-        (void)thread;
-        for (const auto &[channel_uuid, channel] : _channels_by_uuid) {
-            (void)channel_uuid;
-            for (const auto &channel_thread_uuid : channel->get_sub_uuids()) {
-                if (channel_thread_uuid == thread_uuid)
-                    channel->append_sub_places(_threads_by_uuid[thread_uuid]);
-            }
+            if (team_place)
+                team_place->link_sub_place_runtime(channel_it->second);
         }
     }
 
@@ -261,8 +243,12 @@ void Server::load_state()
         auto thread_it = _threads_by_uuid.find(thread_uuid);
         auto channel_it = _channels_by_uuid.find(channel_uuid);
 
-        if (thread_it != _threads_by_uuid.end() && channel_it != _channels_by_uuid.end())
-            channel_it->second->append_sub_places(thread_it->second);
+        if (thread_it != _threads_by_uuid.end() && channel_it != _channels_by_uuid.end()) {
+            auto channel_place = std::dynamic_pointer_cast<APlace>(channel_it->second);
+
+            if (channel_place)
+                channel_place->link_sub_place_runtime(thread_it->second);
+        }
     }
 
     for (auto &[uuid, user] : _users_by_uuid) {

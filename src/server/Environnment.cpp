@@ -61,6 +61,16 @@ bool APlace::append_sub_places(std::shared_ptr<IPlace> sub_place)
     return true;
 }
 
+bool APlace::link_sub_place_runtime(std::shared_ptr<IPlace> sub_place)
+{
+    TYPE sub_type = sub_place->get_type();
+
+    if (sub_type - 1 != type)
+        return false;
+    sub_places.push_back(sub_place);
+    return true;
+}
+
 bool APlace::append_message(const Message& message)
 {
     return false; //only threads can have messages, so for teams and channels we return false
