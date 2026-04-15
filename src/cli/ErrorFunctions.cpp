@@ -47,3 +47,8 @@ void invalid_arguments(const Response& res)
     for (const auto& line: res.lines)
         std::cout << line.raw << std::endl;
 }
+
+void already_exist(const Response& res)
+{
+    client_error_already_exist();
+}

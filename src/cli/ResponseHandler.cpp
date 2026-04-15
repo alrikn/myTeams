@@ -45,6 +45,7 @@ void init_response_handlers()
     response_handlers[NEEDS_LOGIN] = needs_login;
     response_handlers[INVALID_COMMAND] = invalid_command;
     response_handlers[INVALID_ARGUMENTS] = invalid_arguments;
+    response_handlers[ALREADY_EXIST] = already_exist;
 }
 
 bool check_correct_arg_number(const Response& res)
