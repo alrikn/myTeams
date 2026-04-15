@@ -23,6 +23,15 @@ enum TYPE {
     THREAD = 3
 };
 
+class Message {
+    public:
+        std::string body;
+        std::string author_uuid;
+        time_t timestamp;
+
+        Message(std::string body, std::string author_uuid, time_t timestamp) : body(body), author_uuid(author_uuid), timestamp(timestamp) {};
+};
+
 class IPlace {
     public:
         virtual ~IPlace() = default;
@@ -33,8 +42,8 @@ class IPlace {
         virtual std::vector<std::string> get_sub_uuids() const = 0;
         virtual std::vector<std::shared_ptr<IPlace>> get_sub_places() const = 0;
         virtual bool append_sub_places(std::shared_ptr<IPlace> sub_place) = 0;
-        virtual bool append_message(const std::string& message) = 0; //will only do smth for threads, for teams and channels it will return false
-        virtual std::vector<std::string> get_messages() const = 0; //will only do smth for threads, for teams and channels it will return empty vector
+        virtual bool append_message(const Message& message) = 0; //will only do smth for threads, for teams and channels it will return false
+        virtual std::vector<Message> get_messages() const = 0; //will only do smth for threads, for teams and channels it will return empty vector
         virtual std::string get_name() const = 0;
         virtual std::string get_description() const = 0;
         virtual time_t get_timestamp() const = 0; //for anything but threads, we don't care
@@ -64,8 +73,8 @@ class APlace : public IPlace {
         virtual std::vector<std::string> get_sub_uuids() const override;
         virtual std::vector<std::shared_ptr<IPlace>> get_sub_places() const override;
         virtual bool append_sub_places(std::shared_ptr<IPlace> sub_place) override;
-        virtual bool append_message(const std::string& message) override; //will only do smth for threads, for teams and channels it will return false
-        virtual std::vector<std::string> get_messages() const override; //will only do smth for threads, for teams and channels it will return empty vector
+        virtual bool append_message(const Message& message) override; //will only do smth for threads, for teams and channels it will return false
+        virtual std::vector<Message> get_messages() const override; //will only do smth for threads, for teams and channels it will return empty vector
         virtual std::string get_name() const override;
         virtual std::string get_description() const override;
         virtual time_t get_timestamp() const override;
@@ -80,10 +89,10 @@ class Thread : public APlace {
         : APlace(TYPE::THREAD, name, description, author_uuid, timestamp)
         {
         };
-        std::vector<std::string> comments; //list of all comments of the thread
+        std::vector<Message> comments; //list of all comments of the thread
 
-        virtual bool append_message(const std::string& message) override; //for threads, this will add the message to the comments vector and return true
-        virtual std::vector<std::string> get_messages() const override; //for threads, this will return the vector of messages (comments)
+        virtual bool append_message(const Message& message) override; //for threads, this will add the message to the comments vector and return true
+        virtual std::vector<Message> get_messages() const override; //for threads, this will return the vector of messages (comments)
 };
 
 class Channel : public APlace {

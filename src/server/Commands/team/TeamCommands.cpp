@@ -99,7 +99,7 @@ void create_message(Server &server, Connexion &client, std::vector<std::string>&
         client.send_reply(400, "Message body cannot be empty.");
         return;
     }
-    client.session.current_place->append_message(message_body);
+    client.session.current_place->append_message(Message(message_body, client.session.uuid_str, std::time(nullptr)));
     client.send_reply(200, "Message created in thread with UUID: " + client.session.current_place->get_uuid_str());
 }
 

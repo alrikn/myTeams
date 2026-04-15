@@ -61,12 +61,12 @@ bool APlace::append_sub_places(std::shared_ptr<IPlace> sub_place)
     return true;
 }
 
-bool APlace::append_message(const std::string& message)
+bool APlace::append_message(const Message& message)
 {
     return false; //only threads can have messages, so for teams and channels we return false
 }
 
-std::vector<std::string> APlace::get_messages() const
+std::vector<Message> APlace::get_messages() const
 {
     return {}; //only threads can have messages, so for teams and channels we return empty vector
 }
@@ -105,13 +105,13 @@ std::string APlace::get_author_uuid() const
 //thats it for the Aplace, now for the sub classes
 /////////////////////////////////////////////////////////////
 
-bool Thread::append_message(const std::string& message)
+bool Thread::append_message(const Message& message)
 {
     comments.push_back(message);
     return true;
 }
 
-std::vector<std::string> Thread::get_messages() const
+std::vector<Message> Thread::get_messages() const
 {
     return comments;
 }
