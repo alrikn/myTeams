@@ -7,16 +7,17 @@
 
 #include "ClientManager.hpp"
 #include <cstring>
-#include <filesystem>
 #include <iostream>
+#include <sstream>
 #include <unistd.h>
 #include "Map.hpp"
 
 Connexion::~Connexion()
 {
     std::cout << "client has disconnected" << std::endl;
-    send_reply(LOGOUT_SUCCESS, session.uuid_str + "|" + session.username);
-    close(control_fd);
+    //send_reply(LOGOUT_SUCCESS, session.uuid_str + "|" + session.username);
+    if (control_fd >= 0)
+        close(control_fd);
 }
 
 void Connexion::send_reply(int code, const std::string &message)

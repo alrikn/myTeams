@@ -7,11 +7,16 @@
 
 #include "Server.hpp"
 #include "ClientManager.hpp"
+#include <cerrno>
+#include <cstdlib>
+#include <csignal>
 #include <cstring>
-#include <filesystem>
 #include <iostream>
+#include <unordered_set>
 #include <unistd.h>
 #include "Command.hpp"
+
+extern volatile sig_atomic_t g_shutdown_requested;
 #include "Map.hpp"
 #include "Parser.hpp"
 
@@ -23,17 +28,86 @@ Server::Server(int port)
 
     _server_fd = set_up_server_socket(_port);
     add_fd(_fds, _server_fd);
+
+    // load the last known state before accepting clients so the runtime starts updated
+    load_state();
 }
 
 Server::~Server()
 {
-    close(_server_fd);
+    // persist first: the whole point of shutdown is to preserve the in memory model
+    save_state();
 
-    //TODO: we should also loop over the clients and close and save them all
+    // then let the current connection objects clean up their file descriptors
+    _clients.clear();
+
+    if (_server_fd >= 0)
+        close(_server_fd);
+}
+
+void Server::sync_active_sessions_to_registry()
+{
+    for (auto &[fd, client] : _clients) {
+        (void)fd;
+        if (!client.logged_in || client.session.uuid_str.empty())
+            continue;
+
+        UserSession *registry_user = find_user_by_uuid(client.session.uuid_str);
+        if (!registry_user)
+            continue;
+
+        // keep persistent user data in sync with what the live connection changed
+        registry_user->username = client.session.username;
+
+        // always rebuild memberships from runtime team pointers so new joins are never missed :)))
+        registry_user->team_uuids.clear();
+        {
+            std::unordered_set<std::string> seen_team_uuids;
+
+            for (const auto &team_ptr : client.session.teams) {
+                if (!team_ptr)
+                    continue;
+
+                const std::string team_uuid = team_ptr->get_uuid_str();
+                if (seen_team_uuids.insert(team_uuid).second)
+                    registry_user->team_uuids.push_back(team_uuid);
+            }
+        }
+
+        registry_user->teams = client.session.teams;
+        registry_user->private_messages = client.session.private_messages;
+        registry_user->logged_in = true;
+    }
 }
 
 void Server::remove_client(int client_fd)
 {
+    auto client_it = _clients.find(client_fd);
+    if (client_it != _clients.end() && client_it->second.logged_in) {
+        UserSession *session = find_user_by_uuid(client_it->second.session.uuid_str);
+        if (session) {
+            session->username = client_it->second.session.username;
+
+            session->team_uuids.clear();
+            {
+                std::unordered_set<std::string> seen_team_uuids;
+
+                for (const auto &team_ptr : client_it->second.session.teams) {
+                    if (!team_ptr)
+                        continue;
+
+                    const std::string team_uuid = team_ptr->get_uuid_str();
+                    if (seen_team_uuids.insert(team_uuid).second)
+                        session->team_uuids.push_back(team_uuid);
+                }
+            }
+
+            session->teams = client_it->second.session.teams;
+            session->private_messages = client_it->second.session.private_messages;
+            session->logged_in = false;
+        }
+    }
+
     _clients.erase(client_fd);
 
     for (size_t i = 0; i < _fds.size(); ++i) {
@@ -110,9 +184,11 @@ void Server::handle_event()
 */
 void Server::run()
 {
-    while (true) {
+    while (!g_shutdown_requested) {
         //-1 will mean that we only unblock when there is smth that we have received
         if (poll(_fds.data(), _fds.size(), -1) < 0) {
+            if (errno == EINTR && g_shutdown_requested)
+                break;
             perror("poll");
             break;
         }

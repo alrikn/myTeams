@@ -9,14 +9,10 @@
     #define INCLUDED_SERVER_HPP
 
 #include "ClientManager.hpp"
-#include <filesystem>
-#include <iostream>
 #include <netinet/in.h>
 #include <string>
 #include <sys/poll.h>
-#include <tuple>
 #include <unordered_map>
-#include <unordered_set>
 #include <vector>
 #include "Command.hpp"
 #include "Environment.hpp"
@@ -49,6 +45,7 @@ class Server
         void socket_listen(int server_fd);
         sockaddr_in bind_socket(int port, int server_fd);
         int create_server_socket();
+        void sync_active_sessions_to_registry();
 
 
     public:
@@ -72,6 +69,8 @@ class Server
         UserSession *find_user_by_uuid(const std::string &uuid);
         UserSession &get_or_create_user_by_name(const std::string &name);
         static std::string generate_uuid_string();
+        void load_state();
+        void save_state();
         std::vector<PrivateMessage> _private_messages;
 
 

@@ -9,15 +9,13 @@
     #define INCLUDED_CLIENT_HPP
 
 #include "Environment.hpp"
+#include <ctime>
 #include <memory>
 #include <string>
 #include <unordered_map>
-    #include <vector>
-    #include <netinet/in.h>
-    #include <uuid/uuid.h>
-    #include <sstream>
-    #include <iostream>
-    #include <filesystem>
+#include <vector>
+#include <netinet/in.h>
+#include <uuid/uuid.h>
 
 enum DataMode {
     NONE,
@@ -45,7 +43,8 @@ class UserSession {
     std::string uuid_str;
     std::string username;
     std::unordered_map<std::string, std::vector<PrivateMessage>> private_messages; //keyed by other client's uuid, value is list of messages with that client
-    std::vector<std::shared_ptr<Team>> teams;
+    std::vector<std::shared_ptr<Team>> teams; //runtime convenience list used by command handlers
+    std::vector<std::string> team_uuids; //persisted memberships: relationships are restored on load
     std::shared_ptr<IPlace> current_place = nullptr; //pointer to the current place (team/channel/thread) that the user is in, can be null if not in any place
     bool logged_in = false;
 };

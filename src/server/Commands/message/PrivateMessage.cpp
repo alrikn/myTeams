@@ -1,6 +1,6 @@
 /*
 ** EPITECH PROJECT, 2026
-** personal_teams
+** my_teams
 ** File description:
 ** privatemessage
 */
@@ -12,22 +12,30 @@
 #include "Parser.hpp"
 #include "Server.hpp"
 extern "C" {
-    #include "../libs/myteams/logging_server.h"
+    #include "../../../../libs/myteams/logging_server.h"
 }
 
 //todo fix send so it takes a uuid to get a client instead of username
 void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& args)
 {
+    if (args.size() < 2) {
+        client.send_reply(400, "Usage: /send <user_uuid> <message>");
+        return;
+    }
+
     std::string receiver_uuid = args[0];
-    std::string message_body = args[1]; //for now
+    std::string message_body = args[1];
+    for (size_t i = 2; i < args.size(); ++i)
+        message_body += " " + args[i];
+
     UserSession *receiver = server.find_user_by_uuid(receiver_uuid);
     if (!receiver) {
         client.send_reply(UNKNOWN_USER, receiver_uuid);
         return;
     }
     PrivateMessage pm;
-    //uuid_unparse(client->session.uuid, pm.sender_uuid.data());
-    //uuid_unparse(receiver->uuid, pm.receiver_uuid.data());
+    pm.sender_uuid = sender->uuid_str;
+    pm.receiver_uuid = receiver->uuid_str;
     pm.body = message_body;
     pm.timestamp = std::time(nullptr);
     server._private_messages.push_back(pm);
@@ -35,24 +43,11 @@ void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& ar
     server_event_private_message_sended(pm.sender_uuid.data(), pm.receiver_uuid.data(), pm.body.c_str());
     client.send_reply(SEND_SUCCESS, "Message sent to " + receiver_uuid + ".");
 
-receiver_store:
-    for (auto &pair : receiver->private_messages) {
-        if (pair.first == pm.sender_uuid) {
-            pair.second.push_back(pm);
-            goto sender_store;
-        }
-    }
-    //if can't find it then create a new entry for this sender
-    receiver->private_messages[pm.sender_uuid] = std::vector<PrivateMessage>{pm};
-sender_store:
-    for (auto &pair : client.session.private_messages) {
-        if (pair.first == pm.receiver_uuid) {
-            pair.second.push_back(pm);
-            continue;
-        }
-    }
-    //if can't find it then create a new entry for this receiver
-    client.session.private_messages[pm.receiver_uuid] = std::vector<PrivateMessage>{pm};
+    receiver->private_messages[pm.sender_uuid].push_back(pm);
+    sender->private_messages[pm.receiver_uuid].push_back(pm);
+
+    // Keep the live socket session aligned with registry state.
+    client.session.private_messages = sender->private_messages;
 
 }
 
