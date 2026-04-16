@@ -1,0 +1,22 @@
+{
+  "channels": [],
+  "teams": [
+    {
+      "author_uuid": "116c1d47-6234-4344-8e48-6dde873b9dd5",
+      "channel_uuids": [],
+      "description": "desc",
+      "name": "team",
+      "timestamp": 1776322051,
+      "uuid": "2ff3e53e-4905-42b1-8512-c4c8905a276d"
+    }
+  ],
+  "threads": [],
+  "users": [
+    {
+      "private_messages": [],
+      "team_uuids": [],
+      "username": "steve",
+      "uuid": "116c1d47-6234-4344-8e48-6dde873b9dd5"
+    }
+  ]
+}
