@@ -103,7 +103,7 @@ json Server::save_user_session(json &root, const UserSession &session)
     user_json["uuid"] = session.uuid_str;
     user_json["username"] = session.username;
     user_json["team_uuids"] = json::array();
-    user_json["private_messages"] = json::array();
+    user_json["private_messages"] = json::object();
 
     std::vector<std::string> team_uuids;
     for (const auto &team_ptr : session.teams) {
@@ -119,9 +119,10 @@ json Server::save_user_session(json &root, const UserSession &session)
 
         for (const auto &message : messages)
             conversation[other_uuid].push_back(serialize_private_message(message));
-        user_json["private_messages"][other_uuid].push_back(conversation);
+        user_json["private_messages"].push_back(conversation);
     }
 
+    root["users"].push_back(user_json);
     return root;
 }
 

@@ -99,7 +99,6 @@ void Server::accept_new_client()
 
 void Server::handle_client_event(int client_fd)
 {
-    Connexion &client = _clients.at(client_fd);
     char buf[4096];
     ssize_t n = read(client_fd, buf, sizeof(buf));
     size_t pos;
@@ -108,6 +107,7 @@ void Server::handle_client_event(int client_fd)
         remove_client(client_fd);
         return;
     }
+    Connexion &client = _clients.at(client_fd);
 
     client.cmd_buffer.append(buf, n);
     pos = client.cmd_buffer.find("\r\n"); //this is CRLF
@@ -115,7 +115,9 @@ void Server::handle_client_event(int client_fd)
         std::string line = client.cmd_buffer.substr(0, pos);
         client.cmd_buffer.erase(0, pos + 2);
         _command.execute_command(*this, client, line); //this is where the magic happens
-        pos = client.cmd_buffer.find("\r\n");
+        if (_clients.find(client_fd) == _clients.end()) //if the command was quit, the client object is already destroyed, so we need to check for that before trying to access it again
+            return;
+        pos = client.cmd_buffer.find("\r\n"); //this line 118
     }
 }
 
