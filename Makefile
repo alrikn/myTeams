@@ -8,7 +8,8 @@
 CXX = clang++
 CXXFLAGS = -std=c++20 -Wall -Wextra -Wno-unused-parameter -g
 CPPFLAGS = -I include -I libs/myteams
-LDFLAGS = -L libs/myteams -Wl,-rpath,'$$ORIGIN/libs/myteams'
+LDFLAGS = -L libs/myteams
+RPATH_FLAGS = -Wl,-rpath,'$$ORIGIN/libs/myteams'
 LDLIBS = -lmyteams -luuid
 
 SERVER_NAME = myteams_server
@@ -66,3 +67,6 @@ fclean: clean
 	rm -f $(SERVER_NAME) $(CLI_NAME)
 
 re: fclean all
+
+binary: LDFLAGS += $(RPATH_FLAGS)
+binary: fclean all
