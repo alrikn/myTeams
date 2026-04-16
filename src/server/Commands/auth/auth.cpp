@@ -16,6 +16,11 @@ extern "C" {
 
 void handle_LOGIN(Server &server, Connexion &client, std::vector<std::string>& args)
 {
+    if (args.size() != 1) {
+        client.send_reply(INVALID_ARGUMENTS, "Usage: /login <user_name>");
+        return;
+    }
+
     std::string username = args[0];
     if (username.empty()) {
         client.send_reply(INVALID_ARGUMENTS, "Username is required.");
