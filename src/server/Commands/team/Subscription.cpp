@@ -8,8 +8,11 @@
 #include "Command.hpp"
 #include "ClientManager.hpp"
 #include "Environment.hpp"
+#include "Map.hpp"
 #include "Server.hpp"
+#include <iostream>
 #include <memory>
+#include <string>
 
 
 void handle_SUBSCRIBE(Server &server, Connexion &client, std::vector<std::string>& args)
@@ -59,4 +62,63 @@ void handle_UNSUBSCRIBE(Server &server, Connexion &client, std::vector<std::stri
         return;
     }
     client.send_reply(UNSUBSCRIBE_SUCCESS, client.session.uuid_str + "|" + team_uuid);
+}
+
+void print_teams_subscribed(Connexion &client)
+{
+    for (const auto& team_ptr : client.session.teams) {
+        if (!team_ptr)
+            continue;
+        std::string team_uuid = team_ptr->get_uuid_str();
+        std::string team_name = team_ptr->get_name();
+        std::string team_description = team_ptr->get_description();
+
+        client.send_reply(SUBSCRIBED_TEAMS_DISPLAY, team_uuid + "|" + team_name + "|" + team_description);
+    }
+}
+
+void print_users_subscribed(Server &server, const std::string& team_uuid, Connexion &client)
+{
+    auto team_it = server._teams_by_uuid.find(team_uuid);
+    if (team_it == server._teams_by_uuid.end()) {
+        client.send_reply(UNKNOWN_TEAM, team_uuid);
+        return;
+    }
+    auto team_place = team_it->second;
+    if (!team_place) {
+        client.send_reply(UNKNOWN_TEAM, team_uuid);
+        return;
+    }
+    //now we go look for every client to see if they are subscribed to this team
+    //debug, print _users_by_uuid
+    for (const auto& pair : server._users_by_uuid) {
+        const UserSession &user = pair.second;
+        for (const auto& t : user.teams) {
+            std::string t_uuid = t->get_uuid_str();
+            if (t_uuid == team_uuid) {
+                if (user.logged_in) {
+                    client.send_reply(SUBSCRIBED_USERS_DISPLAY, user.uuid_str + "|" + user.username + "|1");
+                } else {
+                    client.send_reply(SUBSCRIBED_USERS_DISPLAY, user.uuid_str + "|" + user.username + "|0");
+                }
+                break;
+            }
+        }
+    }
+}
+
+//subscribed has 2 implemntations
+// /subscribed -> list all teams that the user is subscribed to
+// /subscribed <team_uuid> -> list all users that are subscribed to the team
+void handle_SUBSCRIBED(Server &server, Connexion &client, std::vector<std::string> &args)
+{
+    if (args.size() == 0) {
+        print_teams_subscribed(client);
+        return;
+    }
+    if (args.size() == 1) {
+        print_users_subscribed(server, args[0], client);
+        return;
+    }
+    client.send_reply(FAILURE, "SUBSCRIBED command takes either 0 or 1 argument");
 }

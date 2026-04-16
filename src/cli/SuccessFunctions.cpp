@@ -82,15 +82,26 @@ void subscribe_success(const Response& res)
     client_print_subscribed(user_uuid.c_str(), team_uuid.c_str());
 }
 
-//TODO: SEPARATE THE CODES
-//format: team_uuid team_name team_description or user_uuid user_name user_status
-void subscribed_display(const Response& res)
+void subscribed_teams_display(const Response& res)
 {
     for (const auto& line : res.lines) {
-        std::string user_uuid = line.args[0];
-        std::string team_uuid = line.args[1];
+        std::string team_uuid = line.args[0];
+        std::string team_name = line.args[1];
+        std::string team_description = line.args[2];
 
-        client_print_subscribed(user_uuid.c_str(), team_uuid.c_str());
+        client_print_teams(team_uuid.c_str(), team_name.c_str(), team_description.c_str());
+    }
+}
+
+void subscribed_users_display(const Response& res)
+{
+    printf("getting here\n");
+    for (const auto& line : res.lines) {
+        std::string user_uuid = line.args[0];
+        std::string user_name = line.args[1];
+        std::string user_status = line.args[2];
+
+        client_print_users(user_uuid.c_str(), user_name.c_str(), user_status == "1" ? 1 : 0);
     }
 }
 
