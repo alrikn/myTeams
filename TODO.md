@@ -17,4 +17,4 @@
 - [ ] create a reply to a message does not seem to work.
 - [ ] all of the events are broken, and print incredibly weird things.
 - [ ] also the events don 't always work. very weird.
-- [ ] createing a reply to a thread crashes the program
+- [x] createing a reply to a thread crashes the program
