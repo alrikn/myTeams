@@ -58,7 +58,7 @@ void handle_UNSUBSCRIBE(Server &server, Connexion &client, std::vector<std::stri
     }
 
     if (!found) {
-        client.send_reply(UNKNOWN_TEAM, "Not subscribed to this team");
+        client.send_reply(UNKNOWN_TEAM, team_uuid);
         return;
     }
     client.send_reply(UNSUBSCRIBE_SUCCESS, client.session.uuid_str + "|" + team_uuid);

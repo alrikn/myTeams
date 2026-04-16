@@ -95,7 +95,6 @@ void subscribed_teams_display(const Response& res)
 
 void subscribed_users_display(const Response& res)
 {
-    printf("getting here\n");
     for (const auto& line : res.lines) {
         std::string user_uuid = line.args[0];
         std::string user_name = line.args[1];
