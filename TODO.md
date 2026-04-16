@@ -15,3 +15,6 @@
 - [x] login does not preoperly set the logged_in value apparently (according to /info)
 - [ ] when i try to print anything in the cli, the first byte of the cout is lost. i have no idea why this happening and i've been looking for 3 hours.
 - [ ] create a reply to a message does not seem to work.
+- [ ] all of the events are broken, and print incredibly weird things.
+- [ ] also the events don 't always work. very weird.
+- [ ] createing a reply to a thread crashes the program
