@@ -33,6 +33,7 @@ void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& ar
         client.send_reply(UNKNOWN_USER, receiver_uuid);
         return;
     }
+    UserSession *sender = server.find_user_by_uuid(client.session.uuid_str);
     PrivateMessage pm;
     pm.sender_uuid = sender->uuid_str;
     pm.receiver_uuid = receiver->uuid_str;
