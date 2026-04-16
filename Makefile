@@ -21,6 +21,7 @@ SERVER_SRC = src/server/main.cpp \
 	src/server/Commands/message/PrivateMessage.cpp \
 	src/server/ClientManager.cpp \
 	src/server/Commands/Commands.cpp \
+	src/server/Commands/events/ServerEvents.cpp \
 	src/server/Commands/command_helper.cpp \
 	src/server/Commands/general/GeneralCommands.cpp \
 	src/server/Commands/auth/auth.cpp \
