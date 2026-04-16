@@ -121,11 +121,16 @@ void create_child(Server &server, Connexion &client, std::vector<std::string>& a
 
 void create_message(Server &server, Connexion &client, std::vector<std::string>& args)
 {
-    std::string encoded_body = args[0];
+    std::string encoded_body;
+    for (const auto& arg : args) {
+        if (!encoded_body.empty())
+            encoded_body += " ";
+        encoded_body += arg;
+    }
     //TODO: make sure its valid base64
-    auto decoded_vector = base64_decode(encoded_body);
-    std::string message_body(decoded_vector.begin(), decoded_vector.end());
-
+    //auto decoded_vector = base64_decode(encoded_body);
+    //std::string message_body(decoded_vector.begin(), decoded_vector.end());
+    std::string message_body = encoded_body; //for now we just use the encoded body as the message body, until we implement the base64 decoding
     if (message_body.empty()) {
         client.send_reply(INVALID_ARGUMENTS, "Message body cannot be empty.");
         return;
@@ -153,11 +158,12 @@ void handle_CREATE(Server &server, Connexion &client, std::vector<std::string>& 
         create_team(server, client, args);
         return;
     }
-    if (args.size() == 2) {
+    TYPE current_type = client.session->current_place->get_type();
+    if ((current_type == TYPE::TEAM || current_type == TYPE::CHANNEL) && args.size() == 2) {
         create_child(server, client, args, *client.session->current_place);
         return;
     }
-    if (args.size() == 1 && client.session->current_place->get_type() == TYPE::THREAD) {
+    if (current_type == TYPE::THREAD && args.size() >= 1) {
         create_message(server, client, args);
         return;
     }
