@@ -9,7 +9,9 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <unordered_map>
 #include <unordered_set>
+#include <vector>
 #include "json.hpp"
 
 extern "C" {
@@ -104,6 +106,8 @@ void Server::load_state()
 
     // convos are mirrored in both users's maps: keep 1copy in global history
     std::unordered_set<std::string> seen_private_messages;
+    
+    std::unordered_map<std::string, std::vector<std::string>> user_team_uuids; //temp storage for persisted team memberships until we can rebuild runtime links after all teams are loaded
 
     // 1: restore users and private convos
     if (root.contains("users") && root["users"].is_array()) {
@@ -116,7 +120,8 @@ void Server::load_state()
                 continue;
             load_uuid(user.uuid, user.uuid_str);
             user.username = user_json.value("username", std::string{});
-            user.team_uuids = read_string_array(user_json, "team_uuids");
+            user_team_uuids[user.uuid_str] = read_string_array(user_json, "team_uuids"); //all the teams that the user belongs to
+
             user.current_place = nullptr;
             user.logged_in = false;
 
@@ -291,10 +296,12 @@ void Server::load_state()
 
         // runtime convenience vector rebuilt from persisted memberships
         user.teams.clear();
-        for (const auto &team_uuid : user.team_uuids) {
-            auto team_it = _teams_by_uuid.find(team_uuid);
-            if (team_it != _teams_by_uuid.end())
-                user.teams.push_back(team_it->second);
+        if (user_team_uuids.find(user.uuid_str) != user_team_uuids.end()) {
+            for (auto &team_uuid : user_team_uuids.at(user.uuid_str)) {
+                auto team_it = _teams_by_uuid.find(team_uuid);
+                if (team_it != _teams_by_uuid.end())
+                    user.teams.push_back(team_it->second);
+            }
         }
     }
 }

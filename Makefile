@@ -25,10 +25,11 @@ SERVER_SRC = src/server/main.cpp \
 	src/server/Commands/general/GeneralCommands.cpp \
 	src/server/Commands/auth/auth.cpp \
 	src/server/Commands/team/TeamCommands.cpp \
+	src/server/Commands/team/Subscription.cpp \
 	src/server/Commands/context/ContextInfo.cpp \
 	src/server/Commands/context/ContextChange.cpp \
-		src/server/persistence/save_state.cpp \
-		src/server/persistence/load_state.cpp \
+	src/server/persistence/save_state.cpp \
+	src/server/persistence/load_state.cpp \
 	src/server/Environnment.cpp \
 	src/common/Parser.cpp \
 	src/common/base_64.cpp \
