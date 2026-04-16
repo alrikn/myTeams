@@ -47,20 +47,18 @@ void handle_LOGOUT(Server &server, Connexion &client, std::vector<std::string>& 
         return;
     }
 
-    if (UserSession *user = server.find_user_by_uuid(client.session.uuid_str); user)
+    // mark user as logged out in the server's user registry
+    if (UserSession *user = server.find_user_by_uuid(client.session.uuid_str); user) {
         user->logged_in = false;
+    }
 
     server_event_user_logged_out(client.session.uuid_str.c_str());
-    //no need to send it directly to the client cus we are already sending it to everyone
-    //client.send_reply(LOGOUT_SUCCESS, client.session.uuid_str + "|" + client.session.username);
-    for (auto& pair : server._clients) {
-
-        Connexion& other_client = pair.second;
-        if (other_client.logged_in) {
-            other_client.send_reply(LOGOUT_SUCCESS, client.session.uuid_str + "|" + client.session.username);
-        }
-    }
+    
+    // send logout success to THIS client before disconnect
+    client.send_reply(LOGOUT_SUCCESS, client.session.uuid_str + "|" + client.session.username);
+    
+    // Mark client as logged out locally (but keep socket alive)
     client.session.logged_in = false;
     client.logged_in = false;
-    server.remove_client(client.control_fd);
+    // NOTE: jia fait expres de NOT call remove_client() to keep socket in poll list for re login
 }
