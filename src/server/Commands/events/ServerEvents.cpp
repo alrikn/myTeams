@@ -21,7 +21,7 @@ bool is_logged_member_of_team(const Connexion &client, const std::string &team_u
     if (!client.logged_in)
         return false;
 
-    for (const auto &team_ptr : client.session.teams) {
+    for (const auto &team_ptr : client.session->teams) {
         if (!team_ptr)
             continue;
         if (team_ptr->get_uuid_str() == team_uuid)
@@ -99,7 +99,7 @@ void dispatch_private_message_event(
         (void)fd;
         if (!client.logged_in)
             continue;
-        if (client.session.uuid_str != receiver_uuid)
+        if (client.session->uuid_str != receiver_uuid)
             continue;
         client.send_reply(EVENT_PRIV_MESSAGE_RECV, payload);
     }
@@ -132,7 +132,7 @@ void dispatch_team_created_event(
         (void)fd;
         if (!client.logged_in)
             continue;
-        if (client.session.uuid_str != creator_uuid)
+        if (client.session->uuid_str != creator_uuid)
             continue;
         client.send_reply(EVENT_TEAM_CREATED, payload);
     }

@@ -170,8 +170,43 @@ void Server::restore_threads(json &root)
         for (const auto &comment_uuid : comment_uuids)
             thread->append_uuid(comment_uuid);
         _threads_by_uuid[thread_uuid] = thread;
+
+        //TODO: link the messages
     }
 }
+
+void Server::link_teams()
+{
+    for (auto &[uuid, team] : _teams_by_uuid) {
+        for (const auto &channel_uuid : team->get_sub_uuids()) {
+            if (_channels_by_uuid.count(channel_uuid)) {
+                team->link_sub_place_runtime(_channels_by_uuid.at(channel_uuid));
+            }
+        }
+    }
+}
+
+void Server::link_channels()
+{
+    for (auto &[uuid, channel] : _channels_by_uuid) {
+        for (const auto &thread_uuid : channel->get_sub_uuids()) {
+            if (_threads_by_uuid.count(thread_uuid)) {
+                channel->link_sub_place_runtime(_threads_by_uuid.at(thread_uuid));
+            }
+        }
+    }
+}
+
+void Server::restore_users(json &root)
+{
+    if (!root.contains("users") || !root["users"].is_array())
+        return;
+
+    for (const auto &user_json : root["users"]) {
+
+    }
+}
+
 
 void Server::load_state()
 {
@@ -205,6 +240,9 @@ void Server::load_state()
     restore_teams(root);
     restore_channels(root);
     restore_threads(root);
+
+    link_teams();
+    link_channels();
 
 
 

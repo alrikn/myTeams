@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include "json.hpp"
 
 namespace {
@@ -97,22 +98,22 @@ json Server::save_team(json &root, std::shared_ptr<Team> team)
     return root;
 }
 
-json Server::save_user_session(json &root, const UserSession &session)
+json Server::save_user_session(json &root, const std::shared_ptr<UserSession> &session)
 {
     json user_json;
-    user_json["uuid"] = session.uuid_str;
-    user_json["username"] = session.username;
+    user_json["uuid"] = session->uuid_str;
+    user_json["username"] = session->username;
     user_json["team_uuids"] = json::array();
     user_json["private_messages"] = json::array();
 
     std::vector<std::string> team_uuids;
-    for (const auto &team_ptr : session.teams) {
+    for (const auto &team_ptr : session->teams) {
         if (!team_ptr)            continue;
         team_uuids.push_back(team_ptr->get_uuid_str());
     }
     user_json["team_uuids"] = team_uuids;
 
-    for (const auto &[other_uuid, messages] : session.private_messages) {
+    for (const auto &[other_uuid, messages] : session->private_messages) {
         json conversation;
 
         conversation[other_uuid] = json::array(); //so we can keep track of who is talking to who

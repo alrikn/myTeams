@@ -6,6 +6,7 @@
 - [ ] login shout shout to every user that is logged in
 - [ ] implement all the other team events + private message
 - [x] subscription and unsubscription and display types
+- [ ] link the messages in the threads
 
 
 ## BUGS

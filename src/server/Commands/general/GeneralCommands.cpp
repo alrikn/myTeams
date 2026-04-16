@@ -26,7 +26,7 @@ void handle_USERS(Server &server, Connexion &client, std::vector<std::string>& a
 {
     std::string users_list;
     for (const auto& pair : server._users_by_uuid) {
-        users_list += pair.second.uuid_str + "|" + pair.second.username + "|" + std::to_string(pair.second.logged_in) + "\n";
+        users_list += pair.second->uuid_str + "|" + pair.second->username + "|" + std::to_string(pair.second->logged_in) + "\n";
     }
     client.send_reply(USERS_DISPLAY, users_list);
 }

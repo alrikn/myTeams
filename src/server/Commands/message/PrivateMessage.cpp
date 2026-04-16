@@ -29,12 +29,12 @@ void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& ar
     for (size_t i = 2; i < args.size(); ++i)
         message_body += " " + args[i];
 
-    UserSession *receiver = server.find_user_by_uuid(receiver_uuid);
+    std::shared_ptr<UserSession> receiver = server.find_user_by_uuid(receiver_uuid);
     if (!receiver) {
         client.send_reply(UNKNOWN_USER, receiver_uuid);
         return;
     }
-    UserSession *sender = server.find_user_by_uuid(client.session.uuid_str);
+    std::shared_ptr<UserSession> sender = server.find_user_by_uuid(client.session->uuid_str);
     PrivateMessage pm;
     pm.sender_uuid = sender->uuid_str;
     pm.receiver_uuid = receiver->uuid_str;
@@ -51,15 +51,15 @@ void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& ar
     sender->private_messages[pm.receiver_uuid].push_back(pm);
 
     // keep live socket sessions aligned with registry state
-    client.session.private_messages = sender->private_messages;
+    client.session->private_messages = sender->private_messages;
     for (auto &[fd, other_client] : server._clients) {
         (void)fd;
         if (!other_client.logged_in)
             continue;
-        if (other_client.session.uuid_str == receiver->uuid_str)
-            other_client.session.private_messages = receiver->private_messages;
-        if (other_client.session.uuid_str == sender->uuid_str)
-            other_client.session.private_messages = sender->private_messages;
+        if (other_client.session->uuid_str == receiver->uuid_str)
+            other_client.session->private_messages = receiver->private_messages;
+        if (other_client.session->uuid_str == sender->uuid_str)
+            other_client.session->private_messages = sender->private_messages;
     }
 
 }
@@ -71,7 +71,7 @@ void handle_MESSAGES(Server &server, Connexion &client, std::vector<std::string>
         return;
     }
 
-    UserSession *other_user = server.find_user_by_uuid(args[0]);
+    std::shared_ptr<UserSession> other_user = server.find_user_by_uuid(args[0]);
     if (!other_user) {
         client.send_reply(UNKNOWN_USER, args[0]);
         return;
@@ -79,8 +79,8 @@ void handle_MESSAGES(Server &server, Connexion &client, std::vector<std::string>
 
     std::string response;
 
-    auto it = client.session.private_messages.find(other_user->uuid_str);
-    if (it != client.session.private_messages.end()) {
+    auto it = client.session->private_messages.find(other_user->uuid_str);
+    if (it != client.session->private_messages.end()) {
         for (const auto &pm : it->second) {
             response += pm.sender_uuid + "|" + std::to_string(pm.timestamp) + "|" + pm.body + "\n";
         }

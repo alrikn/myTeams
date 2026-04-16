@@ -8,6 +8,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <memory>
 #include <stdexcept>
 #include <sys/poll.h>
 #include <sys/stat.h>
@@ -95,31 +96,31 @@ void Server::add_fd(std::vector<pollfd>& fds, int fd)
 }
 
 
-UserSession *Server::find_user_by_uuid(const std::string &uuid)
+std::shared_ptr<UserSession> Server::find_user_by_uuid(const std::string &uuid)
 {
     auto it = _users_by_uuid.find(uuid);
     if (it != _users_by_uuid.end()) {
-        return &it->second;
+        return it->second;
     }
     return nullptr;
 }
 
-UserSession &Server::get_or_create_user_by_name(const std::string &name)
+std::shared_ptr<UserSession> Server::get_or_create_user_by_name(const std::string &name)
 {
     auto uuid_it = _uuid_by_name.find(name);
     if (uuid_it != _uuid_by_name.end()) {
         return _users_by_uuid.at(uuid_it->second);
     }
-    UserSession new_client;
+    auto new_client = std::make_shared<UserSession>();
 
-    new_client.uuid_str = generate_uuid_string();
-    uuid_parse(new_client.uuid_str.c_str(), new_client.uuid);
-    new_client.username = name;
-    //new_client.logged_in = true; not necessarily
-    _users_by_uuid[new_client.uuid_str] = new_client;
-    _uuid_by_name[name] = new_client.uuid_str;
-    server_event_user_created(new_client.uuid_str.c_str(), name.c_str());
-    return _users_by_uuid.at(new_client.uuid_str);
+    new_client->uuid_str = generate_uuid_string();
+    uuid_parse(new_client->uuid_str.c_str(), new_client->uuid);
+    new_client->username = name;
+    //new_client->logged_in = true; not necessarily
+    _users_by_uuid[new_client->uuid_str] = new_client;
+    _uuid_by_name[name] = new_client->uuid_str;
+    server_event_user_created(new_client->uuid_str.c_str(), name.c_str());
+    return _users_by_uuid.at(new_client->uuid_str);
 }
 
 std::string Server::generate_uuid_string()
