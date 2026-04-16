@@ -54,7 +54,7 @@ class Connexion {
         Connexion() = default;
         ~Connexion();
 
-        UserSession session;
+        std::shared_ptr<UserSession> session;
         bool logged_in = false; //if false, it means that UserSession can be safely overwritten
         int connected_count = 0;
 

@@ -9,6 +9,7 @@
     #define INCLUDED_SERVER_HPP
 
 #include "ClientManager.hpp"
+#include <memory>
 #include <netinet/in.h>
 #include <string>
 #include <sys/poll.h>
@@ -16,6 +17,8 @@
 #include <vector>
 #include "Command.hpp"
 #include "Environment.hpp"
+#include "json.hpp"
+
 
 
 class UserSession; //forward declare
@@ -45,7 +48,27 @@ class Server
         void socket_listen(int server_fd);
         sockaddr_in bind_socket(int port, int server_fd);
         int create_server_socket();
-        void sync_active_sessions_to_registry();
+        //void sync_active_sessions_to_registry();
+
+
+        /* thi part covers the save system*/
+        nlohmann::json save_user_session(nlohmann::json &root, const std::shared_ptr<UserSession> &session);
+        nlohmann::json save_team(nlohmann::json &root,  std::shared_ptr<Team> team);
+        nlohmann::json save_channel(nlohmann::json &root, std::shared_ptr<Channel> channel);
+        nlohmann::json save_thread(nlohmann::json &root, std::shared_ptr<Thread> thread);
+        //nlohmann::json save_private_message(nlohmann::json &root, const PrivateMessage &message);
+        //nlohmann::json save_thread_message(nlohmann::json &root, const Message &message);
+
+        //for load
+        void restore_teams(nlohmann::json &root);
+        void restore_channels(nlohmann::json &root);
+        void restore_threads(nlohmann::json &root);
+
+        void link_teams();
+        void link_channels();
+        //((no threads, cus they don't have sub resources))
+
+        void restore_users(nlohmann::json &root);
 
 
     public:
@@ -54,7 +77,7 @@ class Server
 
         std::unordered_map<int, Connexion> _clients; //keyed by control fd
 
-        std::unordered_map<std::string, UserSession> _users_by_uuid;
+        std::unordered_map<std::string, std::shared_ptr<UserSession>> _users_by_uuid;
 
         std::unordered_map<std::string, std::string> _uuid_by_name; //probs gonna delete this one
 
@@ -66,8 +89,8 @@ class Server
         void remove_client(int client_fd);
         //void send_reply(int fd, int code, const std::string& message);
 
-        UserSession *find_user_by_uuid(const std::string &uuid);
-        UserSession &get_or_create_user_by_name(const std::string &name);
+        std::shared_ptr<UserSession> find_user_by_uuid(const std::string &uuid);
+        std::shared_ptr<UserSession> get_or_create_user_by_name(const std::string &name);
         static std::string generate_uuid_string();
         void load_state();
         void save_state();

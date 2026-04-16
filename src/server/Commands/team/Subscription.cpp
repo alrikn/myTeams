@@ -28,15 +28,15 @@ void handle_SUBSCRIBE(Server &server, Connexion &client, std::vector<std::string
         return;
     }
     //check if client already belongs to the team
-    for (const auto& t : client.session.teams) {
+    for (const auto& t : client.session->teams) {
         if (t->get_uuid_str() == team_uuid) {
             client.send_reply(ALREADY_EXIST, "Already subscribed to this team");
             return;
         }
     }
-    client.session.teams.push_back(team->second);
-    //client.session.team_uuids.push_back(team_uuid);
-    client.send_reply(SUBSCRIBE_SUCCESS, client.session.uuid_str + "|" + team_uuid);
+    client.session->teams.push_back(team->second);
+    //client.session->team_uuids.push_back(team_uuid);
+    client.send_reply(SUBSCRIBE_SUCCESS, client.session->uuid_str + "|" + team_uuid);
 }
 
 void handle_UNSUBSCRIBE(Server &server, Connexion &client, std::vector<std::string> &args)
@@ -48,10 +48,10 @@ void handle_UNSUBSCRIBE(Server &server, Connexion &client, std::vector<std::stri
     std::string team_uuid = args[0];
     //check that cleint belongs to the team
     bool found = false;
-    for (size_t i = 0; i < client.session.teams.size(); i++) {
-        if (client.session.teams[i]->get_uuid_str() == team_uuid) {
-            client.session.teams.erase(client.session.teams.begin() + i);
-            //client.session.team_uuids.erase(client.session.team_uuids.begin() + i);
+    for (size_t i = 0; i < client.session->teams.size(); i++) {
+        if (client.session->teams[i]->get_uuid_str() == team_uuid) {
+            client.session->teams.erase(client.session->teams.begin() + i);
+            //client.session->team_uuids.erase(client.session->team_uuids.begin() + i);
             found = true;
             break;
         }
@@ -61,12 +61,12 @@ void handle_UNSUBSCRIBE(Server &server, Connexion &client, std::vector<std::stri
         client.send_reply(UNKNOWN_TEAM, team_uuid);
         return;
     }
-    client.send_reply(UNSUBSCRIBE_SUCCESS, client.session.uuid_str + "|" + team_uuid);
+    client.send_reply(UNSUBSCRIBE_SUCCESS, client.session->uuid_str + "|" + team_uuid);
 }
 
 void print_teams_subscribed(Connexion &client)
 {
-    for (const auto& team_ptr : client.session.teams) {
+    for (const auto& team_ptr : client.session->teams) {
         if (!team_ptr)
             continue;
         std::string team_uuid = team_ptr->get_uuid_str();
@@ -92,14 +92,14 @@ void print_users_subscribed(Server &server, const std::string& team_uuid, Connex
     //now we go look for every client to see if they are subscribed to this team
     //debug, print _users_by_uuid
     for (const auto& pair : server._users_by_uuid) {
-        const UserSession &user = pair.second;
-        for (const auto& t : user.teams) {
+        const std::shared_ptr<UserSession> user = pair.second;
+        for (const auto& t : user->teams) {
             std::string t_uuid = t->get_uuid_str();
             if (t_uuid == team_uuid) {
-                if (user.logged_in) {
-                    client.send_reply(SUBSCRIBED_USERS_DISPLAY, user.uuid_str + "|" + user.username + "|1");
+                if (user->logged_in) {
+                    client.send_reply(SUBSCRIBED_USERS_DISPLAY, user->uuid_str + "|" + user->username + "|1");
                 } else {
-                    client.send_reply(SUBSCRIBED_USERS_DISPLAY, user.uuid_str + "|" + user.username + "|0");
+                    client.send_reply(SUBSCRIBED_USERS_DISPLAY, user->uuid_str + "|" + user->username + "|0");
                 }
                 break;
             }

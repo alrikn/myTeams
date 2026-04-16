@@ -23,7 +23,7 @@ bool change_to_team_context(Connexion *client, Server *server, const std::string
     }
     //check if the user is part of the team
     bool is_member = false;
-    for (const auto& team : client->session.teams) {
+    for (const auto& team : client->session->teams) {
         if (team->get_uuid_str() == team_uuid) {
             is_member = true;
             break;
@@ -34,13 +34,13 @@ bool change_to_team_context(Connexion *client, Server *server, const std::string
         return false;
     }
     std::shared_ptr<IPlace> team = team_it->second;
-    client->session.current_place = team;
-    client->send_reply(USE_SUCCESS, "Context changed to team: " + client->session.current_place->get_name());
+    client->session->current_place = team;
+    client->send_reply(USE_SUCCESS, "Context changed to team: " + client->session->current_place->get_name());
     return true;
 }
 
 bool change_context_to_child(Connexion* client, const std::string& uuid, const std::string& uuid_str) {
-    auto sub_places = client->session.current_place->get_sub_places();
+    auto sub_places = client->session->current_place->get_sub_places();
 
     auto it = std::find_if(sub_places.begin(), sub_places.end(),
         [&](const auto& p) {
@@ -50,16 +50,16 @@ bool change_context_to_child(Connexion* client, const std::string& uuid, const s
     if (it == sub_places.end()) {
         int error_code = FAILURE;
 
-        if (client->session.current_place->get_type() == TYPE::TEAM)
+        if (client->session->current_place->get_type() == TYPE::TEAM)
             error_code = UNKNOWN_CHANNEL;
-        else if (client->session.current_place->get_type() == TYPE::CHANNEL)
+        else if (client->session->current_place->get_type() == TYPE::CHANNEL)
             error_code = UNKNOWN_THREAD;
         client->send_reply(error_code, uuid);
         return false;
     }
 
-    client->session.current_place = *it;
-    client->send_reply(USE_SUCCESS, "Context changed to " + uuid_str + ": " + client->session.current_place->get_name());
+    client->session->current_place = *it;
+    client->send_reply(USE_SUCCESS, "Context changed to " + uuid_str + ": " + client->session->current_place->get_name());
 
     return true;
 }
@@ -68,7 +68,7 @@ void handle_USE(Server &server, Connexion &client, std::vector<std::string>& arg
 {
 
     if (args.empty()) {
-        client.session.current_place = nullptr;
+        client.session->current_place = nullptr;
         client.send_reply(USE_SUCCESS, "Context reset to root.");
         return;
     }
@@ -86,21 +86,21 @@ void handle_USE(Server &server, Connexion &client, std::vector<std::string>& arg
     size_t i = 0;
 
     // TEAM
-    if (!client.session.current_place) {
+    if (!client.session->current_place) {
         if (!change_to_team_context(&client, &server, args[i++]))
             return;
     }
 
     // CHANNEL
     if (i < args.size() &&
-        client.session.current_place->get_type() == TYPE::TEAM) {
+        client.session->current_place->get_type() == TYPE::TEAM) {
         if (!change_context_to_child(&client, args[i++], "channel"))
             return;
     }
 
     // THREAD
     if (i < args.size() &&
-        client.session.current_place->get_type() == TYPE::CHANNEL) {
+        client.session->current_place->get_type() == TYPE::CHANNEL) {
         if (!change_context_to_child(&client, args[i++], "thread"))
             return;
     }
