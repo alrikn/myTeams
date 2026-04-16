@@ -5,10 +5,12 @@
 ** load_state
 */
 
+#include "ClientManager.hpp"
 #include "Server.hpp"
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -203,7 +205,41 @@ void Server::restore_users(json &root)
         return;
 
     for (const auto &user_json : root["users"]) {
+        std::vector<std::string> team_uuids = read_string_array(user_json, "team_uuids"); //all the teams that the user belongs to
+        std::string uuid_str = user_json.value("uuid", std::string{});
+        std::string username = user_json.value("username", std::string{});
+        auto private_messages_json = user_json.value("private_messages", json::array());
+        if (uuid_str.empty() || username.empty())
+            continue;
+        std::shared_ptr<UserSession> user = std::make_shared<UserSession>();
+        user->uuid_str = uuid_str;
+        load_uuid(user->uuid, uuid_str);
+        user->username = username;
+        user->logged_in = false; //users are always loaded as logged out
+        user->current_place = nullptr;
+        user->teams = {};
+        for (const auto &team_uuid : team_uuids) {
+            if (_teams_by_uuid.count(team_uuid)) {
+                user->teams.push_back(_teams_by_uuid.at(team_uuid));
+            }
+        }
+        _users_by_uuid[uuid_str] = user;
+        _uuid_by_name[username] = uuid_str;
+        server_event_user_loaded(uuid_str.c_str(), username.c_str());
 
+        //now for the hard part: the private messages.
+
+        for (const auto &conversation_json : private_messages_json) {
+            for (auto it = conversation_json.begin(); it != conversation_json.end(); it++) {
+                std::string other_uuid = it.key();
+                const json &messages_json = it.value();
+                for (const auto &message_json : messages_json) {
+
+                    PrivateMessage message = deserialize_private_message(message_json);
+                    user->private_messages[other_uuid].push_back(message);
+                }
+            }
+        }
     }
 }
 
@@ -223,7 +259,7 @@ void Server::load_state()
     try {
         in >> root;
     } catch (const std::exception &e) {
-        std::cerr << "failed to parse save file: " << e.what() << std::endl;
+        std::cout << "failed to parse save file: " << e.what() << std::endl;
         return;
     }
 
@@ -245,7 +281,7 @@ void Server::load_state()
     link_channels();
 
 
-
+    restore_users(root);
 
 
     //TODO: delete this unholy mess

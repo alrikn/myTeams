@@ -239,7 +239,7 @@ void Server::save_state()
     std::ofstream out(tmp_path, std::ios::trunc);
 
     if (!out.is_open()) {
-        std::cerr << "failed to open save file for writing: " << tmp_path << std::endl;
+        std::cout << "failed to open save file for writing: " << tmp_path << std::endl;
         return;
     }
 
@@ -255,7 +255,7 @@ void Server::save_state()
     }
 
     if (ec) {
-        std::cerr << "failed to finalize save file: " << ec.message() << std::endl;
+        std::cout << "failed to finalize save file: " << ec.message() << std::endl;
         std::filesystem::remove(tmp_path, ec);
     }
 }
