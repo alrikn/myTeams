@@ -7,15 +7,15 @@
 
 #include "ClientManager.hpp"
 #include <cstring>
-#include <filesystem>
 #include <iostream>
+#include <sstream>
 #include <unistd.h>
 
 Connexion::~Connexion()
 {
     std::cout << "client = \"" << username << "\" has disconnected" << std::endl;
-    send_reply(221, "Service closing control connection.");
-    close(control_fd);
+    if (control_fd >= 0)
+        close(control_fd);
 }
 
 void Connexion::send_reply(int code, const std::string &message)

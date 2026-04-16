@@ -1,6 +1,6 @@
 /*
 ** EPITECH PROJECT, 2026
-** personal_teams
+** my_teams
 ** File description:
 ** TeamCommands
 */
@@ -12,7 +12,7 @@
 #include "base_64.hpp"
 
 extern "C" {
-    #include "../libs/myteams/logging_server.h"
+    #include "../../../../libs/myteams/logging_server.h"
 }
 
 void create_team(Server &server, Connexion &client, std::vector<std::string>& args)

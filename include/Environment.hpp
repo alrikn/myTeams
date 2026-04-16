@@ -1,6 +1,6 @@
 /*
 ** EPITECH PROJECT, 2026
-** personal_teams
+** my_teams
 ** File description:
 ** Environment
 */
@@ -73,6 +73,7 @@ class APlace : public IPlace {
         virtual std::vector<std::string> get_sub_uuids() const override;
         virtual std::vector<std::shared_ptr<IPlace>> get_sub_places() const override;
         virtual bool append_sub_places(std::shared_ptr<IPlace> sub_place) override;
+        bool link_sub_place_runtime(std::shared_ptr<IPlace> sub_place);
         virtual bool append_message(const Message& message) override; //will only do smth for threads, for teams and channels it will return false
         virtual std::vector<Message> get_messages() const override; //will only do smth for threads, for teams and channels it will return empty vector
         virtual std::string get_name() const override;

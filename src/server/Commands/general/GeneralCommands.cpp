@@ -1,17 +1,13 @@
 /*
 ** EPITECH PROJECT, 2026
-** personal_teams
+** my_teams
 ** File description:
 ** GeneralCommands
 */
 
 #include "Command.hpp"
 #include "ClientManager.hpp"
-#include "Parser.hpp"
 #include "Server.hpp"
-extern "C" {
-    #include "../libs/myteams/logging_server.h"
-}
 
 void handle_HELP(Server &server, Connexion &client, std::vector<std::string>& args)
 {

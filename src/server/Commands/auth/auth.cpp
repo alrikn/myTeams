@@ -1,16 +1,15 @@
 /*
 ** EPITECH PROJECT, 2026
-** personal_teams
+** my_teams
 ** File description:
 ** auth
 */
 
 #include "Command.hpp"
 #include "ClientManager.hpp"
-#include "Parser.hpp"
 #include "Server.hpp"
 extern "C" {
-    #include "../libs/myteams/logging_server.h"
+    #include "../../../../libs/myteams/logging_server.h"
 }
 
 void handle_LOGIN(Server &server, Connexion &client, std::vector<std::string>& args)
@@ -40,6 +39,10 @@ void handle_LOGOUT(Server &server, Connexion &client, std::vector<std::string>& 
         client.send_reply(530, "User not logged in.");
         return;
     }
+
+    if (UserSession *user = server.find_user_by_uuid(client.session.uuid_str); user)
+        user->logged_in = false;
+
     server_event_user_logged_out(client.session.uuid_str.c_str());
     client.session.logged_in = false;
     client.logged_in = false;
