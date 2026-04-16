@@ -103,7 +103,7 @@ json Server::save_user_session(json &root, const UserSession &session)
     user_json["uuid"] = session.uuid_str;
     user_json["username"] = session.username;
     user_json["team_uuids"] = json::array();
-    user_json["private_messages"] = json::object();
+    user_json["private_messages"] = json::array();
 
     std::vector<std::string> team_uuids;
     for (const auto &team_ptr : session.teams) {
@@ -134,7 +134,7 @@ void Server::save_state()
     root["teams"] = json::array();
     root["channels"] = json::array();
     root["threads"] = json::array();
-    root["private_messages"] = json::array();
+    //root["private_messages"] = json::array();
     root["thread_messages"] = json::array();
 
     //now we move on to filling the structure

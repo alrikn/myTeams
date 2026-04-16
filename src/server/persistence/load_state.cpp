@@ -77,6 +77,102 @@ namespace {
     }
 }
 
+void Server::restore_teams(json &root)
+{
+    if (!root.contains("teams") || !root["teams"].is_array())
+        return;
+
+    for (const auto &team_json : root["teams"]) {
+        const std::string team_uuid = team_json.value("uuid", std::string{});
+        const std::string author_uuid = team_json.value("author_uuid", std::string{});
+        const time_t timestamp = team_json.value("timestamp", static_cast<time_t>(0));
+        const std::string name = team_json.value("name", std::string{});
+        const std::string description = team_json.value("description", std::string{});
+        const std::vector<std::string> channel_uuids = read_string_array(team_json, "channel_uuids"); //all the channels
+
+        if (team_uuid.empty())
+            continue;
+
+        auto team = std::make_shared<Team>(
+            name,
+            description,
+            author_uuid,
+            timestamp
+        );
+
+        // restore id + child uuid refs (uuid refs are source of truth)
+        team->set_uuid_str(team_uuid);
+        team->set_timestamp(timestamp);
+        for (const auto &channel_uuid : channel_uuids)
+            team->append_uuid(channel_uuid);
+        _teams_by_uuid[team_uuid] = team;
+    }
+}
+
+void Server::restore_channels(json &root)
+{
+    if (!root.contains("channels") || !root["channels"].is_array())
+        return;
+
+    for (const auto &channel_json : root["channels"]) {
+        const std::string channel_uuid = channel_json.value("uuid", std::string{});
+        const std::string author_uuid = channel_json.value("author_uuid", std::string{});
+        const time_t timestamp = channel_json.value("timestamp", static_cast<time_t>(0));
+        const std::string name = channel_json.value("name", std::string{});
+        const std::string description = channel_json.value("description", std::string{});
+        const std::vector<std::string> thread_uuids = read_string_array(channel_json, "thread_uuids"); //all the threads
+
+        if (channel_uuid.empty())
+            continue;
+
+        auto channel = std::make_shared<Channel>(
+            name,
+            description,
+            author_uuid,
+            timestamp
+        );
+
+        // restore id + child uuid refs only; runtime links come later
+        channel->set_uuid_str(channel_uuid);
+        channel->set_timestamp(timestamp);
+        for (const auto &thread_uuid : thread_uuids)
+            channel->append_uuid(thread_uuid);
+        _channels_by_uuid[channel_uuid] = channel;
+    }
+}
+
+void Server::restore_threads(json &root)
+{
+    if (!root.contains("threads") || !root["threads"].is_array())
+        return;
+
+    for (const auto &thread_json : root["threads"]) {
+        const std::string thread_uuid = thread_json.value("uuid", std::string{});
+        const std::string author_uuid = thread_json.value("author_uuid", std::string{});
+        const time_t timestamp = thread_json.value("timestamp", static_cast<time_t>(0));
+        const std::string name = thread_json.value("name", std::string{});
+        const std::string description = thread_json.value("description", std::string{});
+        const std::vector<std::string> comment_uuids = read_string_array(thread_json, "comment_uuids"); //all the comments
+
+        if (thread_uuid.empty())
+            continue;
+
+        auto thread = std::make_shared<Thread>(
+            name,
+            description,
+            author_uuid,
+            timestamp
+        );
+
+        // restore id + child uuid refs only; runtime links come later
+        thread->set_uuid_str(thread_uuid);
+        thread->set_timestamp(timestamp);
+        for (const auto &comment_uuid : comment_uuids)
+            thread->append_uuid(comment_uuid);
+        _threads_by_uuid[thread_uuid] = thread;
+    }
+}
+
 void Server::load_state()
 {
     const std::filesystem::path path = save_file_path();
@@ -104,6 +200,18 @@ void Server::load_state()
     _channels_by_uuid.clear();
     _threads_by_uuid.clear();
 
+    //and now we rebuild everything
+
+    restore_teams(root);
+    restore_channels(root);
+    restore_threads(root);
+
+
+
+
+
+    //TODO: delete this unholy mess
+    /*
     // convos are mirrored in both users's maps: keep 1copy in global history
     std::unordered_set<std::string> seen_private_messages;
     
@@ -304,4 +412,5 @@ void Server::load_state()
             }
         }
     }
+    */
 }

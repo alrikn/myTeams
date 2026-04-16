@@ -60,10 +60,10 @@ class Server
         //nlohmann::json save_thread_message(nlohmann::json &root, const Message &message);
 
         //for load
-        void restore_teams();
-        void restore_channels();
-        void restore_threads();
-        void restore_users();
+        void restore_teams(nlohmann::json &root);
+        void restore_channels(nlohmann::json &root);
+        void restore_threads(nlohmann::json &root);
+        void restore_users(nlohmann::json &root);
 
 
     public:
