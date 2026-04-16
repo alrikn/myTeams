@@ -12,5 +12,5 @@
 - [x] logout appears twice. i thought i fixed this
 - [ ] login does not preoperly set the logged_in value apparently (according to /info)
 - [ ] SUCCESS_RESPONSE 208 (SUBSCRIBED_DISPLAY) is completely wrong and tries to do 2 things at once. we need to fix it.
-- [ ] send_reply adds a space between the command and the first argument
+- [x] send_reply adds a space between the command and the first argument
 - [ ] when i try to print anything in the cli, the first byte of the cout is lost. i have no idea why this happening and i've been looking for 3 hours.

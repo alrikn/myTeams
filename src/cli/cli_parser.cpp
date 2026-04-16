@@ -76,6 +76,8 @@ Response parse_response(const std::string &line)
     std::istringstream iss(line);
     Response res;
     iss >> res.code;
+    //now we push the first space out of the way (cus after we take | as separators)
+    iss.ignore(1); //skip first char
 
     std::string lines_str;
     //we parse every line until we reach the end of the response
