@@ -9,6 +9,7 @@
     #define INCLUDED_SERVER_HPP
 
 #include "ClientManager.hpp"
+#include <memory>
 #include <netinet/in.h>
 #include <string>
 #include <sys/poll.h>
@@ -16,6 +17,8 @@
 #include <vector>
 #include "Command.hpp"
 #include "Environment.hpp"
+#include "json.hpp"
+
 
 
 class UserSession; //forward declare
@@ -45,7 +48,22 @@ class Server
         void socket_listen(int server_fd);
         sockaddr_in bind_socket(int port, int server_fd);
         int create_server_socket();
-        void sync_active_sessions_to_registry();
+        //void sync_active_sessions_to_registry();
+
+
+        /* thi part covers the save system*/
+        nlohmann::json save_user_session(nlohmann::json &root, const UserSession &session);
+        nlohmann::json save_team(nlohmann::json &root,  std::shared_ptr<Team> team);
+        nlohmann::json save_channel(nlohmann::json &root, std::shared_ptr<Channel> channel);
+        nlohmann::json save_thread(nlohmann::json &root, std::shared_ptr<Thread> thread);
+        //nlohmann::json save_private_message(nlohmann::json &root, const PrivateMessage &message);
+        //nlohmann::json save_thread_message(nlohmann::json &root, const Message &message);
+
+        //for load
+        void restore_teams();
+        void restore_channels();
+        void restore_threads();
+        void restore_users();
 
 
     public:
