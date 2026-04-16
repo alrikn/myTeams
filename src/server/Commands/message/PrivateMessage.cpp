@@ -11,6 +11,7 @@
 #include "Map.hpp"
 #include "Parser.hpp"
 #include "Server.hpp"
+#include "ServerEvents.hpp"
 extern "C" {
     #include "../../../../libs/myteams/logging_server.h"
 }
@@ -43,6 +44,8 @@ void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& ar
 
     server_event_private_message_sended(pm.sender_uuid.data(), pm.receiver_uuid.data(), pm.body.c_str());
     client.send_reply(SEND_SUCCESS, "Message sent to " + receiver_uuid + ".");
+
+    dispatch_private_message_event(server, receiver->uuid_str, pm.sender_uuid, pm.body);
 
     receiver->private_messages[pm.sender_uuid].push_back(pm);
     sender->private_messages[pm.receiver_uuid].push_back(pm);
