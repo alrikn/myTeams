@@ -60,20 +60,20 @@ void Server::sync_active_sessions_to_registry()
         registry_user->username = client.session.username;
 
         // always rebuild memberships from runtime team pointers so new joins are never missed :)))
-        registry_user->team_uuids.clear();
-        {
-            std::unordered_set<std::string> seen_team_uuids;
-
-            for (const auto &team_ptr : client.session.teams) {
-                if (!team_ptr)
-                    continue;
-
-                const std::string team_uuid = team_ptr->get_uuid_str();
-                if (seen_team_uuids.insert(team_uuid).second)
-                    registry_user->team_uuids.push_back(team_uuid);
-            }
-        }
-
+        //registry_user->team_uuids.clear();
+        //{
+        //    std::unordered_set<std::string> seen_team_uuids;
+//
+        //    for (const auto &team_ptr : client.session.teams) {
+        //        if (!team_ptr)
+        //            continue;
+//
+        //        const std::string team_uuid = team_ptr->get_uuid_str();
+        //        if (seen_team_uuids.insert(team_uuid).second)
+        //            registry_user->team_uuids.push_back(team_uuid);
+        //    }
+        //}
+//
         registry_user->teams = client.session.teams;
         registry_user->private_messages = client.session.private_messages;
         registry_user->logged_in = true;
@@ -88,19 +88,19 @@ void Server::remove_client(int client_fd)
         if (session) {
             session->username = client_it->second.session.username;
 
-            session->team_uuids.clear();
-            {
-                std::unordered_set<std::string> seen_team_uuids;
-
-                for (const auto &team_ptr : client_it->second.session.teams) {
-                    if (!team_ptr)
-                        continue;
-
-                    const std::string team_uuid = team_ptr->get_uuid_str();
-                    if (seen_team_uuids.insert(team_uuid).second)
-                        session->team_uuids.push_back(team_uuid);
-                }
-            }
+            //session->team_uuids.clear();
+            //{
+            //    std::unordered_set<std::string> seen_team_uuids;
+//
+            //    for (const auto &team_ptr : client_it->second.session.teams) {
+            //        if (!team_ptr)
+            //            continue;
+//
+            //        const std::string team_uuid = team_ptr->get_uuid_str();
+            //        if (seen_team_uuids.insert(team_uuid).second)
+            //            session->team_uuids.push_back(team_uuid);
+            //    }
+            //}
 
             session->teams = client_it->second.session.teams;
             session->private_messages = client_it->second.session.private_messages;

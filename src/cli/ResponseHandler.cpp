@@ -23,7 +23,8 @@ void init_response_handlers()
     response_handlers[SEND_SUCCESS] = send_success;
     response_handlers[MESSAGES_DISPLAY] = messages_display;
     response_handlers[SUBSCRIBE_SUCCESS] = subscribe_success;
-    response_handlers[SUBSCRIBED_DISPLAY] = subscribed_display;
+    response_handlers[SUBSCRIBED_TEAMS_DISPLAY] = subscribed_teams_display;
+    response_handlers[SUBSCRIBED_USERS_DISPLAY] = subscribed_users_display;
     response_handlers[UNSUBSCRIBE_SUCCESS] = unsubscribe_success;
     response_handlers[USE_SUCCESS] = use_success;
     response_handlers[TEAM_CREATED] = team_created;
@@ -69,7 +70,7 @@ bool check_correct_arg_number(const Response& res)
     for (const auto& line : res.lines) {
         if (expected_args != -1 && line.args.size() != (size_t)expected_args) {
             std::cout << "Invalid number of arguments for response code " << res.code << " on line " << i << ": expected " << expected_args << ", got " << line.args.size() << std::endl;
-            std::cout << "DEBUG123 Raw line: \"" << line.raw << "\"" << std::endl;
+            std::cout << "DEBUG123 Raw line: \"" << line.raw << "\"" << std::endl; //delete this when find da bug
             return false;
         }
         i++;

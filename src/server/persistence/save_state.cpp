@@ -52,7 +52,13 @@ void Server::save_state()
 
         user_json["uuid"] = uuid;
         user_json["username"] = user.username;
-        user_json["team_uuids"] = user.team_uuids;
+        std::vector<std::string> team_uuids;
+        for (const auto &team_ptr : user.teams) {
+            if (!team_ptr)
+                continue;
+            team_uuids.push_back(team_ptr->get_uuid_str());
+        }
+        user_json["team_uuids"] = team_uuids;
 
         user_json["private_messages"] = json::array();
         for (const auto &[other_uuid, messages] : user.private_messages) {

@@ -173,25 +173,26 @@ enum SUCCESS_VALUES {
     SEND_SUCCESS                = 205, // private message sent successfully
     MESSAGES_DISPLAY            = 206, // display private messages
     SUBSCRIBE_SUCCESS           = 207, // subscribe success
-    SUBSCRIBED_DISPLAY          = 208, // display subscribed teams / users //TODO: FIX THIS ONE
-    UNSUBSCRIBE_SUCCESS         = 209, // unsubscribe success
+    SUBSCRIBED_TEAMS_DISPLAY    = 208, // display all teams that a user is subscribed to
+    SUBSCRIBED_USERS_DISPLAY    = 209, // display all users subscribed to a team
+    UNSUBSCRIBE_SUCCESS         = 210, // unsubscribe success
 
-    USE_SUCCESS                 = 210, // context changed successfully
+    USE_SUCCESS                 = 211, // context changed successfully
 
-    TEAM_CREATED                = 211, // team created successfully
-    CHANNEL_CREATED             = 212, // channel created successfully
-    THREAD_CREATED              = 213, // thread created successfully
-    REPLY_CREATED               = 214, // reply created successfully
+    TEAM_CREATED                = 212, // team created successfully
+    CHANNEL_CREATED             = 213, // channel created successfully
+    THREAD_CREATED              = 214, // thread created successfully
+    REPLY_CREATED               = 215, // reply created successfully
 
-    TEAMS_DISPLAY               = 215, // display teams
-    CHANNELS_DISPLAY            = 216, // display channels
-    THREADS_DISPLAY             = 217, // display threads
-    REPLIES_DISPLAY             = 218, // display replies
+    TEAMS_DISPLAY               = 216, // display teams
+    CHANNELS_DISPLAY            = 217, // display channels
+    THREADS_DISPLAY             = 218, // display threads
+    REPLIES_DISPLAY             = 219, // display replies
 
-    INFO_USER_DISPLAY           = 219, // display user info
-    INFO_TEAM_DISPLAY           = 220, // display team info
-    INFO_CHANNEL_DISPLAY        = 221, // display channel info
-    INFO_THREAD_DISPLAY         = 222, // display thread info
+    INFO_USER_DISPLAY           = 220, // display user info
+    INFO_TEAM_DISPLAY           = 221, // display team info
+    INFO_CHANNEL_DISPLAY        = 222, // display channel info
+    INFO_THREAD_DISPLAY         = 223, // display thread info
 
     //only concerns other user
     EVENT_PRIV_MESSAGE_RECV     = 300, // event for private message reception
@@ -217,7 +218,8 @@ static const std::unordered_map<int, int> code_args_map = {
     {SEND_SUCCESS, -1},
     {MESSAGES_DISPLAY, 3},
     {SUBSCRIBE_SUCCESS, 2},
-    {SUBSCRIBED_DISPLAY, 2},
+    {SUBSCRIBED_TEAMS_DISPLAY, 3},
+    {SUBSCRIBED_USERS_DISPLAY, 3},
     {UNSUBSCRIBE_SUCCESS, 2},
     {USE_SUCCESS, -1},
     {TEAM_CREATED, 3},

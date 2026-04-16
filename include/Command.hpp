@@ -50,6 +50,9 @@ void handle_USERS(Server &server, Connexion &client, std::vector<std::string>& a
 void handle_INFO(Server &server, Connexion &client, std::vector<std::string>& args); //show help
 void handle_USE(Server &server, Connexion &client, std::vector<std::string>& args); //show help
 void handle_LIST(Server &server, Connexion &client, std::vector<std::string>& args); //show help
+void handle_SUBSCRIBE(Server &server, Connexion &client, std::vector<std::string>& args); //show help
+void handle_SUBSCRIBED(Server &server, Connexion &client, std::vector<std::string>& args); //this one is fucked for now. first we need to fix the protocol
+void handle_UNSUBSCRIBE(Server &server, Connexion &client, std::vector<std::string>& args); //show help
 
 using Handler = void (*)(Server&, Connexion&, std::vector<std::string>& args);
 
@@ -65,6 +68,9 @@ static const std::unordered_map<Cmd, Handler> handlers = {
     {Cmd::INFO, handle_INFO},
     {Cmd::USE, handle_USE},
     {Cmd::LIST, handle_LIST},
+    {Cmd::SUBSCRIBE, handle_SUBSCRIBE},
+    {Cmd::SUBSCRIBED, handle_SUBSCRIBED},
+    {Cmd::UNSUBSCRIBE, handle_UNSUBSCRIBE},
 };
 
 
