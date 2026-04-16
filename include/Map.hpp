@@ -50,6 +50,40 @@ const std::unordered_map<std::string, Cmd> cmd_map = {
     //{Cmd::UNKNOWN, "UNKNOWN"}, if not in list we'll return unknown
 };
 
+const std::unordered_map<std::string, Cmd> str_to_cmd = {
+    {"HELP", Cmd::HELP},
+    {"LOGIN", Cmd::LOGIN},
+    {"LOGOUT", Cmd::LOGOUT},
+    {"USERS", Cmd::USERS},
+    {"USER", Cmd::USER},
+    {"SEND", Cmd::SEND},
+    {"MESSAGES", Cmd::MESSAGES},
+    {"SUBSCRIBE", Cmd::SUBSCRIBE},
+    {"SUBSCRIBED", Cmd::SUBSCRIBED},
+    {"UNSUBSCRIBE", Cmd::UNSUBSCRIBE},
+    {"USE", Cmd::USE},
+    {"CREATE", Cmd::CREATE},
+    {"LIST", Cmd::LIST},
+    {"INFO", Cmd::INFO},
+};
+
+const std::unordered_map<Cmd, std::string> cmd_to_str = {
+    {Cmd::HELP, "HELP"},
+    {Cmd::LOGIN, "LOGIN"},
+    {Cmd::LOGOUT, "LOGOUT"},
+    {Cmd::USERS, "USERS"},
+    {Cmd::USER, "USER"},
+    {Cmd::SEND, "SEND"},
+    {Cmd::MESSAGES, "MESSAGES"},
+    {Cmd::SUBSCRIBE, "SUBSCRIBE"},
+    {Cmd::SUBSCRIBED, "SUBSCRIBED"},
+    {Cmd::UNSUBSCRIBE, "UNSUBSCRIBE"},
+    {Cmd::USE, "USE"},
+    {Cmd::CREATE, "CREATE"},
+    {Cmd::LIST, "LIST"},
+    {Cmd::INFO, "INFO"},
+};
+
 /* I don't yet knwo what goes on with help
 const std::unordered_map<std::string, std::string> help_map = {
     {"USER", "The USER command is for identifying the user\n"},
@@ -107,6 +141,114 @@ static const std::unordered_map<Cmd, bool> login_map = {
     {Cmd::LIST, true},
     {Cmd::INFO, true},
     //{Cmd::UNKNOWN, "UNKNOWN"}, if not in list we'll return unknown
+};
+
+//we now need to ddecide how the server communicates with the cli
+
+//here are the possible error values for the handlers
+enum ERROR_VALUES {
+    FAILURE = 400,
+    NEEDS_LOGIN = 401,
+    INVALID_COMMAND = 404,
+    INVALID_ARGUMENTS = 405,
+    ALREADY_EXIST = 409,
+    UNKNOWN_USER = 410,
+    UNKNOWN_TEAM = 411,
+    UNKNOWN_CHANNEL = 412,
+    UNKNOWN_THREAD = 413,
+    UNKNOWN_MESSAGE = 414,
+    COMMAND_NOT_IMPLEMENTED = 501,
+};
+
+
+enum SUCCESS_VALUES {
+    DEFAULT_SUCCESS             = 200, // display whatever the server returns without a specific message
+    //This is an event and every body should receive it
+    LOGIN_SUCCESS               = 201, // display a message confirming the login and showing the user uuid
+    //this is also an event and everybody should receive it
+    LOGOUT_SUCCESS              = 202, // display a message confirming the logout
+    USERS_DISPLAY               = 203, // display the list of users
+    USER_DISPLAY                = 204, // display one user
+
+    SEND_SUCCESS                = 205, // private message sent successfully
+    MESSAGES_DISPLAY            = 206, // display private messages
+    SUBSCRIBE_SUCCESS           = 207, // subscribe success
+    SUBSCRIBED_DISPLAY          = 208, // display subscribed teams / users //TODO: FIX THIS ONE
+    UNSUBSCRIBE_SUCCESS         = 209, // unsubscribe success
+
+    USE_SUCCESS                 = 210, // context changed successfully
+
+    TEAM_CREATED                = 211, // team created successfully
+    CHANNEL_CREATED             = 212, // channel created successfully
+    THREAD_CREATED              = 213, // thread created successfully
+    REPLY_CREATED               = 214, // reply created successfully
+
+    TEAMS_DISPLAY               = 215, // display teams
+    CHANNELS_DISPLAY            = 216, // display channels
+    THREADS_DISPLAY             = 217, // display threads
+    REPLIES_DISPLAY             = 218, // display replies
+
+    INFO_USER_DISPLAY           = 219, // display user info
+    INFO_TEAM_DISPLAY           = 220, // display team info
+    INFO_CHANNEL_DISPLAY        = 221, // display channel info
+    INFO_THREAD_DISPLAY         = 222, // display thread info
+
+    //only concerns other user
+    EVENT_PRIV_MESSAGE_RECV     = 300, // event for private message reception
+    //events are smth that every member of a team should receive
+    EVENT_THREAD_REPLY_CREATED  = 301, // event for thread reply creation
+    EVENT_TEAM_CREATED          = 302, // event for team creation
+    EVENT_CHANNEL_CREATED       = 303, // event for channel creation
+    EVENT_THREAD_CREATED        = 304, // event for thread creation
+};
+
+//now every value has a very specific meaning, and the cli calls the corresponding logging function based of the value returned by the handler.
+//we need to make sure each handler returns the correct number of arguments
+
+//-1 means there can be 1 or more, we don't care. anything else is a precise number
+//be careful, this has nothing to do with the number of lines. each func should handle that by itself
+static const std::unordered_map<int, int> code_args_map = {
+    //success
+    {DEFAULT_SUCCESS, -1},
+    {LOGIN_SUCCESS, 2},
+    {LOGOUT_SUCCESS, 2},
+    {USERS_DISPLAY, 3},
+    {USER_DISPLAY, 3},
+    {SEND_SUCCESS, -1},
+    {MESSAGES_DISPLAY, 3},
+    {SUBSCRIBE_SUCCESS, 2},
+    {SUBSCRIBED_DISPLAY, 2},
+    {UNSUBSCRIBE_SUCCESS, 2},
+    {USE_SUCCESS, -1},
+    {TEAM_CREATED, 3},
+    {CHANNEL_CREATED, 3},
+    {THREAD_CREATED, 5},
+    {REPLY_CREATED, 4},
+    {TEAMS_DISPLAY, 3},
+    {CHANNELS_DISPLAY, 3},
+    {THREADS_DISPLAY, 5},
+    {REPLIES_DISPLAY, 4},
+    {INFO_USER_DISPLAY, 3},
+    {INFO_TEAM_DISPLAY, 3},
+    {INFO_CHANNEL_DISPLAY, 3},
+    {INFO_THREAD_DISPLAY, 5},
+    {EVENT_PRIV_MESSAGE_RECV, 2},
+    {EVENT_THREAD_REPLY_CREATED, 4},
+    {EVENT_TEAM_CREATED, 3},
+    {EVENT_CHANNEL_CREATED, 3},
+    {EVENT_THREAD_CREATED, 5},
+    //errors
+    {FAILURE, -1},
+    {UNKNOWN_USER, 1},
+    {NEEDS_LOGIN, -1},
+    {INVALID_COMMAND, -1},
+    {INVALID_ARGUMENTS, -1},
+    {ALREADY_EXIST, -1},
+    {UNKNOWN_TEAM, 1},
+    {UNKNOWN_CHANNEL, 1},
+    {UNKNOWN_THREAD, 1},
+    {UNKNOWN_MESSAGE, 1},
+    {COMMAND_NOT_IMPLEMENTED, -1},
 };
 
 #endif

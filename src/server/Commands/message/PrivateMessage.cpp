@@ -8,6 +8,8 @@
 #include "Command.hpp"
 
 #include "ClientManager.hpp"
+#include "Map.hpp"
+#include "Parser.hpp"
 #include "Server.hpp"
 extern "C" {
     #include "../../../../libs/myteams/logging_server.h"
@@ -28,16 +30,10 @@ void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& ar
 
     UserSession *receiver = server.find_user_by_uuid(receiver_uuid);
     if (!receiver) {
-        client.send_reply(404, "User not found.");
+        client.send_reply(UNKNOWN_USER, receiver_uuid);
         return;
     }
-
     UserSession *sender = server.find_user_by_uuid(client.session.uuid_str);
-    if (!sender) {
-        client.send_reply(500, "Sender session not found.");
-        return;
-    }
-
     PrivateMessage pm;
     pm.sender_uuid = sender->uuid_str;
     pm.receiver_uuid = receiver->uuid_str;
@@ -46,7 +42,7 @@ void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& ar
     server._private_messages.push_back(pm);
 
     server_event_private_message_sended(pm.sender_uuid.data(), pm.receiver_uuid.data(), pm.body.c_str());
-    client.send_reply(200, "Message sent to " + receiver_uuid + ".");
+    client.send_reply(SEND_SUCCESS, "Message sent to " + receiver_uuid + ".");
 
     receiver->private_messages[pm.sender_uuid].push_back(pm);
     sender->private_messages[pm.receiver_uuid].push_back(pm);
@@ -58,27 +54,14 @@ void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& ar
 
 void handle_MESSAGES(Server &server, Connexion &client, std::vector<std::string>& args)
 {
-    if (args.empty()) {
-        client.send_reply(400, "Usage: /messages <user_uuid>");
-        return;
-    }
+    UserSession &other_user = server.get_or_create_user_by_name(args[0]);
+    std::string response;
 
-    std::string other_user_uuid = args[0];
-    UserSession *other_user = server.find_user_by_uuid(other_user_uuid);
-
-    if (!other_user) {
-        client.send_reply(404, "User not found.");
-        return;
-    }
-
-    std::string response = "Messages with " + other_user->username + ":\n";
-    auto it = client.session.private_messages.find(other_user_uuid);
+    auto it = client.session.private_messages.find(other_user.uuid_str);
     if (it != client.session.private_messages.end()) {
         for (const auto &pm : it->second) {
-            response += "[" + std::to_string(pm.timestamp) + "] " + pm.body + "\n";
+            response += pm.sender_uuid + "|" + std::to_string(pm.timestamp) + "|" + pm.body + "\n";
         }
-    } else {
-        response += "No messages exchanged.";
     }
-    client.send_reply(200, response);
+    client.send_reply(MESSAGES_DISPLAY, response);
 }

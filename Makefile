@@ -36,7 +36,10 @@ SERVER_SRC = src/server/main.cpp \
 
 CLI_SRC = src/cli/main.cpp \
 	src/common/base_64.cpp \
-
+	src/cli/cli_parser.cpp \
+	src/cli/ResponseHandler.cpp \
+	src/cli/SuccessFunctions.cpp \
+	src/cli/ErrorFunctions.cpp \
 
 
 SERVER_OBJ = $(SERVER_SRC:.cpp=.o)

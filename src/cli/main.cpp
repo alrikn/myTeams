@@ -7,11 +7,15 @@
 ** starting the client
 */
 
+#include "CLI.hpp"
+#include "Parser.hpp"
 #include <arpa/inet.h>
 #include <cstdlib>
 #include <iostream>
+#include <string>
 #include <sys/socket.h>
 #include <netinet/in.h>
+#include <sys/types.h>
 #include <unistd.h>
 
 /*
@@ -36,7 +40,32 @@ TODO (for nico):
 
     if you need anything specific, feel free to ask
 
+    RETURN VALUE
+    - Check if its an error. If so, print the corresponding error statement from logging_client.h.
+    - Do a map with the functions from the logging_client.h. It takes as a key the return value.
 */
+
+std::string read_server_line(int fd)
+{
+    std::string line;
+    ssize_t bytes;
+    char c;
+
+    while (true) {
+        bytes = recv(fd, &c, 1, 0);
+        if (bytes <= 0 || bytes == '\n')
+            break;
+    }
+    return line;
+}
+
+std::string rebuild_line(ParsedCommand &parsed)
+{
+    std::string line;
+
+    line = parsed.command;
+    return line;
+}
 
 //done by gibiddy, remove when we have smth better
 int telnet_emulator(char *ip_str, char *port_str)
@@ -104,7 +133,8 @@ int telnet_emulator(char *ip_str, char *port_str)
             }
 
             buffer[bytes] = '\0';
-            std::cout << buffer;
+            Response res = parse_response(buffer);
+            handle_response(res);
         }
     }
 
@@ -118,5 +148,7 @@ int main(int argc, char **argv)
         std::cout << "USAGE: " << argv[0] << " ip port" << std::endl;
         return 84;
     }
+
+    init_response_handlers();
     return telnet_emulator(argv[1], argv[2]);
 }
