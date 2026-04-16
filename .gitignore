@@ -8,3 +8,4 @@ myftp
 myteams_cli
 myteams_server
 *.tmp
+*.json
