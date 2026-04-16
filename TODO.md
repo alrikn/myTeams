@@ -10,7 +10,6 @@
 
 ## BUGS
 - [x] when a user logs out, he cannot log back in again. (probs the server does not logout the user properly, or does not remove the user from the list of logged in users)
-- [ ] login does not preoperly set the logged_in value apparently (according to /info)
+- [x] login does not preoperly set the logged_in value apparently (according to /info)
 - [ ] when i try to print anything in the cli, the first byte of the cout is lost. i have no idea why this happening and i've been looking for 3 hours.
-- [ ] whne i do /info it shows user as non logged in even though they are loginned in 
-- [ ] the oumili faield bc it fails to compile wihth make, i want this thigns to be its own separta flaf, when the cmd make is done the flag is ignored but whne i we do make binary its taken into account (for us to test)
+- [ ] the moulinette failed bc it fails to compile with make, i want this thing: (-Wl,-rpath,'$$ORIGIN/libs/myteams') to be its own separate flag, when the cmd make is done the flag is ignored but when we do "make binary" its taken into account (for us to test), so fix it in Makefile

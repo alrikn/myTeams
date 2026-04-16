@@ -35,6 +35,7 @@ void handle_LOGIN(Server &server, Connexion &client, std::vector<std::string>& a
     client.session = user;
     client.logged_in = true;
     user.logged_in = true;
+    client.session.logged_in = true;
 
     server_event_user_logged_in(client.session.uuid_str.c_str());
     client.send_reply(LOGIN_SUCCESS, client.session.uuid_str + "|" + client.session.username);
