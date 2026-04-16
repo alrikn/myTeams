@@ -10,6 +10,7 @@
 #include "Environment.hpp"
 #include "Map.hpp"
 #include "Server.hpp"
+#include "ServerEvents.hpp"
 #include "base_64.hpp"
 
 extern "C" {
@@ -44,12 +45,19 @@ void create_team(Server &server, Connexion &client, std::vector<std::string>& ar
     //printf("Team created with name: %s, description: %s, uuid: %s\n", team_name.c_str(), team_description.c_str(), team->get_uuid_str().c_str());
     server_event_team_created(team->get_uuid_str().c_str(), team_name.c_str(), client.session.uuid_str.c_str());
     client.send_reply( TEAM_CREATED, team->get_uuid_str() + "|" + team_name + "|" + team_description);
+    dispatch_team_created_event(
+        server,
+        client.session.uuid_str,
+        team->get_uuid_str(),
+        team_name,
+        team_description);
 }
 
 void create_child(Server &server, Connexion &client, std::vector<std::string>& args, const IPlace& parent_class)
 {
     std::string name = args[0];
     std::string description = args[1];
+    std::time_t creation_time = std::time(nullptr);
 
     if (name.empty() || description.empty()) {
         client.send_reply(INVALID_ARGUMENTS, "Name and description cannot be empty.");
@@ -61,12 +69,12 @@ void create_child(Server &server, Connexion &client, std::vector<std::string>& a
 
     switch (parent_type) {
         case TYPE::TEAM:
-            new_place = std::make_shared<Channel>(name, description, client.session.uuid_str, std::time(nullptr));
+            new_place = std::make_shared<Channel>(name, description, client.session.uuid_str, creation_time);
             server_event_channel_created(client.session.current_place->get_uuid_str().c_str(), new_place->get_uuid_str().c_str(), name.c_str());
 
             break;
         case TYPE::CHANNEL:
-            new_place = std::make_shared<Thread>(name, description, client.session.uuid_str, std::time(nullptr));
+            new_place = std::make_shared<Thread>(name, description, client.session.uuid_str, creation_time);
             server_event_thread_created(parent_class.get_uuid_str().c_str(), new_place->get_uuid_str().c_str(), client.session.uuid_str.c_str(), name.c_str(), description.c_str());
             //server_event_thread_created(new_place->get_uuid_str().c_str(), new_place->get_uuid_str().c_str(), name.c_str());
             break;
@@ -90,10 +98,24 @@ void create_child(Server &server, Connexion &client, std::vector<std::string>& a
     if (parent_type == TYPE::TEAM) {
         client.send_reply(CHANNEL_CREATED,
             new_place->get_uuid_str() + "|" + name + "|" + description);
+        dispatch_channel_created_event(
+            server,
+            parent_class.get_uuid_str(),
+            new_place->get_uuid_str(),
+            name,
+            description);
     } else {
         client.send_reply(THREAD_CREATED,
-            new_place->get_uuid_str() + "|" + client.session.uuid_str + " "
-            + std::to_string(std::time(nullptr)) + "|" + name + "|" + description);
+            new_place->get_uuid_str() + "|" + client.session.uuid_str + "|"
+            + std::to_string(creation_time) + "|" + name + "|" + description);
+        dispatch_thread_created_event(
+            server,
+            parent_class.get_uuid_str(),
+            new_place->get_uuid_str(),
+            client.session.uuid_str,
+            creation_time,
+            name,
+            description);
     }
 }
 
@@ -112,10 +134,15 @@ void create_message(Server &server, Connexion &client, std::vector<std::string>&
     client.session.current_place->append_message(new_message);
     //todo put time as a real things inside the message
     client.send_reply(REPLY_CREATED,
-        client.session.current_place->get_uuid_str() + " "
-        + new_message.author_uuid + " "
-        + std::to_string(new_message.timestamp) + " "
+        client.session.current_place->get_uuid_str() + "|"
+        + new_message.author_uuid + "|"
+        + std::to_string(new_message.timestamp) + "|"
         + message_body);
+    dispatch_thread_reply_event(
+        server,
+        client.session.current_place->get_uuid_str(),
+        new_message.author_uuid,
+        message_body);
 }
 
 void handle_CREATE(Server &server, Connexion &client, std::vector<std::string>& args)

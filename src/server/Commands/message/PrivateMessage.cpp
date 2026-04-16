@@ -11,6 +11,7 @@
 #include "Map.hpp"
 #include "Parser.hpp"
 #include "Server.hpp"
+#include "ServerEvents.hpp"
 extern "C" {
     #include "../../../../libs/myteams/logging_server.h"
 }
@@ -44,20 +45,41 @@ void handle_SEND(Server &server, Connexion &client, std::vector<std::string>& ar
     server_event_private_message_sended(pm.sender_uuid.data(), pm.receiver_uuid.data(), pm.body.c_str());
     client.send_reply(SEND_SUCCESS, "Message sent to " + receiver_uuid + ".");
 
+    dispatch_private_message_event(server, receiver->uuid_str, pm.sender_uuid, pm.body);
+
     receiver->private_messages[pm.sender_uuid].push_back(pm);
     sender->private_messages[pm.receiver_uuid].push_back(pm);
 
-    // Keep the live socket session aligned with registry state.
+    // keep live socket sessions aligned with registry state
     client.session.private_messages = sender->private_messages;
+    for (auto &[fd, other_client] : server._clients) {
+        (void)fd;
+        if (!other_client.logged_in)
+            continue;
+        if (other_client.session.uuid_str == receiver->uuid_str)
+            other_client.session.private_messages = receiver->private_messages;
+        if (other_client.session.uuid_str == sender->uuid_str)
+            other_client.session.private_messages = sender->private_messages;
+    }
 
 }
 
 void handle_MESSAGES(Server &server, Connexion &client, std::vector<std::string>& args)
 {
-    UserSession &other_user = server.get_or_create_user_by_name(args[0]);
+    if (args.size() != 1) {
+        client.send_reply(FAILURE, "MESSAGES command requires one user UUID.");
+        return;
+    }
+
+    UserSession *other_user = server.find_user_by_uuid(args[0]);
+    if (!other_user) {
+        client.send_reply(UNKNOWN_USER, args[0]);
+        return;
+    }
+
     std::string response;
 
-    auto it = client.session.private_messages.find(other_user.uuid_str);
+    auto it = client.session.private_messages.find(other_user->uuid_str);
     if (it != client.session.private_messages.end()) {
         for (const auto &pm : it->second) {
             response += pm.sender_uuid + "|" + std::to_string(pm.timestamp) + "|" + pm.body + "\n";
