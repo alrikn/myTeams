@@ -55,11 +55,11 @@ void handle_INFO(Server &server, Connexion &client, std::vector<std::string>& ar
     }
 }
 
-void print_list_teams(Connexion &client)
+void print_list_teams(Server &server, Connexion &client)
 {
     std::string list_message;
-    for (const auto& team : client.session->teams) {
-        list_message += team->get_uuid_str() + "|" + team->get_name() + "|" + team->get_description() + "\n";
+    for (const auto& team : server._teams_by_uuid) {
+        list_message += team.second->get_uuid_str() + "|" + team.second->get_name() + "|" + team.second->get_description() + "\n";
     }
     client.send_reply(TEAMS_DISPLAY, list_message);
 }
@@ -91,10 +91,10 @@ void print_list_replies(Connexion &client)
 {
     std::string list_message;
     auto messages = client.session->current_place->get_messages();
-    //todo, fix this
-    //for (const auto& message : messages) {
-    //    list_message += "thread_uuid" + "|" + "creator_uuid" + "|" + "timestamp" + "|" + message + "\n";
-    //}
+    std::string thread_uuid = client.session->current_place->get_uuid_str();
+    for (const auto& message : messages) {
+        list_message += thread_uuid + "|" + message.author_uuid + "|" + std::to_string(message.timestamp) + "|" + message.body + "\n";
+    }
 
     client.send_reply(REPLIES_DISPLAY, list_message);
 }
@@ -102,7 +102,7 @@ void print_list_replies(Connexion &client)
 void handle_LIST(Server &server, Connexion &client, std::vector<std::string>& args)
 {
     if (!client.session->current_place) {
-        print_list_teams(client);
+        print_list_teams(server, client);
         return;
     }
     switch (client.session->current_place->get_type()) {

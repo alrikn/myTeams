@@ -148,6 +148,7 @@ void create_message(Server &server, Connexion &client, std::vector<std::string>&
         client.session->current_place->get_uuid_str(),
         new_message.author_uuid,
         message_body);
+    server_event_reply_created(client.session->current_place->get_uuid_str().c_str(), new_message.author_uuid.c_str(), message_body.c_str());
 }
 
 void handle_CREATE(Server &server, Connexion &client, std::vector<std::string>& args)
