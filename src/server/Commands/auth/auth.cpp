@@ -21,6 +21,10 @@ void handle_LOGIN(Server &server, Connexion &client, std::vector<std::string>& a
         client.send_reply(INVALID_ARGUMENTS, "Usage: /login <user_name>");
         return;
     }
+    if (client.logged_in || (client.session && client.session->logged_in)) {
+        client.send_reply(FAILURE, "Already logged in.");
+        return;
+    }
 
     std::string username = args[0];
     if (username.empty()) {
