@@ -77,6 +77,9 @@ void Command::execute_command(Server& the_server, Connexion& the_client, const s
 
     auto it = handlers.find(cmd);
     if (it != handlers.end()) {
+        if (the_client.session) {
+            the_client.session->logged_in = true;
+        }
         (it->second)(the_server, the_client, args);
     } else {
         the_client.send_reply(COMMAND_NOT_IMPLEMENTED, "Command not implemented.");

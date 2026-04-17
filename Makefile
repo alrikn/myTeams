@@ -69,4 +69,4 @@ fclean: clean
 re: fclean all
 
 binary: LDFLAGS += $(RPATH_FLAGS)
-binary: fclean all
+binary: all
