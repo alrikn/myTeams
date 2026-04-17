@@ -12,6 +12,8 @@
 #include <arpa/inet.h>
 #include <cstdlib>
 #include <iostream>
+#include <netdb.h>
+#include <poll.h>
 #include <string>
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -70,60 +72,76 @@ std::string rebuild_line(ParsedCommand &parsed)
 //done by gibiddy, remove when we have smth better
 int telnet_emulator(char *ip_str, char *port_str)
 {
-    int port = atoi(port_str);
+    int client_fd = -1;
+    addrinfo hints{};
+    addrinfo *result = nullptr;
 
-    // Create socket
-    int client_fd = socket(AF_INET, SOCK_STREAM, 0);
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_socktype = SOCK_STREAM;
+
+    // resolve both numeric ips and hostnames just making sure it works with the moli
+    int gai_ret = getaddrinfo(ip_str, port_str, &hints, &result);
+    if (gai_ret != 0) {
+        std::cerr << "getaddrinfo: " << gai_strerror(gai_ret) << std::endl;
+        return 84;
+    }
+
+    // trying each resolved adress until one works
+    for (addrinfo *it = result; it != nullptr; it = it->ai_next) {
+        client_fd = socket(it->ai_family, it->ai_socktype, it->ai_protocol);
+        if (client_fd < 0)
+            continue;
+        if (connect(client_fd, it->ai_addr, it->ai_addrlen) == 0)
+            break;
+        close(client_fd);
+        client_fd = -1;
+    }
+
+    freeaddrinfo(result);
     if (client_fd < 0) {
-        perror("socket");
-        return 84;
-    }
-
-    // Setup server address
-    sockaddr_in server_addr{};
-    server_addr.sin_family = AF_INET;
-    server_addr.sin_port = htons(port);
-
-    if (inet_pton(AF_INET, ip_str, &server_addr.sin_addr) <= 0) {
-        perror("inet_pton");
-        return 84;
-    }
-
-    // Connect
-    if (connect(client_fd, (sockaddr*)&server_addr, sizeof(server_addr)) < 0) {
         perror("connect");
         return 84;
     }
 
-    std::cout << "Connected to " << ip_str << ":" << port << std::endl;
+    std::cout << "Connected to " << ip_str << ":" << port_str << std::endl;
 
-    fd_set fds;
+    bool should_exit = false;
 
     while (true) {
-        FD_ZERO(&fds);
-        FD_SET(STDIN_FILENO, &fds);
-        FD_SET(client_fd, &fds);
+        // MOULI expects a poll based client loop: monitor stdin and socket in one wait
+        pollfd fds[2] = {
+            {STDIN_FILENO, POLLIN | POLLHUP, 0},
+            {client_fd, POLLIN | POLLHUP | POLLERR | POLLNVAL, 0}
+        };
 
-        int max_fd = std::max(STDIN_FILENO, client_fd) + 1;
-
-        // Wait for input (either user or server)
-        if (select(max_fd, &fds, NULL, NULL, NULL) < 0) {
-            perror("select");
+        if (poll(fds, 2, -1) < 0) {
+            perror("poll");
             break;
         }
 
-        // User input
-        if (FD_ISSET(STDIN_FILENO, &fds)) {
-            std::string line;
-            if (!std::getline(std::cin, line))
-                break;
+        // explicitly handle socket hangup/error so we don't keep looping on a dead fd
+        if (fds[1].revents & (POLLHUP | POLLERR | POLLNVAL))
+            break;
 
-            line += "\r\n"; // important for protocols like yours
-            send(client_fd, line.c_str(), line.size(), 0);
+        // User input
+        if (fds[0].revents & POLLIN) {
+            std::string line;
+            if (!std::getline(std::cin, line)) {
+                // piped input reached eof
+                should_exit = true;
+            } else {
+                line += "\r\n";
+                send(client_fd, line.c_str(), line.size(), 0);
+            }
+        }
+
+        if (fds[0].revents & POLLHUP) {
+            // some env signals eof as POLLHUP without POLLIN just in case
+            should_exit = true;
         }
 
         // Server response
-        if (FD_ISSET(client_fd, &fds)) {
+        if (fds[1].revents & POLLIN) {
             char buffer[1024];
             ssize_t bytes = recv(client_fd, buffer, sizeof(buffer) - 1, 0);
 
@@ -136,6 +154,9 @@ int telnet_emulator(char *ip_str, char *port_str)
             Response res = parse_response(buffer);
             handle_response(res);
         }
+
+        if (should_exit)
+            break;
     }
 
     close(client_fd);
