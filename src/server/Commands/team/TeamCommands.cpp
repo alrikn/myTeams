@@ -22,7 +22,7 @@ void create_team(Server &server, Connexion &client, std::vector<std::string>& ar
     std::string team_name = args[0];
     std::string team_description = args[1];
 
-        if (team_name.empty() || team_description.empty()) {
+    if (team_name.empty() || team_description.empty()) {
         client.send_reply(INVALID_ARGUMENTS, "Team name and description cannot be empty.");
         return;
     }
@@ -39,7 +39,8 @@ void create_team(Server &server, Connexion &client, std::vector<std::string>& ar
     auto team = std::make_shared<Team>(team_name, team_description, client.session->uuid_str, std::time(nullptr));
     server._teams_by_uuid[team->get_uuid_str()] = team;
 
-    client.session->teams.push_back(team);
+    //on creation, user should not immediately be part of a team.
+    //client.session->teams.push_back(team);
 
     //debug
     //printf("Team created with name: %s, description: %s, uuid: %s\n", team_name.c_str(), team_description.c_str(), team->get_uuid_str().c_str());

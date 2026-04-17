@@ -21,8 +21,8 @@ void handle_LOGIN(Server &server, Connexion &client, std::vector<std::string>& a
         client.send_reply(INVALID_ARGUMENTS, "Usage: /login <user_name>");
         return;
     }
-    if (client.logged_in || (client.session && client.session->logged_in)) {
-        client.send_reply(FAILURE, "Already logged in.");
+    if (client.logged_in) {
+        client.send_reply(FAILURE, "Already logged in to an account. cannot log in twice in the same connexion");
         return;
     }
 
@@ -33,10 +33,8 @@ void handle_LOGIN(Server &server, Connexion &client, std::vector<std::string>& a
     }
 
     std::shared_ptr<UserSession> user = server.get_or_create_user_by_name(username);
-    if (user->logged_in) {
-        client.send_reply(FAILURE, "User already logged in.");
-        return;
-    }
+    //we should be able to log in to the same user from 2 different connexions
+
     client.session = user;
     client.logged_in = true;
     user->logged_in = true;
