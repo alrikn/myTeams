@@ -12,6 +12,7 @@
 #include <arpa/inet.h>
 #include <cstdlib>
 #include <iostream>
+#include <poll.h>
 #include <string>
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -97,33 +98,35 @@ int telnet_emulator(char *ip_str, char *port_str)
 
     std::cout << "Connected to " << ip_str << ":" << port << std::endl;
 
-    fd_set fds;
-
     while (true) {
-        FD_ZERO(&fds);
-        FD_SET(STDIN_FILENO, &fds);
-        FD_SET(client_fd, &fds);
+        // MOULI expects a poll based client loop: monitor stdin and socket in one wait
+        pollfd fds[2] = {
+            {STDIN_FILENO, POLLIN, 0},
+            {client_fd, POLLIN | POLLHUP | POLLERR | POLLNVAL, 0}
+        };
 
-        int max_fd = std::max(STDIN_FILENO, client_fd) + 1;
-
-        // Wait for input (either user or server)
-        if (select(max_fd, &fds, NULL, NULL, NULL) < 0) {
-            perror("select");
+        if (poll(fds, 2, -1) < 0) {
+            perror("poll");
             break;
         }
 
+        // explicitly handle socket hangup/error so we don't keep looping on a dead fd
+        if (fds[1].revents & (POLLHUP | POLLERR | POLLNVAL))
+            break;
+
         // User input
-        if (FD_ISSET(STDIN_FILENO, &fds)) {
+        if (fds[0].revents & POLLIN) {
             std::string line;
             if (!std::getline(std::cin, line))
                 break;
 
+            // Server parser expects CRLF-terminated commands.
             line += "\r\n"; // important for protocols like yours
             send(client_fd, line.c_str(), line.size(), 0);
         }
 
         // Server response
-        if (FD_ISSET(client_fd, &fds)) {
+        if (fds[1].revents & POLLIN) {
             char buffer[1024];
             ssize_t bytes = recv(client_fd, buffer, sizeof(buffer) - 1, 0);
 
