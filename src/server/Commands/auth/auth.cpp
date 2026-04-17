@@ -62,5 +62,5 @@ void handle_LOGOUT(Server &server, Connexion &client, std::vector<std::string>& 
 
     client.session->logged_in = false;
     client.logged_in = false;
-    // NOTE: jia fait expres de NOT call remove_client() to keep socket in poll list for re login
+    server.remove_client(client.control_fd);
 }
