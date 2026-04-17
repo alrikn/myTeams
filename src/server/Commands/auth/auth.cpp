@@ -11,6 +11,7 @@
 #include "Parser.hpp"
 #include "Server.hpp"
 #include <memory>
+#include <unordered_map>
 extern "C" {
     #include "../../../../libs/myteams/logging_server.h"
 }
@@ -41,7 +42,14 @@ void handle_LOGIN(Server &server, Connexion &client, std::vector<std::string>& a
     client.session->logged_in = true;
 
     server_event_user_logged_in(client.session->uuid_str.c_str());
-    client.send_reply(LOGIN_SUCCESS, client.session->uuid_str + "|" + client.session->username);
+    std::unordered_map<int, Connexion> _clients = server._clients;
+    for (auto& pair : _clients) {
+        Connexion& c = pair.second;
+        if (c.logged_in) {
+            c.send_reply(LOGIN_SUCCESS, client.session->uuid_str + "|" + client.session->username);
+        }
+    }
+    //client.send_reply(LOGIN_SUCCESS, client.session->uuid_str + "|" + client.session->username);
 }
 
 void handle_LOGOUT(Server &server, Connexion &client, std::vector<std::string>& args)
@@ -59,7 +67,14 @@ void handle_LOGOUT(Server &server, Connexion &client, std::vector<std::string>& 
     server_event_user_logged_out(client.session->uuid_str.c_str());
     //no need to send it directly to the client cus we are already sending it to everyone
     //client.send_reply(LOGOUT_SUCCESS, client.session.uuid_str + "|" + client.session.username);
-    client.send_reply(LOGOUT_SUCCESS, client.session->uuid_str + "|" + client.session->username);
+    std::unordered_map<int, Connexion> _clients = server._clients; //make a copy of the clients map to avoid issues with erasing while iterating
+    for (auto& pair : _clients) {
+        Connexion& c = pair.second;
+        if (c.logged_in) {
+            c.send_reply(LOGOUT_SUCCESS, client.session->uuid_str + "|" + client.session->username);
+        }
+    }
+    //client.send_reply(LOGOUT_SUCCESS, client.session->uuid_str + "|" + client.session->username);
 
 
     client.session->logged_in = false;
