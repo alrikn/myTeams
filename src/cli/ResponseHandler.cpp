@@ -70,7 +70,6 @@ bool check_correct_arg_number(const Response& res)
     for (const auto& line : res.lines) {
         if (expected_args != -1 && line.args.size() != (size_t)expected_args) {
             std::cout << "Invalid number of arguments for response code " << res.code << " on line " << i << ": expected " << expected_args << ", got " << line.args.size() << std::endl;
-            std::cout << "DEBUG123 Raw line: \"" << line.raw << "\"" << std::endl; //delete this when find da bug
             return false;
         }
         i++;

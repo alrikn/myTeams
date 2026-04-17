@@ -74,7 +74,9 @@ Line parse_line(const std::string &raw)
 
 Response parse_response(const std::string &line)
 {
-    std::istringstream iss(line);
+    std::string modified_line = line;
+    modified_line.erase(std::remove(modified_line.begin(), modified_line.end(), '\r'), modified_line.end());
+    std::istringstream iss(modified_line);
     Response res;
     iss >> res.code;
     //now we push the first space out of the way (cus after we take | as separators)
@@ -83,7 +85,6 @@ Response parse_response(const std::string &line)
     std::string lines_str;
     //we parse every line until we reach the end of the response
     while (std::getline(iss, lines_str)) {
-        lines_str.erase(std::remove(lines_str.begin(), lines_str.end(), '\r'), lines_str.end());
         if (!lines_str.empty() && lines_str.find_first_not_of(" \t\r\n") != std::string::npos) {
 
             Line l = parse_line(lines_str);

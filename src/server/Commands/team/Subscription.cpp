@@ -14,6 +14,10 @@
 #include <memory>
 #include <string>
 
+extern "C" {
+    #include "../../../../libs/myteams/logging_server.h"
+}
+
 
 void handle_SUBSCRIBE(Server &server, Connexion &client, std::vector<std::string>& args)
 {
@@ -37,6 +41,7 @@ void handle_SUBSCRIBE(Server &server, Connexion &client, std::vector<std::string
     client.session->teams.push_back(team->second);
     //client.session->team_uuids.push_back(team_uuid);
     client.send_reply(SUBSCRIBE_SUCCESS, client.session->uuid_str + "|" + team_uuid);
+    server_event_user_subscribed(client.session->uuid_str.c_str(), team_uuid.c_str());
 }
 
 void handle_UNSUBSCRIBE(Server &server, Connexion &client, std::vector<std::string> &args)
@@ -62,6 +67,7 @@ void handle_UNSUBSCRIBE(Server &server, Connexion &client, std::vector<std::stri
         return;
     }
     client.send_reply(UNSUBSCRIBE_SUCCESS, client.session->uuid_str + "|" + team_uuid);
+    server_event_user_unsubscribed(team_uuid.c_str(), client.session->uuid_str.c_str());
 }
 
 void print_teams_subscribed(Connexion &client)
