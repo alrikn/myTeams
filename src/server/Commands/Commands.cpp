@@ -37,13 +37,29 @@ void Command::execute_command(Server& the_server, Connexion& the_client, const s
         std::cout << "Unknown command = " << line << std::endl;
 
     std::vector<std::string> args;
-    //split arg into vector of strings
-    if (arg != "") {
-        std::istringstream iss(arg);
-        std::string word;
-        while (iss >> word) {
-            args.push_back(word);
+    std::string current;
+    bool in_quotes = false;
+
+    for (size_t i = 0; i < arg.size(); ++i) {
+        char c = arg[i];
+
+        if (c == '"') {
+            in_quotes = !in_quotes;
         }
+        else if (std::isspace(c) && !in_quotes) {
+            if (!current.empty()) {
+                args.push_back(current);
+                current.clear();
+            }
+        }
+        else {
+            current += c;
+        }
+    }
+
+    //push last token
+    if (!current.empty()) {
+        args.push_back(current);
     }
 
     if (cmd == Cmd::UNKNOWN) {
