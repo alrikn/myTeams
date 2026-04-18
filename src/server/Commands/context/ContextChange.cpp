@@ -82,7 +82,6 @@ void handle_USE(Server &server, Connexion &client, std::vector<std::string>& arg
     }
 
 
-    size_t i = 0;
     for (size_t i = 0; i < args.size(); i++) {
         // TEAM
         if (!client.session->current_place) {

@@ -38,6 +38,14 @@ Server::~Server()
     // persist first: the whole point of shutdown is to preserve the in memory model
     save_state();
 
+    for (auto& pair : _clients) {
+        Connexion& c = pair.second;
+        if (!c.session)
+            continue;
+        c.send_reply(LOGOUT_SUCCESS, c.session->uuid_str + "|" + c.session->username);
+    }
+     //we wait a bit to let the clients receive the message before we close their connections
+
     // then let the current connection objects clean up their file descriptors
     _clients.clear();
 
