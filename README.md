@@ -9,7 +9,6 @@ Teams · Channels · Threads · Replies · Private messages, all over TCP
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white)
 ![Clang](https://img.shields.io/badge/compiler-clang%2B%2B-262D3A?logo=llvm&logoColor=white)
 ![Platform](https://img.shields.io/badge/platform-Linux-FCC624?logo=linux&logoColor=black)
-![Epitech](https://img.shields.io/badge/Epitech-G--NWP--400-0A66C2)
 
 </div>
 
